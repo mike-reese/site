@@ -14,11 +14,17 @@ fn repo() -> PathBuf {
 }
 
 fn run(root: &Path, out: &Path, release: bool) -> std::process::Output {
+    run_with(root, out, if release { &["--release"] } else { &[] })
+}
+
+fn run_with(root: &Path, out: &Path, extra: &[&str]) -> std::process::Output {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_site-build"));
-    cmd.arg("build").arg("--root").arg(root).arg("--out").arg(out);
-    if release {
-        cmd.arg("--release");
-    }
+    cmd.arg("build")
+        .arg("--root")
+        .arg(root)
+        .arg("--out")
+        .arg(out)
+        .args(extra);
     cmd.output().unwrap()
 }
 
@@ -182,4 +188,28 @@ fn copy_tree(from: &Path, to: &Path) {
             std::fs::copy(&p, &target).unwrap();
         }
     }
+}
+
+#[test]
+fn url_and_noindex_make_local_and_preview_builds() {
+    let dir = tempfile::tempdir().unwrap();
+    let out = dir.path().join("dist");
+    let result = run_with(&repo(), &out, &["--url", "http://localhost:8787/", "--noindex"]);
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+
+    let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
+    assert_eq!(site.url, "http://localhost:8787");
+    assert_eq!(site.files.mcp, "http://localhost:8787/mcp");
+    let llms = read(&out, "llms.txt");
+    assert!(llms.contains("http://localhost:8787/work/telos.md"));
+    assert!(
+        !llms.contains("mikereese.dev"),
+        "a link still points at the production domain"
+    );
+    assert!(read(&out, "robots.txt").contains("Disallow: /"));
+    assert!(read(&out, "index.html").contains(r#"<meta name="robots" content="noindex">"#));
+
+    let (_d, default) = built();
+    assert!(!read(&default, "index.html").contains("noindex"));
+    assert!(read(&default, "robots.txt").contains("Allow: /"));
 }

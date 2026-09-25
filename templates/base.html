@@ -6,6 +6,8 @@
 <title>{{ title }}</title>
 <meta name="description" content="{{ description }}">
 <link rel="canonical" href="{{ canonical }}">
+{% if noindex %}<meta name="robots" content="noindex">
+{% endif %}
 {% if markdown_url %}<link rel="alternate" type="text/markdown" href="{{ markdown_url }}">
 {% endif %}<link rel="alternate" type="text/plain" title="llms.txt" href="{{ files.llms_txt }}">
 <link rel="alternate" type="application/json" title="Résumé" href="{{ files.resume_json }}">

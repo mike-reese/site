@@ -1,12 +1,16 @@
 //! Builds the site into `dist/`.
 //!
-//!     site-build build [--release] [--root DIR] [--out DIR]
+//!     site-build build [--release] [--url URL] [--noindex] [--root DIR] [--out DIR]
+//!     site-build dev [--port PORT] [--root DIR]
 //!     site-build export-experiment ID --db PATH [--root DIR]
 //!
 //! `--release` refuses to build while any `[[confirm: ...]]` draft marker remains.
+//! `--url` replaces `site.url` from `content/profile.toml`, for local and preview builds.
+//! `--noindex` asks search engines not to index the build.
 
 mod chart;
 mod content;
+mod dev;
 mod export;
 mod markup;
 mod outputs;
@@ -29,12 +33,24 @@ fn main() -> Result<()> {
             .map(PathBuf::from)
     };
     let root = flag("--root").unwrap_or_else(|| PathBuf::from("."));
+    let has = |name: &str| args.iter().any(|a| a == name);
     match args.first().map(String::as_str) {
         Some("build") => {
             let out = flag("--out").unwrap_or_else(|| root.join("dist"));
-            let report = build(&root, &out, args.iter().any(|a| a == "--release"))?;
-            println!("{report}");
+            let options = Options {
+                release: has("--release"),
+                url: flag("--url").map(|u| u.to_string_lossy().to_string()),
+                noindex: has("--noindex"),
+            };
+            println!("{}", build(&root, &out, &options)?);
             Ok(())
+        }
+        Some("dev") => {
+            let port = flag("--port")
+                .map(|p| p.to_string_lossy().parse())
+                .transpose()?
+                .unwrap_or(8787);
+            dev::run(&root, port)
         }
         Some("export-experiment") => {
             let id = args
@@ -44,22 +60,34 @@ fn main() -> Result<()> {
             export::export(&root, &db, id)
         }
         _ => bail!(
-            "usage: site-build build [--release] [--root DIR] [--out DIR]\n       site-build export-experiment ID --db PATH [--root DIR]"
+            "usage: site-build build [--release] [--url URL] [--noindex] [--root DIR] [--out DIR]\n       site-build dev [--port PORT] [--root DIR]\n       site-build export-experiment ID --db PATH [--root DIR]"
         ),
     }
 }
 
+pub struct Options {
+    /// Refuse to build while draft markers remain.
+    pub release: bool,
+    /// The site's address, instead of `site.url` in `content/profile.toml`.
+    pub url: Option<String>,
+    /// Ask search engines not to index this build.
+    pub noindex: bool,
+}
+
 /// Builds everything into `out` and returns a one-line report.
-pub fn build(root: &Path, out: &Path, release: bool) -> Result<String> {
+pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
     let content = content::load(root)?;
-    if release && !content.drafts.is_empty() {
+    if options.release && !content.drafts.is_empty() {
         bail!(
             "{} draft values still need confirming:\n  {}",
             content.drafts.len(),
             content.drafts.join("\n  ")
         );
     }
-    let base = markup::unmark(&content.profile.site.url)
+    let base = options
+        .url
+        .clone()
+        .unwrap_or_else(|| markup::unmark(&content.profile.site.url))
         .trim_end_matches('/')
         .to_string();
     let spec = server_spec();
@@ -70,7 +98,8 @@ pub fn build(root: &Path, out: &Path, release: bool) -> Result<String> {
     env.set_loader(path_loader(root.join("templates")));
     env.add_filter("c", |s: String| Jv::from_safe_string(markup::mark_html(&s)));
     env.add_filter("u", |s: String| markup::unmark(&s));
-    let common = json!({"profile": site.profile, "files": site.files, "base": site.url, "tools": spec.tools, "instructions": spec.instructions});
+    let common = json!({"profile": site.profile, "files": site.files, "base": site.url, "tools": spec.tools,
+        "instructions": spec.instructions, "noindex": options.noindex});
     let page = |extra: Value| -> Value {
         let mut ctx = common.clone();
         for (k, v) in extra.as_object().unwrap() {
@@ -204,7 +233,7 @@ pub fn build(root: &Path, out: &Path, release: bool) -> Result<String> {
     write("resume.json", &(serde_json::to_string_pretty(&site.resume)? + "\n"))?;
     write("data/site.json", &serde_json::to_string(&site)?)?;
     write("sitemap.xml", &outputs::sitemap(&sitemap))?;
-    write("robots.txt", &outputs::robots(&site))?;
+    write("robots.txt", &outputs::robots(&site, options.noindex))?;
     copy_dir(&root.join("static"), &out.join("static"))?;
     copy_dir(&root.join("data/experiments"), &out.join("data/experiments"))?;
 

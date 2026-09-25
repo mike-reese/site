@@ -25,14 +25,37 @@ My personal site: a text-first portfolio that both people and AI agents can read
 ## Work on it
 
 ```sh
-cargo run -p site-build -- build          # writes dist/
-cargo test                                 # core and build tests
-npm install && npm run dev                 # the Worker at http://localhost:8787 with a local D1
-npm run check -- http://localhost:8787/mcp --contact
+npm install        # once: Cloudflare's wrangler CLI
+npm run dev        # http://localhost:8787, rebuilt on every save
+```
+
+`npm run dev` builds with localhost links, runs the Worker with a local D1 database, and rebuilds the site whenever a file in `content/`, `templates/`, `static/`, `data/` or `mcp/` changes. Refresh the browser to see the change. Rust changes to the Worker rebuild on their own; after changing `site-build` itself, restart `npm run dev`.
+
+Try the MCP server the way a recruiter's agent would:
+
+```sh
+claude mcp add --transport http mike-reese-local http://localhost:8787/mcp
+npm run check -- http://localhost:8787/mcp --contact     # every tool, with the official Rust MCP client
+```
+
+Other commands:
+
+```sh
+cargo test                                               # core and build tests
+cargo run -p site-build -- build --release               # lists every draft value still to confirm
 cargo run -p site-build -- export-experiment E022 --db ~/Work/Code/Personal/telos-experiment-harness/tracking.db
 ```
 
 `[[confirm: value]]` marks a draft value. Pages show it highlighted, and `build --release` refuses to run while any remain.
+
+## Ship it
+
+GitHub Actions (`.github/workflows/site.yml`) runs formatting, lints and tests on every push and pull request. Once deploys are switched on:
+
+- A push to `main` builds with `--release` and deploys to production. Drafts block the deploy.
+- A pull request deploys a preview with its own URL, shown in the run summary. Previews show drafts and are not indexed. They use the production D1 database, so a contact request sent from a preview lands in the same table.
+
+To switch deploys on: finish the Cloudflare steps below, then add the repository secrets `CLOUDFLARE_API_TOKEN` (a token with the "Edit Cloudflare Workers" template plus D1 edit) and `CLOUDFLARE_ACCOUNT_ID`, and set the repository variable `CLOUDFLARE_DEPLOY` to `true`.
 
 ## Deploy to Cloudflare
 
@@ -41,8 +64,10 @@ cargo run -p site-build -- export-experiment E022 --db ~/Work/Code/Personal/telo
 3. `cd crates/site-worker && npx wrangler d1 create mike-reese-site`, then put the printed `database_id` in `wrangler.jsonc`.
 4. `npx wrangler secret put CONTACT_SALT` and enter a long random string. It salts the sender hash behind the daily contact limit.
 5. Set `site.url` in `content/profile.toml` and confirm every draft value.
-6. `npm run deploy`
+6. `npm run deploy` for the first deploy. After that, pushing to `main` deploys.
 7. Attach the domain to the Worker (Workers → mike-reese-site → Settings → Domains & Routes).
 8. In Cloudflare **AI Crawl Control**, allow the AI search and agent crawlers.
+
+For previews, set the salt once more with `npx wrangler preview secret put CONTACT_SALT`.
 
 Read contact requests with `npm run contacts`.

@@ -1,7 +1,6 @@
 //! The Cloudflare Worker. Static files are served straight from the assets binding; only
 //! `/mcp` reaches this code. The protocol itself lives in `site_core::mcp`.
 
-use std::cell::RefCell;
 use std::rc::Rc;
 
 use sha2::{Digest, Sha256};
@@ -13,11 +12,6 @@ use worker::*;
 
 /// Contact requests allowed per sender address in any 24 hours.
 const DAILY_CONTACT_LIMIT: u32 = 5;
-
-thread_local! {
-    /// `data/site.json`, parsed once per isolate.
-    static SITE: RefCell<Option<Rc<Site>>> = const { RefCell::new(None) };
-}
 
 #[event(fetch)]
 async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
@@ -92,10 +86,9 @@ struct WorkerBackend {
 }
 
 impl Backend for WorkerBackend {
+    /// Reads `data/site.json` on every call. It is small (about 25 KB), and reading it fresh
+    /// keeps the MCP answers identical to the pages, including during `wrangler dev`.
     async fn site(&self) -> std::result::Result<Rc<Site>, String> {
-        if let Some(site) = SITE.with(|s| s.borrow().clone()) {
-            return Ok(site);
-        }
         let assets = self.env.assets("ASSETS").map_err(|e| e.to_string())?;
         let mut response = assets
             .fetch(format!("{}/data/site.json", self.origin), None)
@@ -104,9 +97,7 @@ impl Backend for WorkerBackend {
         if response.status_code() != 200 {
             return Err(format!("data/site.json returned HTTP {}", response.status_code()));
         }
-        let site = Rc::new(response.json::<Site>().await.map_err(|e| e.to_string())?);
-        SITE.with(|s| *s.borrow_mut() = Some(site.clone()));
-        Ok(site)
+        Ok(Rc::new(response.json::<Site>().await.map_err(|e| e.to_string())?))
     }
 
     async fn save_contact(&self, r: &ContactRequest) -> std::result::Result<String, ContactError> {

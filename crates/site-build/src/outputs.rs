@@ -182,7 +182,10 @@ pub fn sitemap(urls: &[String]) -> String {
     s
 }
 
-pub fn robots(site: &Site) -> String {
+pub fn robots(site: &Site, noindex: bool) -> String {
+    if noindex {
+        return "# A local or preview build: not for search engines.\nUser-agent: *\nDisallow: /\n".to_string();
+    }
     format!(
         "# Agents: start at {} or connect to the MCP server at {}\nUser-agent: *\nAllow: /\n\nSitemap: {}/sitemap.xml\n",
         site.files.llms_txt, site.files.mcp, site.url

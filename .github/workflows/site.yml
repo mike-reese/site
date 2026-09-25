@@ -1,0 +1,74 @@
+name: Site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --exclude site-worker --all-targets -- -D warnings
+      - run: cargo clippy -p site-worker --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo test
+
+  deploy:
+    needs: test
+    # Off until the Cloudflare account exists. To switch it on, set the repository
+    # variable CLOUDFLARE_DEPLOY to true and add the two secrets below.
+    if: vars.CLOUDFLARE_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    environment: ${{ github.event_name == 'push' && 'production' || 'preview' }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: cargo install worker-build --version 0.8.6 --locked
+
+      # Production refuses to build while any draft value remains.
+      - name: Build the site for production
+        if: github.event_name == 'push'
+        run: cargo run --release -p site-build -- build --release
+      - name: Deploy to production
+        if: github.event_name == 'push'
+        working-directory: crates/site-worker
+        run: |
+          npx wrangler d1 migrations apply DB --remote
+          npx wrangler deploy
+
+      # A pull request gets its own preview URL. Drafts stay visible and search engines are told to stay away.
+      - name: Build the site for a preview
+        if: github.event_name == 'pull_request'
+        run: cargo run --release -p site-build -- build --noindex
+      - name: Deploy a preview
+        if: github.event_name == 'pull_request'
+        working-directory: crates/site-worker
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: npx wrangler preview --name "pr-$PR_NUMBER" --message "$PR_TITLE" | tee -a "$GITHUB_STEP_SUMMARY"

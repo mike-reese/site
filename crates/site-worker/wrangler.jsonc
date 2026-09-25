@@ -3,7 +3,8 @@
   "name": "mike-reese-site",
   "main": "build/worker/shim.mjs",
   "compatibility_date": "2026-09-01",
-  "build": { "command": "worker-build --release" },
+  // Rebuild the Worker when its code, the shared core or the tool definitions change.
+  "build": { "command": "worker-build --release", "watch_dir": ["src", "../site-core/src", "../../mcp"] },
   "assets": {
     "directory": "../../dist",
     "binding": "ASSETS",

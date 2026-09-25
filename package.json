@@ -2,10 +2,10 @@
   "private": true,
   "description": "Only the Cloudflare deploy tool. The site and the server are Rust.",
   "scripts": {
+    "dev": "cargo run -q -p site-build -- dev",
     "build": "cargo run -q -p site-build -- build",
-    "dev": "npm run build && cd crates/site-worker && wrangler d1 migrations apply DB --local && wrangler dev",
     "check": "cargo run -q -p mcp-check --",
-    "deploy": "cargo run -q -p site-build -- build --release && cd crates/site-worker && wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "deploy": "cargo run -q --release -p site-build -- build --release && cd crates/site-worker && wrangler d1 migrations apply DB --remote && wrangler deploy",
     "contacts": "cd crates/site-worker && wrangler d1 execute DB --remote --command \"SELECT created_at, company, opportunity, confidence, contact_name, contact_email FROM contact_requests ORDER BY created_at DESC LIMIT 20\""
   },
   "devDependencies": {
