@@ -1,0 +1,70 @@
+# The single source for the home page, resume.json, JSON-LD, llms.txt and the MCP profile tools.
+# [[confirm: ...]] marks a draft value. `cargo run -p site-build -- build --release` refuses
+# to build while any remain.
+
+[site]
+url = "[[confirm: https://mikereese.dev]]"
+
+[profile]
+name = "Mike Reese"
+headline = "I build agent systems, and the experiments that show whether they work."
+about = """
+I'm a self-taught engineer and founder who works across data, cloud, frontend and agents. \
+I start from what is actually true about a problem, then learn whatever the answer needs. \
+I bootstrapped Attachments King to $4.21M in annual revenue and built Matchpoint Intelligence's \
+compatibility platform as [[confirm: title]], with about 1,880 merged PRs across the two. \
+Now I run controlled experiments on coding agents."""
+email = "[[confirm: mike.reese1212@gmail.com]]"
+location = "[[confirm: city, or delete this line]]"
+
+[[profile.links]]
+label = "GitHub"
+url = "https://github.com/mike-reese"
+
+[[profile.links]]
+label = "LinkedIn"
+url = "[[confirm: https://www.linkedin.com/in/...]]"
+
+[[profile.experience]]
+org = "Telos"
+role = "Independent research"
+start = "2026-08"
+summary = "A context and control layer for coding agents, and a harness that tests agent techniques with controlled experiments."
+
+[[profile.experience]]
+org = "Matchpoint Intelligence"
+role = "[[confirm: title]]"
+start = "[[confirm: 2024-12]]"
+end = "[[confirm: 2026-08]]"
+summary = "Built the heavy-equipment compatibility platform, its agent data API, and the agent crews that maintained it."
+
+[[profile.experience]]
+org = "Attachments King"
+role = "[[confirm: Founder]]"
+start = "[[confirm: start year]]"
+end = "[[confirm: 2026-01]]"
+summary = "Bootstrapped to $4.21M in annual revenue."
+
+[[profile.skills]]
+name = "Agents"
+keywords = ["Claude Code", "Codex", "MCP servers", "agent hooks", "generator/evaluator loops", "LLM judges"]
+
+[[profile.skills]]
+name = "Experiments"
+keywords = ["pre-registered design", "isolation with Docker", "LLM-as-judge rubrics", "z3"]
+
+[[profile.skills]]
+name = "Data"
+keywords = ["graph modeling", "Neptune (Gremlin, OpenCypher)", "Dolt", "SQLite", "set theory", "Bloom filters"]
+
+[[profile.skills]]
+name = "Cloud"
+keywords = ["AWS Step Functions", "Lambda", "SQS", "DynamoDB", "EKS", "Karpenter", "CDK", "Cloudflare Workers"]
+
+[[profile.skills]]
+name = "Frontend"
+keywords = ["Shopify themes and checkout extensions", "IndexedDB", "Next.js"]
+
+[[profile.skills]]
+name = "Languages"
+keywords = ["Rust", "Python", "TypeScript"]

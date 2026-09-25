@@ -1,0 +1,13 @@
+[package]
+name = "mcp-check"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "Connects to the site's MCP server with the official Rust MCP client and checks every tool."
+
+[dependencies]
+anyhow = "1"
+site-core = { path = "../site-core" }
+rmcp = { version = "3", features = ["client", "transport-streamable-http-client-reqwest"] }
+serde_json.workspace = true
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

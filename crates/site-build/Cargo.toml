@@ -1,0 +1,19 @@
+[package]
+name = "site-build"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+description = "Builds the static site, its machine-readable files and the data the MCP server reads."
+
+[dependencies]
+site-core = { path = "../site-core" }
+serde.workspace = true
+serde_json.workspace = true
+anyhow = "1"
+minijinja = "2"
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+rusqlite = { version = "0.40", features = ["bundled"] }
+toml = "1"
+
+[dev-dependencies]
+tempfile = "3"

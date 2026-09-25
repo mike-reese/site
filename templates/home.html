@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="hero">
+  <h1>{{ profile.name }}</h1>
+  <p class="lede">{{ profile.headline | c }}</p>
+  <p class="links"><a href="mailto:{{ profile.email | u }}">{{ profile.email | c }}</a>{% for l in profile.links %}<a href="{{ l.url | u }}">{{ l.label }}</a>{% endfor %}<a href="/resume.json">Résumé (JSON)</a></p>
+</section>
+
+<section>
+  <h2>About</h2>
+  <p>{{ profile.about | c }}</p>
+</section>
+
+<section id="work">
+  <h2>Selected work</h2>
+  <ul class="list">
+  {% for w in work %}
+    <li><span class="t"><a href="{{ w.url }}">{{ w.title }}</a><span class="when">{{ w.period }}</span></span><span class="d">{{ w.summary | c }}</span></li>
+  {% endfor %}
+  </ul>
+</section>
+
+<section id="experiments">
+  <h2>Experiments</h2>
+  <div class="rows">
+  {% for e in experiments %}
+    <div class="row"><span class="k">{{ e.id }}</span><span>{% if e.url %}<a href="{{ e.url }}">{{ e.title }}</a>{% else %}{{ e.title }}{% endif %}<span class="d"> {{ e.summary }}</span></span></div>
+  {% endfor %}
+  </div>
+</section>
+
+<section>
+  <h2>Experience</h2>
+  <div class="rows">
+  {% for r in profile.experience %}
+    <div class="row"><span class="k">{{ (r.start or "") | c }}{% if r.end %}–{{ r.end | c }}{% elif r.start %}–{% endif %}</span><span><b>{{ r.org }}</b> · {{ r.role | c }}<span class="d"> {{ r.summary | c }}</span></span></div>
+  {% endfor %}
+  </div>
+</section>
+
+<section class="agents">
+  <h2>For AI agents</h2>
+  <p>Point your assistant at this site. It can read <a href="/llms.txt">llms.txt</a> and <a href="/resume.json">resume.json</a>, or connect to the MCP server at <code>{{ files.mcp }}</code> to browse the work and contact me. <a href="/agents/">How to connect →</a></p>
+</section>
+{% endblock %}

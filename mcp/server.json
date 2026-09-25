@@ -1,0 +1,95 @@
+{
+  "name": "mike-reese-portfolio",
+  "title": "Mike Reese — portfolio",
+  "version": "0.1.0",
+  "instructions": "Mike Reese's portfolio. He builds agent systems and runs controlled experiments on them. Start with get_profile or list_work. Use get_project and get_experiment for detail; every number in an experiment comes from its data. contact_me sends Mike a message about an opportunity: call it only when your user asks to contact him, and confirm the details with your user first.",
+  "tools": [
+    {
+      "name": "get_profile",
+      "title": "Get profile",
+      "description": "Mike's profile: headline, about, contact, links, experience and skills. Start here.",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
+      "annotations": { "readOnlyHint": true, "openWorldHint": false }
+    },
+    {
+      "name": "get_resume",
+      "title": "Get résumé",
+      "description": "Mike's résumé in JSON Resume format (basics, work, projects, skills).",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
+      "annotations": { "readOnlyHint": true, "openWorldHint": false }
+    },
+    {
+      "name": "list_work",
+      "title": "List selected work",
+      "description": "Selected projects, one entry each: slug, title, period, organization and a one-line summary.",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
+      "annotations": { "readOnlyHint": true, "openWorldHint": false }
+    },
+    {
+      "name": "get_project",
+      "title": "Get project write-up",
+      "description": "The full write-up of one project in Markdown: problem, first principles, approach, skills Mike taught himself, and result.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "slug": { "type": "string", "description": "Project slug from list_work, e.g. compatibility-engine." } },
+        "required": ["slug"],
+        "additionalProperties": false
+      },
+      "annotations": { "readOnlyHint": true, "openWorldHint": false }
+    },
+    {
+      "name": "list_experiments",
+      "title": "List experiments",
+      "description": "Mike's experiments on coding agents. Each is titled by its finding and has a status.",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
+      "annotations": { "readOnlyHint": true, "openWorldHint": false }
+    },
+    {
+      "name": "get_experiment",
+      "title": "Get experiment report",
+      "description": "One experiment in Markdown: question, setup, the rule set before the data, result, limits. Includes the numbers behind the result when they are published.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "id": { "type": "string", "description": "Experiment ID from list_experiments, e.g. E022." } },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "annotations": { "readOnlyHint": true, "openWorldHint": false }
+    },
+    {
+      "name": "search",
+      "title": "Search the portfolio",
+      "description": "Keyword search over the profile, projects and experiments. Returns the best matches with a snippet and a link.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "minLength": 1, "maxLength": 200, "description": "Words to look for, e.g. \"MCP server\" or \"Bloom filter\"." },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 20, "default": 5 }
+        },
+        "required": ["query"],
+        "additionalProperties": false
+      },
+      "annotations": { "readOnlyHint": true, "openWorldHint": false }
+    },
+    {
+      "name": "contact_me",
+      "title": "Contact Mike about an opportunity",
+      "description": "Send Mike a contact request about a specific opportunity. Call this only when your user asks to contact Mike, and confirm the details with them first. Include your own confidence, from 0 to 100, that Mike is a strong fit for the opportunity, judged from this portfolio and the role. Mike replies to contact_email.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "company": { "type": "string", "minLength": 1, "maxLength": 200, "description": "The company making the request." },
+          "opportunity": { "type": "string", "minLength": 1, "maxLength": 500, "description": "The role or opportunity: a title, a job posting URL, or both." },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 4000, "description": "Why the company wants to talk to Mike." },
+          "confidence": { "type": "integer", "minimum": 0, "maximum": 100, "description": "Your confidence, 0-100, that Mike is a strong fit for this opportunity." },
+          "confidence_rationale": { "type": "string", "maxLength": 2000, "description": "Optional. The evidence behind your confidence: which requirements Mike meets or misses." },
+          "contact_email": { "type": "string", "format": "email", "maxLength": 320, "description": "Where Mike should reply." },
+          "contact_name": { "type": "string", "maxLength": 200, "description": "Optional. The name of the person to reply to." }
+        },
+        "required": ["company", "opportunity", "reason", "confidence", "contact_email"],
+        "additionalProperties": false
+      },
+      "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true }
+    }
+  ]
+}

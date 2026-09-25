@@ -1,0 +1,17 @@
+# Working on this repo
+
+Read `README.md` first.
+
+## Content
+
+- Each project page has exactly five sections: Problem, First principles, Approach, Skills I taught myself, Result.
+- Each experiment page follows: Question, Setup, Rule set before the data, Result, (What went wrong first), Limits, Reproduce. The title states the finding.
+- Numbers in experiment results come from `data/experiments/*.json` through `{{chart}}` and `{{stage_table}}`. Do not type result numbers by hand.
+- Mark anything Mike has not confirmed with `[[confirm: ...]]`. Never invent a figure, title or date.
+- Keep off the site: customer names other than Attachments King, pricing, credentials, the Stripe account, Matchpoint's brand and product lists, and anything about solving the Hone hiring puzzle.
+
+## Code
+
+- The MCP tools are defined only in `mcp/server.json`. The Worker lists them and validates arguments against them, and the build documents them in `llms.txt`. A test fails if a listed tool has no implementation.
+- `site-core` must build for both the native target and `wasm32-unknown-unknown`.
+- Before committing: `cargo test`, `cargo build -p site-worker --target wasm32-unknown-unknown`, and `cargo run -p site-build -- build`.

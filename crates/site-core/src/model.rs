@@ -1,0 +1,139 @@
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+/// Everything the MCP server knows about the site. Written by the build to `data/site.json`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Site {
+    pub url: String,
+    pub profile: Profile,
+    pub work: Vec<Project>,
+    pub experiments: Vec<Experiment>,
+    /// The résumé in JSON Resume format.
+    pub resume: Value,
+    pub files: Files,
+}
+
+/// Machine-readable entry points, as absolute URLs.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Files {
+    pub llms_txt: String,
+    pub llms_full_txt: String,
+    pub resume_json: String,
+    pub mcp: String,
+    pub agents_page: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Profile {
+    pub name: String,
+    pub headline: String,
+    pub about: String,
+    pub email: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub location: Option<String>,
+    #[serde(default)]
+    pub links: Vec<Link>,
+    #[serde(default)]
+    pub experience: Vec<Role>,
+    #[serde(default)]
+    pub skills: Vec<SkillGroup>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Link {
+    pub label: String,
+    pub url: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Role {
+    pub org: String,
+    pub role: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub start: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub end: Option<String>,
+    pub summary: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SkillGroup {
+    pub name: String,
+    pub keywords: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Project {
+    pub slug: String,
+    pub title: String,
+    pub headline: String,
+    pub org: String,
+    pub period: String,
+    pub role: String,
+    pub stack: Vec<String>,
+    pub summary: String,
+    pub url: String,
+    pub markdown_url: String,
+    /// The write-up body in Markdown, with absolute links.
+    pub markdown: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Experiment {
+    pub id: String,
+    /// The finding, stated as a sentence.
+    pub title: String,
+    pub date: String,
+    pub status: String,
+    pub summary: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub markdown_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub markdown: Option<String>,
+    /// The exported measurements behind the result.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub data_url: Option<String>,
+}
+
+/// `mcp/server.json`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ServerSpec {
+    pub name: String,
+    pub title: String,
+    pub version: String,
+    pub instructions: String,
+    pub tools: Vec<ToolSpec>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ToolSpec {
+    pub name: String,
+    pub title: String,
+    pub description: String,
+    pub input_schema: Value,
+    pub annotations: Value,
+}
+
+impl ToolSpec {
+    /// `contact_me(company, opportunity, [contact_name])`: required arguments first, optional ones bracketed.
+    pub fn signature(&self) -> String {
+        let props = self.input_schema["properties"].as_object();
+        let required: Vec<&str> = self.input_schema["required"]
+            .as_array()
+            .map(|r| r.iter().filter_map(Value::as_str).collect())
+            .unwrap_or_default();
+        let mut args: Vec<String> = required.iter().map(|r| r.to_string()).collect();
+        if let Some(props) = props {
+            args.extend(
+                props
+                    .keys()
+                    .filter(|k| !required.contains(&k.as_str()))
+                    .map(|k| format!("[{k}]")),
+            );
+        }
+        format!("{}({})", self.name, args.join(", "))
+    }
+}

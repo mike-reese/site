@@ -1,0 +1,148 @@
+//! Loads `content/`: the profile, one Markdown file per project and per experiment.
+
+use std::path::{Path, PathBuf};
+
+use anyhow::{Context, Result, bail};
+use serde::Deserialize;
+use site_core::Profile;
+
+use crate::markup;
+
+#[derive(Deserialize)]
+pub struct ProfileFile {
+    pub site: SiteMeta,
+    pub profile: Profile,
+}
+
+#[derive(Deserialize)]
+pub struct SiteMeta {
+    pub url: String,
+}
+
+#[derive(Deserialize, Clone)]
+pub struct ProjectMeta {
+    pub title: String,
+    pub headline: String,
+    pub org: String,
+    pub period: String,
+    pub role: String,
+    pub stack: Vec<String>,
+    pub summary: String,
+    #[serde(default)]
+    pub order: i64,
+    pub next: Option<String>,
+}
+
+#[derive(Deserialize, Clone)]
+pub struct ExperimentMeta {
+    pub id: String,
+    pub title: String,
+    pub date: String,
+    pub status: String,
+    pub summary: String,
+    /// False for experiments listed with a one-line summary but no page of their own.
+    #[serde(default = "yes")]
+    pub page: bool,
+    pub chart: Option<ChartSpec>,
+}
+
+fn yes() -> bool {
+    true
+}
+
+/// Which run, metric and arms an experiment's chart draws from its exported data.
+#[derive(Deserialize, Clone)]
+pub struct ChartSpec {
+    pub data: String,
+    pub run: String,
+    pub score: String,
+    pub score_label: String,
+    #[serde(default)]
+    pub score_min: f64,
+    pub cost: String,
+    pub cost_label: String,
+    /// `[key, label]`; the first arm is the control.
+    pub arms: Vec<(String, String)>,
+}
+
+pub struct Page<M> {
+    pub slug: String,
+    pub meta: M,
+    pub body: String,
+}
+
+pub struct Content {
+    pub profile: ProfileFile,
+    pub work: Vec<Page<ProjectMeta>>,
+    pub experiments: Vec<Page<ExperimentMeta>>,
+    /// Every draft marker, as `file:line: value`.
+    pub drafts: Vec<String>,
+}
+
+pub fn load(root: &Path) -> Result<Content> {
+    let mut drafts = Vec::new();
+    let profile_path = root.join("content/profile.toml");
+    let profile_text =
+        std::fs::read_to_string(&profile_path).with_context(|| format!("reading {}", profile_path.display()))?;
+    drafts.extend(markup::drafts_in("content/profile.toml", &profile_text));
+    let profile: ProfileFile = toml::from_str(&profile_text).context("parsing content/profile.toml")?;
+
+    let mut work: Vec<Page<ProjectMeta>> = pages(root, "content/work", &mut drafts)?;
+    work.sort_by_key(|p| (p.meta.order, p.slug.clone()));
+    for p in &work {
+        if let Some(next) = &p.meta.next
+            && !work.iter().any(|w| &w.slug == next)
+        {
+            bail!("content/work/{}.md: `next = \"{next}\"` names no project", p.slug);
+        }
+    }
+
+    let mut experiments: Vec<Page<ExperimentMeta>> = pages(root, "content/experiments", &mut drafts)?;
+    // Experiments with a full write-up first, then newest first.
+    experiments.sort_by(|a, b| {
+        (b.meta.page && !b.body.is_empty())
+            .cmp(&(a.meta.page && !a.body.is_empty()))
+            .then_with(|| b.meta.date.cmp(&a.meta.date))
+            .then_with(|| b.meta.id.cmp(&a.meta.id))
+    });
+
+    Ok(Content {
+        profile,
+        work,
+        experiments,
+        drafts,
+    })
+}
+
+fn pages<M: for<'de> Deserialize<'de>>(root: &Path, dir: &str, drafts: &mut Vec<String>) -> Result<Vec<Page<M>>> {
+    let mut paths: Vec<PathBuf> = std::fs::read_dir(root.join(dir))
+        .with_context(|| format!("reading {dir}"))?
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.extension().is_some_and(|x| x == "md"))
+        .collect();
+    paths.sort();
+    paths
+        .into_iter()
+        .map(|path| {
+            let label = format!("{dir}/{}", path.file_name().unwrap().to_string_lossy());
+            let text = std::fs::read_to_string(&path).with_context(|| format!("reading {label}"))?;
+            drafts.extend(markup::drafts_in(&label, &text));
+            let (front, body) =
+                split_front_matter(&text).with_context(|| format!("{label}: expected +++ TOML front matter"))?;
+            let meta = toml::from_str(front).with_context(|| format!("parsing the front matter of {label}"))?;
+            let slug = path.file_stem().unwrap().to_string_lossy().to_string();
+            Ok(Page {
+                slug,
+                meta,
+                body: body.trim().to_string(),
+            })
+        })
+        .collect()
+}
+
+fn split_front_matter(text: &str) -> Option<(&str, &str)> {
+    let rest = text.strip_prefix("+++\n")?;
+    let end = rest.find("\n+++")?;
+    let body = &rest[end + 4..];
+    Some((&rest[..end], body.strip_prefix('\n').unwrap_or(body)))
+}

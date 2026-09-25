@@ -1,0 +1,361 @@
+//! Builds the site into `dist/`.
+//!
+//!     site-build build [--release] [--root DIR] [--out DIR]
+//!     site-build export-experiment ID --db PATH [--root DIR]
+//!
+//! `--release` refuses to build while any `[[confirm: ...]]` draft marker remains.
+
+mod chart;
+mod content;
+mod export;
+mod markup;
+mod outputs;
+
+use std::path::{Path, PathBuf};
+
+use anyhow::{Context, Result, bail};
+use minijinja::{Environment, Value as Jv, path_loader};
+use serde_json::{Value, json};
+use site_core::{Experiment, Files, Project, Site, server_spec};
+
+use crate::content::Content;
+
+fn main() -> Result<()> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let flag = |name: &str| {
+        args.iter()
+            .position(|a| a == name)
+            .and_then(|i| args.get(i + 1))
+            .map(PathBuf::from)
+    };
+    let root = flag("--root").unwrap_or_else(|| PathBuf::from("."));
+    match args.first().map(String::as_str) {
+        Some("build") => {
+            let out = flag("--out").unwrap_or_else(|| root.join("dist"));
+            let report = build(&root, &out, args.iter().any(|a| a == "--release"))?;
+            println!("{report}");
+            Ok(())
+        }
+        Some("export-experiment") => {
+            let id = args
+                .get(1)
+                .context("usage: site-build export-experiment ID --db PATH")?;
+            let db = flag("--db").context("--db PATH is required")?;
+            export::export(&root, &db, id)
+        }
+        _ => bail!(
+            "usage: site-build build [--release] [--root DIR] [--out DIR]\n       site-build export-experiment ID --db PATH [--root DIR]"
+        ),
+    }
+}
+
+/// Builds everything into `out` and returns a one-line report.
+pub fn build(root: &Path, out: &Path, release: bool) -> Result<String> {
+    let content = content::load(root)?;
+    if release && !content.drafts.is_empty() {
+        bail!(
+            "{} draft values still need confirming:\n  {}",
+            content.drafts.len(),
+            content.drafts.join("\n  ")
+        );
+    }
+    let base = markup::unmark(&content.profile.site.url)
+        .trim_end_matches('/')
+        .to_string();
+    let spec = server_spec();
+    let (site, bodies) = assemble(root, &content, &base)?;
+
+    clear_dir(out)?;
+    let mut env = Environment::new();
+    env.set_loader(path_loader(root.join("templates")));
+    env.add_filter("c", |s: String| Jv::from_safe_string(markup::mark_html(&s)));
+    env.add_filter("u", |s: String| markup::unmark(&s));
+    let common = json!({"profile": site.profile, "files": site.files, "base": site.url, "tools": spec.tools, "instructions": spec.instructions});
+    let page = |extra: Value| -> Value {
+        let mut ctx = common.clone();
+        for (k, v) in extra.as_object().unwrap() {
+            ctx[k] = v.clone();
+        }
+        ctx
+    };
+    let render = |name: &str, ctx: Value| -> Result<String> { Ok(env.get_template(name)?.render(ctx)?) };
+    let write = |path: &str, text: &str| -> Result<()> {
+        let target = out.join(path);
+        std::fs::create_dir_all(target.parent().unwrap())?;
+        std::fs::write(&target, text).with_context(|| format!("writing {}", target.display()))
+    };
+    let person = outputs::person(&site);
+    let mut sitemap = vec![format!("{base}/"), site.files.agents_page.clone()];
+    let describe = markup::unmark(&site.profile.headline);
+
+    write(
+        "index.html",
+        &render(
+            "home.html",
+            page(json!({
+                "title": site.profile.name, "description": describe, "canonical": format!("{base}/"),
+                "markdown_url": format!("{base}/index.md"), "og_type": "profile",
+                "work": site.work, "experiments": site.experiments,
+                "jsonld": outputs::jsonld(json!({"@type": "ProfilePage", "mainEntity": person})),
+            })),
+        )?,
+    )?;
+    let llms = outputs::llms_txt(&site, &spec);
+    write("index.md", &llms)?;
+    write("llms.txt", &llms)?;
+    write("llms-full.txt", &outputs::llms_full(&site, &spec))?;
+
+    for (w, html) in site.work.iter().zip(&bodies.work) {
+        let meta = format!("{} · {} · {}", w.org, w.period, w.stack.join(", "));
+        let next = content
+            .work
+            .iter()
+            .find(|p| p.slug == w.slug)
+            .and_then(|p| p.meta.next.clone())
+            .and_then(|n| site.work.iter().find(|x| x.slug == n))
+            .map(|x| json!({"title": x.title, "url": x.url}));
+        write(
+            &format!("work/{}/index.html", w.slug),
+            &render(
+                "page.html",
+                page(json!({
+                    "title": format!("{} — {}", w.title, site.profile.name), "description": markup::unmark(&w.summary),
+                    "canonical": w.url, "markdown_url": w.markdown_url, "og_type": "article",
+                    "crumb": "Work", "crumb_url": "/#work", "heading": w.headline, "meta": meta, "role": w.role,
+                    "body": html, "next": next,
+                    "jsonld": outputs::jsonld(json!({"@type": "CreativeWork", "name": w.title, "headline": w.headline,
+                        "description": markup::unmark(&w.summary), "url": w.url, "author": person, "keywords": w.stack.join(", "),
+                        "temporalCoverage": w.period})),
+                })),
+            )?,
+        )?;
+        write(
+            &format!("work/{}.md", w.slug),
+            &format!(
+                "# {}\n\n{} · Role: {}\n\n{}\n",
+                w.headline,
+                meta,
+                markup::unmark(&w.role),
+                w.markdown
+            ),
+        )?;
+        sitemap.push(w.url.clone());
+    }
+
+    for (e, html) in site.experiments.iter().zip(&bodies.experiments) {
+        let (Some(url), Some(html)) = (&e.url, html) else {
+            continue;
+        };
+        let mut report = json!({"@type": "Report", "name": format!("{}: {}", e.id, e.title), "headline": e.title,
+            "description": e.summary, "datePublished": e.date, "url": url, "author": person});
+        if let Some(data) = &e.data_url {
+            report["isBasedOn"] = json!({"@type": "Dataset", "name": format!("{} measurements", e.id), "contentUrl": data, "encodingFormat": "application/json"});
+        }
+        write(
+            &format!("experiments/{}/index.html", e.id.to_lowercase()),
+            &render(
+                "page.html",
+                page(json!({
+                    "title": format!("{}: {}", e.id, e.title), "description": e.summary, "canonical": url,
+                    "markdown_url": e.markdown_url, "og_type": "article", "crumb": format!("Experiments / {} · {}", e.id, e.date),
+                    "crumb_url": "/#experiments", "heading": e.title, "meta": format!("Status: {}", e.status), "body": html,
+                    "jsonld": outputs::jsonld(report),
+                })),
+            )?,
+        )?;
+        write(
+            &format!("experiments/{}.md", e.id.to_lowercase()),
+            &format!(
+                "# {}: {}\n\nStatus: {} · {}\n\n{}\n",
+                e.id,
+                e.title,
+                e.status,
+                e.date,
+                e.markdown.as_deref().unwrap_or_default()
+            ),
+        )?;
+        sitemap.push(url.clone());
+    }
+
+    write(
+        "agents/index.html",
+        &render(
+            "agents.html",
+            page(json!({
+                "title": format!("For AI agents — {}", site.profile.name),
+                "description": "Connect an AI assistant to Mike Reese's portfolio over MCP, or read it as llms.txt and JSON.",
+                "canonical": site.files.agents_page, "og_type": "website",
+                "signatures": spec.tools.iter().map(|t| t.signature()).collect::<Vec<_>>(),
+                "jsonld": outputs::jsonld(json!({"@type": "WebPage", "name": "For AI agents", "url": site.files.agents_page, "about": person})),
+            })),
+        )?,
+    )?;
+    write(
+        "404.html",
+        &render(
+            "404.html",
+            page(
+                json!({"title": format!("Not found — {}", site.profile.name), "description": describe,
+        "canonical": format!("{base}/"), "og_type": "website", "jsonld": outputs::jsonld(json!({"@type": "WebPage", "name": "Not found"}))}),
+            ),
+        )?,
+    )?;
+
+    write("resume.json", &(serde_json::to_string_pretty(&site.resume)? + "\n"))?;
+    write("data/site.json", &serde_json::to_string(&site)?)?;
+    write("sitemap.xml", &outputs::sitemap(&sitemap))?;
+    write("robots.txt", &outputs::robots(&site))?;
+    copy_dir(&root.join("static"), &out.join("static"))?;
+    copy_dir(&root.join("data/experiments"), &out.join("data/experiments"))?;
+
+    let drafts = if content.drafts.is_empty() {
+        String::from("no drafts")
+    } else {
+        format!("{} draft values to confirm before --release", content.drafts.len())
+    };
+    Ok(format!(
+        "built {} pages into {} ({drafts})",
+        sitemap.len(),
+        out.display()
+    ))
+}
+
+struct Bodies {
+    work: Vec<String>,
+    experiments: Vec<Option<String>>,
+}
+
+/// Builds the `Site` that `data/site.json` and the MCP server share, plus each page's HTML body.
+fn assemble(root: &Path, content: &Content, base: &str) -> Result<(Site, Bodies)> {
+    let files = Files {
+        llms_txt: format!("{base}/llms.txt"),
+        llms_full_txt: format!("{base}/llms-full.txt"),
+        resume_json: format!("{base}/resume.json"),
+        mcp: format!("{base}/mcp"),
+        agents_page: format!("{base}/agents/"),
+    };
+    let mut work = Vec::new();
+    let mut work_html = Vec::new();
+    for p in &content.work {
+        let m = &p.meta;
+        work_html.push(markup::markdown_to_html(&p.body));
+        work.push(Project {
+            slug: p.slug.clone(),
+            title: m.title.clone(),
+            headline: m.headline.clone(),
+            org: m.org.clone(),
+            period: m.period.clone(),
+            role: m.role.clone(),
+            stack: m.stack.clone(),
+            summary: m.summary.clone(),
+            url: format!("{base}/work/{}/", p.slug),
+            markdown_url: format!("{base}/work/{}.md", p.slug),
+            markdown: markup::absolutize(&p.body, base),
+        });
+    }
+
+    let mut experiments = Vec::new();
+    let mut experiment_html = Vec::new();
+    for p in &content.experiments {
+        let m = &p.meta;
+        let key = m.id.to_lowercase();
+        let chart = m
+            .chart
+            .as_ref()
+            .map(|c| chart::load(root, c).map(|chart| (c, chart)))
+            .transpose()
+            .with_context(|| format!("charting {}", m.id))?;
+        let expand = |figure: bool| -> Result<String> {
+            let mut body = p.body.clone();
+            for marker in ["{{chart}}", "{{stage_table}}"] {
+                if body.contains(marker) && chart.is_none() {
+                    bail!(
+                        "content/experiments/{}.md uses {marker} but has no [chart] section",
+                        p.slug
+                    );
+                }
+            }
+            if let Some((spec, chart)) = &chart {
+                let drawn = if figure {
+                    chart::figure(spec, chart)
+                } else {
+                    chart::summary_table(spec, chart)
+                };
+                body = body
+                    .replace("{{chart}}", &drawn)
+                    .replace("{{stage_table}}", &chart::stage_table(chart));
+            }
+            Ok(body)
+        };
+        let page = m.page && !p.body.is_empty();
+        experiment_html.push(if page {
+            Some(markup::markdown_to_html(&expand(true)?))
+        } else {
+            None
+        });
+        experiments.push(Experiment {
+            id: m.id.clone(),
+            title: m.title.clone(),
+            date: m.date.clone(),
+            status: m.status.clone(),
+            summary: m.summary.clone(),
+            url: page.then(|| format!("{base}/experiments/{key}/")),
+            markdown_url: page.then(|| format!("{base}/experiments/{key}.md")),
+            markdown: if page {
+                Some(markup::absolutize(&expand(false)?, base))
+            } else {
+                None
+            },
+            data_url: m.chart.as_ref().map(|c| format!("{base}/{}", c.data)),
+        });
+    }
+
+    let mut site = Site {
+        url: base.to_string(),
+        profile: content.profile.profile.clone(),
+        work,
+        experiments,
+        resume: Value::Null,
+        files,
+    };
+    site.resume = outputs::resume(&site);
+    Ok((
+        site,
+        Bodies {
+            work: work_html,
+            experiments: experiment_html,
+        },
+    ))
+}
+
+/// Empties `dir` but keeps the directory itself, so `wrangler dev` keeps serving it across rebuilds.
+fn clear_dir(dir: &Path) -> Result<()> {
+    std::fs::create_dir_all(dir)?;
+    for entry in std::fs::read_dir(dir)? {
+        let path = entry?.path();
+        if path.is_dir() {
+            std::fs::remove_dir_all(&path)
+        } else {
+            std::fs::remove_file(&path)
+        }
+        .with_context(|| format!("clearing {}", path.display()))?;
+    }
+    Ok(())
+}
+
+fn copy_dir(from: &Path, to: &Path) -> Result<()> {
+    if !from.exists() {
+        return Ok(());
+    }
+    std::fs::create_dir_all(to)?;
+    for entry in std::fs::read_dir(from)? {
+        let entry = entry?;
+        let target = to.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_dir(&entry.path(), &target)?;
+        } else {
+            std::fs::copy(entry.path(), &target)?;
+        }
+    }
+    Ok(())
+}

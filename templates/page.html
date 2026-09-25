@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block main %}
+<article>
+  <div class="crumbs"><a href="{{ crumb_url }}">{{ crumb }}</a></div>
+  <h1>{{ heading | c }}</h1>
+  <p class="meta">{{ meta }}{% if role %} · {{ role | c }}{% endif %}</p>
+  <div class="prose">
+{{ body | safe }}
+  </div>
+  {% if next %}<p class="next">Next → <a href="{{ next.url }}">{{ next.title }}</a></p>{% endif %}
+</article>
+{% endblock %}

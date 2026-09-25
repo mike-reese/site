@@ -1,0 +1,6 @@
+/target/
+/dist/
+node_modules/
+.wrangler/
+crates/site-worker/build/
+.dev.vars

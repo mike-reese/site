@@ -1,0 +1,185 @@
+//! Runs the real build binary over the real content and checks what it writes.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use serde_json::Value;
+use site_core::{Site, server_spec};
+
+fn repo() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .canonicalize()
+        .unwrap()
+}
+
+fn run(root: &Path, out: &Path, release: bool) -> std::process::Output {
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_site-build"));
+    cmd.arg("build").arg("--root").arg(root).arg("--out").arg(out);
+    if release {
+        cmd.arg("--release");
+    }
+    cmd.output().unwrap()
+}
+
+fn built() -> (tempfile::TempDir, PathBuf) {
+    let dir = tempfile::tempdir().unwrap();
+    let out = dir.path().join("dist");
+    let result = run(&repo(), &out, false);
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+    (dir, out)
+}
+
+fn read(out: &Path, path: &str) -> String {
+    std::fs::read_to_string(out.join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+fn jsonld(html: &str) -> Value {
+    let start = html.find("application/ld+json\">").unwrap() + "application/ld+json\">".len();
+    let end = start + html[start..].find("</script>").unwrap();
+    serde_json::from_str(&html[start..end]).unwrap()
+}
+
+#[test]
+fn writes_every_page_and_machine_readable_file() {
+    let (_dir, out) = built();
+    let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
+    assert_eq!(site.work.len(), 6);
+    for w in &site.work {
+        assert!(read(&out, &format!("work/{}/index.html", w.slug)).contains(&w.title));
+        assert!(read(&out, &format!("work/{}.md", w.slug)).starts_with("# "));
+    }
+    for path in [
+        "index.html",
+        "index.md",
+        "agents/index.html",
+        "404.html",
+        "robots.txt",
+        "static/style.css",
+        "data/experiments/E022.json",
+    ] {
+        assert!(out.join(path).exists(), "missing {path}");
+    }
+    let sitemap = read(&out, "sitemap.xml");
+    assert_eq!(sitemap.matches("<loc>").count(), 9);
+}
+
+#[test]
+fn llms_txt_follows_the_format_and_documents_every_tool() {
+    let (_dir, out) = built();
+    let llms = read(&out, "llms.txt");
+    let mut lines = llms.lines();
+    assert_eq!(lines.next(), Some("# Mike Reese"));
+    assert_eq!(lines.next(), Some(""));
+    assert!(lines.next().unwrap().starts_with("> "));
+    assert!(llms.contains("claude mcp add --transport http mike-reese"));
+    for tool in server_spec().tools {
+        assert!(
+            llms.contains(&format!("`{}", tool.name)),
+            "llms.txt does not document {}",
+            tool.name
+        );
+    }
+    assert!(read(&out, "llms-full.txt").contains("## First principles"));
+}
+
+#[test]
+fn resume_and_structured_data_are_valid() {
+    let (_dir, out) = built();
+    let resume: Value = serde_json::from_str(&read(&out, "resume.json")).unwrap();
+    assert_eq!(resume["basics"]["name"], "Mike Reese");
+    assert_eq!(resume["work"].as_array().unwrap().len(), 3);
+    assert_eq!(resume["projects"].as_array().unwrap().len(), 6);
+    assert_eq!(resume["basics"]["profiles"][0]["username"], "mike-reese");
+
+    let home = jsonld(&read(&out, "index.html"));
+    assert_eq!(
+        (home["@context"].as_str(), home["@type"].as_str()),
+        (Some("https://schema.org"), Some("ProfilePage"))
+    );
+    assert_eq!(home["mainEntity"]["name"], "Mike Reese");
+    let report = jsonld(&read(&out, "experiments/e022/index.html"));
+    assert_eq!(report["@type"], "Report");
+    assert!(
+        report["isBasedOn"]["contentUrl"]
+            .as_str()
+            .unwrap()
+            .ends_with("/data/experiments/E022.json")
+    );
+}
+
+#[test]
+fn experiment_numbers_come_from_the_exported_data() {
+    let (_dir, out) = built();
+    let html = read(&out, "experiments/e022/index.html");
+    assert!(html.contains("<svg"));
+    for value in ["93.4", "90.6", "89.2", "1.23M", "1.56M", "+26%", "+22%"] {
+        assert!(html.contains(value), "chart is missing {value}");
+    }
+    let md = read(&out, "experiments/e022.md");
+    assert!(md.contains("| Prose tree | 90.6 | 1.56M (+26%) |"));
+    assert!(md.contains("| 3 · operation | 100 | 89 | 96 |"));
+    assert!(!md.contains("{{"), "an unexpanded marker is left in the Markdown");
+}
+
+#[test]
+fn release_refuses_drafts_and_builds_once_they_are_confirmed() {
+    let dir = tempfile::tempdir().unwrap();
+    let refused = run(&repo(), &dir.path().join("dist"), true);
+    assert!(!refused.status.success());
+    let stderr = String::from_utf8_lossy(&refused.stderr);
+    assert!(stderr.contains("draft values still need confirming"), "{stderr}");
+    assert!(stderr.contains("content/profile.toml:"), "{stderr}");
+
+    // Confirm every draft by keeping the value inside its marker.
+    let copy = dir.path().join("site");
+    for sub in ["content", "templates", "static", "data"] {
+        copy_tree(&repo().join(sub), &copy.join(sub));
+    }
+    for file in walk(&copy.join("content")) {
+        let text = std::fs::read_to_string(&file).unwrap();
+        std::fs::write(&file, confirm_all(&text)).unwrap();
+    }
+    let released = run(&copy, &dir.path().join("release"), true);
+    assert!(
+        released.status.success(),
+        "{}",
+        String::from_utf8_lossy(&released.stderr)
+    );
+    assert!(!read(&dir.path().join("release"), "index.html").contains("mark class=\"confirm\""));
+}
+
+fn confirm_all(text: &str) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(start) = rest.find("[[confirm:") {
+        let end = start + rest[start..].find("]]").unwrap();
+        out.push_str(&rest[..start]);
+        out.push_str(rest[start + "[[confirm:".len()..end].trim());
+        rest = &rest[end + 2..];
+    }
+    out + rest
+}
+
+fn walk(dir: &Path) -> Vec<PathBuf> {
+    std::fs::read_dir(dir)
+        .unwrap()
+        .flat_map(|e| {
+            let p = e.unwrap().path();
+            if p.is_dir() { walk(&p) } else { vec![p] }
+        })
+        .collect()
+}
+
+fn copy_tree(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).unwrap();
+    for entry in std::fs::read_dir(from).unwrap() {
+        let p = entry.unwrap().path();
+        let target = to.join(p.file_name().unwrap());
+        if p.is_dir() {
+            copy_tree(&p, &target)
+        } else {
+            std::fs::copy(&p, &target).unwrap();
+        }
+    }
+}

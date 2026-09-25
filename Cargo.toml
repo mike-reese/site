@@ -1,0 +1,18 @@
+[workspace]
+resolver = "3"
+members = ["crates/site-core", "crates/site-build", "crates/site-worker", "crates/mcp-check"]
+default-members = ["crates/site-core", "crates/site-build"]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
