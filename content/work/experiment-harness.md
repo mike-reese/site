@@ -5,7 +5,7 @@ org = "Independent research"
 period = "2026"
 role = "Sole author"
 stack = ["Python", "Docker", "SQLite", "LLM judges", "z3"]
-summary = "Isolated, pre-registered experiments on agent techniques. 21 experiments and 27 runs so far."
+summary = "Isolated runtime experiments on agentic techniques. Goal is pure-signal hypothesis testing, prioritizing rapid iteration and validation with toy model repos. Uses Scientific Method - causal claims, control/test arms, measurable outcomes, separate validation environment combining quantitative and qualitative measurements, multiple runs to reduce variance."
 agentic = 0.6
 tags = ["Containers", "Evals", "Python", "Skills"]
 +++

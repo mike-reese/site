@@ -29,7 +29,7 @@ npm install        # once: Cloudflare's wrangler CLI
 npm run dev        # http://localhost:8787, rebuilt on every save
 ```
 
-`npm run dev` builds with localhost links, runs the Worker with a local D1 database, and rebuilds the site whenever a file in `content/`, `templates/`, `static/`, `data/` or `mcp/` changes. Refresh the browser to see the change. Rust changes to the Worker rebuild on their own; after changing `site-build` itself, restart `npm run dev`.
+`npm run dev` builds with localhost links, runs the Worker with a local D1 database, and rebuilds the site whenever a file in `content/`, `templates/`, `static/`, `data/` or `mcp/` changes. Refresh the browser to see the change. A newly added file, such as a new image, is served only after restarting `npm run dev`: wrangler indexes the files when it starts. Rust changes to the Worker rebuild on their own; after changing `site-build` itself, restart `npm run dev`.
 
 Try the MCP server the way a recruiter's agent would:
 

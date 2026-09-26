@@ -5,7 +5,8 @@ org = "Matchpoint Intelligence"
 period = "2024–2026"
 role = "[[confirm: role]]"
 stack = ["Python", "AWS Step Functions", "Lambda", "SQS", "DynamoDB", "Neptune", "Gremlin", "OpenCypher", "CDK", "Bedrock"]
-summary = "Modeled attachment fit for heavy equipment as the intersection of three physical relations: connect, power and lift. 25M-node, 100M-edge graph."
+summary = "Invented a universal, physics-based compatbility engine for heavy machinery and attachments. Used inference to project machine and attachment specifications into hardware component-level subgraphs & used set theory to generate the cartesian product of viable component combinations. Modeled attachment fit for heavy equipment as the intersection of three physical property relationships between linked hardware components: connect, power and lift. 25M-node, 100M-edge graph."
+
 agentic = 0.2
 tags = ["AWS", "Python", "Graph data"]
 +++

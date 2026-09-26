@@ -38,21 +38,21 @@ url = "[[confirm: https://www.linkedin.com/in/...]]"
 org = "Telos"
 role = "Independent research"
 start = "2026-08"
-summary = "A context and control layer for coding agents, and a harness that tests agent techniques with controlled experiments."
+summary = "A context and control layer for agentic work, prioritizing epistemic understanding in an evolving system for delcarative, long-running tasks. Designing via an experiment harness that validates agent techniques with controlled experiments."
 
 [[profile.experience]]
 org = "Matchpoint Intelligence"
 role = "Founder"
 start = "2026-02"
 end = "2026-09"
-summary = "Built the heavy-equipment compatibility platform, its agent data API, and the agent crews that maintained it."
+summary = "Invented and built a physics-based, universal heavy-equipment compatibility platform, its agent data API, and the agent crews that maintained it."
 
 [[profile.experience]]
 org = "Attachments King"
 role = "Founder"
 start = "2023-12"
 end = "2026-01"
-summary = "Bootstrapped to $4.21M in annual revenue."
+summary = "ECommerce company for heavy machinery attachments. Bootstrapped to $4.21M in annual revenue."
 
 [[profile.skills]]
 name = "Agents"

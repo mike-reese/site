@@ -357,10 +357,16 @@ fn filters_come_in_two_labeled_rows_and_a_tag_lives_in_one() {
 fn experiments_are_nested_in_their_group() {
     let (_dir, out) = built();
     let home = read(&out, "index.html");
+    let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
+    let group = &site.experiment_groups[0];
+    let heading = format!(
+        r#"<h3 class="question" id="group-g001">{}"#,
+        group.question.replace('\'', "&#x27;")
+    );
     let at = |needle: &str| home.find(needle).unwrap_or_else(|| panic!("missing {needle}"));
     let order = [
         r#"<article class="exp-group""#,
-        r#"<h3 class="question" id="group-g001">Does describing a codebase in algebra"#,
+        heading.as_str(),
         r#"<ol class="exp-list">"#,
         ">E009-E010<",
         ">E015-E017<",
@@ -378,12 +384,11 @@ fn experiments_are_nested_in_their_group() {
     assert!(home.contains("Generation · fresh codebase · 7 declarative steps · z3-checked algebra"));
     assert!(home.contains("Generation · fresh codebase · 5 imperative steps · z3-checked algebra"));
 
-    let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
     assert_eq!(site.experiment_groups.len(), 1);
     assert_eq!(site.experiment_groups[0].experiments.len(), 6);
     let llms = read(&out, "llms.txt");
-    assert!(llms.contains("### G001: Does describing a codebase in algebra"));
-    assert!(llms.contains("Hypothesis: An algebraic description"));
+    assert!(llms.contains(&format!("### G001: {}", group.question)));
+    assert!(llms.contains(&format!("Hypothesis: {}", group.hypothesis)));
     let page = read(&out, "experiments/e022/index.html").replace("&#x2f;", "/");
     assert!(page.contains("5 single-step questions · z3-checked algebra · Status: not supported"));
     assert!(page.contains("Experiments / G001 / E022"));

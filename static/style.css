@@ -151,3 +151,7 @@ footer a { color: var(--muted); }
   .exp-list .row { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .filter-label { padding-top: 0; }
 }
+
+.video { margin: 8px 0 16px; }
+.video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--rule); border-radius: 8px; }
+.video figcaption { font: 13px/1.5 var(--sans); color: var(--muted); margin-top: 6px; }
