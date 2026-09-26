@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One experiment: one seed, its arms, one verdict</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=block">
+<link rel="stylesheet" href="diagram.css">
+<style>
+  .top { display: grid; grid-template-columns: minmax(0, 1fr) 112px minmax(0, 1.15fr); }
+  .top .box p { margin: 10px 0 0; text-wrap: pretty; }
+  .top .mono { margin-top: 10px; }
+  .indent { padding-left: 6ch; }
+  .slot { display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; }
+  .slot .label { align-self: end; }
+  .lane { display: block; height: 18px; }
+  .bus { height: 48px; }
+
+  .arms { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 150px; gap: 28px; }
+  .arm { display: flex; flex-direction: column; gap: 14px; border: 1.5px dashed var(--arm); background: transparent; padding: 14px; }
+  .arm-title { font-weight: 600; font-size: 15px; line-height: 1.3; color: var(--arm); }
+  .arm-title .mono { display: block; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr); }
+  .part { border-color: var(--arm); background: var(--arm-bg); padding: 10px 11px; font-size: 13.5px; line-height: 1.55; }
+  .part .title { font-size: 14px; margin-bottom: 2px; }
+  .part .mono { font-size: 12.5px; }
+  .files { border: 1.5px dotted var(--faint); background: transparent; padding: 8px 11px; }
+  .files .mono { font-size: 12.5px; line-height: 1.65; }
+  .files .mono span { padding-left: 2ch; }
+  .files .mono span.deep { padding-left: 4ch; }
+
+  .ghost { border-color: var(--ghost); }
+  .ghost .arm-title { color: var(--muted); }
+  .ghost .part { border: 1.5px dashed var(--ghost); background: transparent; color: var(--muted); }
+  .ghost .files { border-style: dashed; border-color: var(--ghost); }
+  #ghost-telos { margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<figure class="fig" style="margin: 0">
+  <div class="top">
+    <div class="box" id="form">
+      <div class="title">observer · launch form</div>
+      <div class="sub">from the two catalogs</div>
+      <div class="mono">
+        <div>ENV_CONFIG variant, seed, difficulty</div>
+        <div>TELOS_COMMIT</div>
+        <div>arms: control TELOS_CONFIG</div>
+        <div class="indent">test TELOS_CONFIG</div>
+        <div class="indent faint">… one or more</div>
+      </div>
+    </div>
+    <div class="slot" id="to-harness"><span class="label">manifest</span><i class="lane"></i></div>
+    <div class="box" id="harness">
+      <div class="title">harness · experiment</div>
+      <div class="sub mono">runs/experiments/&lt;id&gt;/&lt;run&gt;/</div>
+      <p>For each arm, one after another: launch the pair, send the prompt, wait, stop, read the score.</p>
+      <p>Compare each arm with the control → <span class="mono">summary.json</span>, the verdict.</p>
+    </div>
+  </div>
+
+  <div class="bus"></div>
+
+  <div class="arms">
+    <section class="box arm" id="arm-control">
+      <div class="arm-title">arm: control <span class="mono">network ep-&lt;run&gt;-control</span></div>
+      <div class="pair">
+        <div class="box part"><div class="title">Telos</div>config: control<br>read-only file<br>agent + browser<br>internet, model</div>
+        <div></div>
+        <div class="box part"><div class="title">puzzle</div>seed 1, copy A<br><span class="mono">localhost:8000</span><br>sidecar in the Telos namespace</div>
+      </div>
+      <div class="box files"><div class="mono">arms/control/<br><span>telemetry/</span><br><span class="deep">system/trace.jsonl</span><br><span class="deep">environment/outcome.json</span><br><span>workspace/</span></div></div>
+    </section>
+
+    <section class="box arm" id="arm-test">
+      <div class="arm-title">arm: test <span class="mono">network ep-&lt;run&gt;-test</span></div>
+      <div class="pair">
+        <div class="box part"><div class="title">Telos</div>config: test<br>read-only file<br>agent + browser<br>internet, model</div>
+        <div></div>
+        <div class="box part"><div class="title">puzzle</div>seed 1, copy B<br><span class="mono">localhost:8000</span><br>sidecar in the Telos namespace</div>
+      </div>
+      <div class="box files"><div class="mono">arms/test/<br><span>telemetry/</span><br><span class="deep">system/trace.jsonl</span><br><span class="deep">environment/outcome.json</span><br><span>workspace/</span></div></div>
+    </section>
+
+    <section class="box arm ghost" id="arm-more">
+      <div class="arm-title">arm: … <span class="mono">one or more</span></div>
+      <div class="box part" id="ghost-telos"><div class="title">Telos</div>config: another</div>
+      <div class="box part" id="ghost-puzzle"><div class="title">puzzle</div>seed 1, copy C</div>
+      <div class="box files"><div class="mono">arms/&lt;arm&gt;/…</div></div>
+    </section>
+  </div>
+
+  <p class="caption">Same seed in every arm. Different Telos configuration in every arm. Arms never share a network, a file, or a process. The only thing that differs between arms is Telos.</p>
+</figure>
+
+<script src="diagram.js"></script>
+<script>
+diagram(({ $, rect, arrow, fig }) => {
+  // The manifest: launch form to harness, through the labelled lane.
+  const form = rect($("#form"));
+  const harness = rect($("#harness"));
+  const lane = rect($("#to-harness .lane"));
+  const y = (lane.top + lane.bottom) / 2;
+  arrow([[form.right, y], [harness.left, y]], { ends: [$("#form"), $("#harness")] });
+
+  // The harness runs every arm: one drop, one bus, one arrow into each arm.
+  const arms = [...fig.querySelectorAll(".arm")];
+  const tops = arms.map((a) => rect(a));
+  const bus = rect($(".bus"));
+  const busY = (bus.top + bus.bottom) / 2;
+  const hx = (harness.left + harness.right) / 2;
+  const xs = tops.map((r) => (r.left + r.right) / 2);
+  arrow([[hx, harness.bottom], [hx, busY]], { head: "none", ends: [$("#harness")] });
+  arrow([[Math.min(...xs, hx), busY], [Math.max(...xs, hx), busY]], { head: "none" });
+  arms.forEach((a, i) => arrow([[xs[i], busY], [xs[i], tops[i].top]], { ends: [a], color: i < 2 ? "var(--arm)" : "var(--ghost)" }));
+
+  // Telos reaches its puzzle inside each arm.
+  for (const pair of fig.querySelectorAll(".pair")) {
+    const [telos, , puzzle] = pair.children;
+    const t = rect(telos), p = rect(puzzle);
+    const py = (t.top + t.bottom) / 2;
+    arrow([[t.right, py], [p.left, py]], { ends: [telos, puzzle], color: "var(--arm)" });
+  }
+  const gt = rect($("#ghost-telos")), gp = rect($("#ghost-puzzle"));
+  const gx = (gt.left + gt.right) / 2;
+  arrow([[gx, gt.bottom], [gx, gp.top]], { ends: [$("#ghost-telos"), $("#ghost-puzzle")], color: "var(--ghost)" });
+
+  // The wall between arms: they share no network, file or process.
+  for (let i = 1; i < tops.length; i++) {
+    const x = (tops[i - 1].right + tops[i].left) / 2;
+    arrow([[x, tops[i].top], [x, tops[i].bottom]], { head: "none", color: "var(--wall)", dash: "2 4" });
+  }
+});
+</script>
+</body>
+</html>

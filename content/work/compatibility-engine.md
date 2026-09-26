@@ -13,7 +13,7 @@ tags = ["AWS", "Python", "Graph data"]
 
 ## Problem
 
-A buyer looking at a mulcher needs one answer: will it work on my machine? Heavy equipment has no fitment standard like automotive's ACES and PIES. We had 4,586 machine configurations and 37,638 product variants: about 173 million possible pairs. Hand-kept fitment tables could not keep up, and they could not say *why* a pair fits.
+A buyer looking at a mulcher needs one answer: will it work on my machine? Heavy equipment has no fitment standard like automotive's ACES and PIES. We had 4,586 machine configurations and 37,638 product variants: about 173 million possible pairs. Most of the industry just doesn't even have a catalog and is largely driven by tribal knowledge and phone calls. Hand-kept fitment tables can't keep up, and they certainly couldn't say *why* a pair fits or doesn't fit. This is also a mechanical interaction - it adheres to the laws of physics. So it stands to reason that a physics-based approach would solve this problem (and expose entirely new categories of information).
 
 ## First principles
 

@@ -43,6 +43,7 @@ Other commands:
 ```sh
 cargo test                                               # core and build tests
 cargo run -p site-build -- build --release               # lists every draft value still to confirm
+NODE_PATH=<dir with playwright> node diagrams/render.cjs # redraws the diagrams in static/img; refuses any that don't fit
 cargo run -p site-build -- export-experiment E022 --db ~/Work/Code/Personal/telos-experiment-harness/tracking.db
 ```
 

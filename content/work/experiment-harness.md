@@ -25,11 +25,11 @@ tags = ["Containers", "Evals", "Python", "Skills"]
 
 **Config-driven arms.** A manifest names the system and the grading environment by repository and commit, and each arm by its configuration. The harness refuses a manifest whose arms differ in more than one slot.
 
-[![One experiment: the same seed in every arm, one configuration per arm, and arms that share no network, file or process](/static/img/harness-design-arms.jpg)](/static/img/harness-design-arms.jpg)
+[![One experiment: the same seed in every arm, one configuration per arm, and arms that share no network, file or process](/static/img/harness-arms.png)](/static/img/harness-arms.png)
 
 **Isolated, dockerized arms.** Each arm runs as its own containers in a private network namespace, each with its own filesystem. The agent writes its workspace read-write. After it stops, the grader reads the same directory through a read-only mount, so it sees exactly what was written and cannot change it. Only images that pass a conformance episode can launch.
 
-[![One directory, two mounts: the agent's container writes the workspace, and the grader's container reads it read-only](/static/img/harness-design-mounts.jpg)](/static/img/harness-design-mounts.jpg)
+[![One directory, two mounts: the agent's container writes the workspace, and the grader's container reads it read-only](/static/img/harness-mounts.png)](/static/img/harness-mounts.png)
 
 **Quantitative and qualitative, side by side.** The system records its own cost (tokens, time) and, where the algebra carries proofs, how many z3 obligations hold. The grading environment runs the mechanical checks (tests, lint, lines, complexity) and, separately, a judge that scores against frozen rubrics on seven dimensions, with its full report kept. Every value is a row in a SQLite store committed to git, and a local observer draws each run.
 
@@ -38,8 +38,8 @@ tags = ["Containers", "Evals", "Python", "Skills"]
 ## Skills I taught myself
 
 - **Experiment design** for noisy, qualitative systems.
-- **LLM-as-judge grading** with frozen rubrics.
-- **Container isolation**: Docker network namespaces and bind mounts.
+- **LLM Evals** with weighted grading and specific categorical assignment criteria.
+- **Container isolation**: Paired containers, network egress config, lifecycle management.
 - **z3**, and SMT solvers, to see if the algebraic specifications idea requiring mechanical validation reduced inference.
 
 ## Result

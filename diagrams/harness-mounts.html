@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One directory, two mounts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=block">
+<link rel="stylesheet" href="diagram.css">
+<style>
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) 100px minmax(0, 1.2fr) 100px minmax(0, 1fr); align-items: start; }
+  .ctr { align-self: stretch; padding: 16px; text-align: center; }
+  .ctr p { margin: 14px 0 0; text-wrap: balance; }
+  .ctr .note { margin-top: 6px; font-size: 13px; color: var(--muted); }
+  .kind { font-weight: 600; font-size: 14px; line-height: 1.3; letter-spacing: .01em; }
+  .ws { margin-top: 14px; padding: 10px 12px; }
+  .ws .mono { font-size: 14px; font-weight: 500; }
+  .ws .sub { font-size: 13px; }
+  .sys { border-color: var(--sys); background: var(--sys-bg); }
+  .sys .kind { color: var(--sys); }
+  .sys .ws { border-color: var(--sys); }
+  .env { border-color: var(--env); background: var(--env-bg); }
+  .env .kind { color: var(--env); }
+  .env .ws { border-color: var(--env); }
+  .host { border-color: var(--host); background: var(--host-bg); padding: 14px 14px 12px; text-align: center; }
+  .host .kind { color: var(--host); }
+  .host .mono { margin-top: 8px; }
+  .host .sub { font-size: 13px; }
+  .slot { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .slot .label { white-space: normal; max-width: 80px; }
+  .lane { display: block; height: 18px; width: 100%; }
+</style>
+</head>
+<body>
+<figure class="fig" style="margin: 0">
+  <div class="row">
+    <section class="box ctr sys" id="sys">
+      <div class="kind">System container</div>
+      <div class="box ws" id="ws-sys"><div class="mono">/workspace</div><div class="sub">read-write</div></div>
+      <p>the agent writes code here</p>
+      <p class="note">stopped before the grade signal, so the tree is still</p>
+    </section>
+
+    <div class="slot" id="left"><span class="label">bind mount</span><i class="lane"></i></div>
+
+    <section class="box host" id="host">
+      <div class="kind">Host, the artifact root</div>
+      <div class="mono">runs/…/arms/&lt;arm&gt;/workspace</div>
+      <div class="sub">one directory, in git after the run</div>
+    </section>
+
+    <div class="slot" id="right"><span class="label">bind mount, <span class="mono">:ro</span></span><i class="lane"></i></div>
+
+    <section class="box ctr env" id="env">
+      <div class="kind">Environment container</div>
+      <div class="box ws" id="ws-env"><div class="mono">/workspace</div><div class="sub">read-only</div></div>
+      <p>the grader reads it on the signal</p>
+      <p class="note">the puzzle never opens it;<br>a write is refused by&nbsp;the&nbsp;kernel</p>
+    </section>
+  </div>
+
+  <p class="caption">The gate probes the environment's mount options in <span class="mono">/proc/mounts</span>: the first is <span class="mono">ro</span>.</p>
+  <p class="caption">Checked on this computer, 2026-09-21: the second container saw the first's file grow, line by line, and its own write was refused.</p>
+</figure>
+
+<script src="diagram.js"></script>
+<script>
+diagram(({ $, rect, arrow }) => {
+  // Both mounts run level with the two /workspace boxes: centre the host box and each
+  // label's lane on that line, then draw.
+  const y = (rect($("#ws-sys")).top + rect($("#ws-sys")).bottom) / 2;
+  const host = $("#host");
+  host.style.marginTop = `${Math.max(0, y - rect(host).top - host.offsetHeight / 2)}px`;
+  for (const slot of [$("#left"), $("#right")]) {
+    const lane = slot.querySelector(".lane");
+    slot.style.paddingTop = `${Math.max(0, y - rect(lane).top - lane.offsetHeight / 2)}px`;
+  }
+
+  const sys = rect($("#ws-sys")), env = rect($("#ws-env")), h = rect(host);
+  arrow([[sys.right, y], [h.left, y]], { head: "both", color: "var(--sys)", ends: [$("#ws-sys"), host] });
+  arrow([[h.right, y], [env.left, y]], { color: "var(--env)", ends: [host, $("#ws-env")] });
+});
+</script>
+</body>
+</html>
