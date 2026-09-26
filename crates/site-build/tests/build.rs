@@ -50,7 +50,7 @@ fn jsonld(html: &str) -> Value {
 fn writes_every_page_and_machine_readable_file() {
     let (_dir, out) = built();
     let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
-    assert_eq!(site.work.len(), 7);
+    assert_eq!(site.work.len(), 6);
     for w in &site.work {
         assert!(read(&out, &format!("work/{}/index.html", w.slug)).contains(&w.title));
         assert!(read(&out, &format!("work/{}.md", w.slug)).starts_with("# "));
@@ -67,7 +67,7 @@ fn writes_every_page_and_machine_readable_file() {
         assert!(out.join(path).exists(), "missing {path}");
     }
     let sitemap = read(&out, "sitemap.xml");
-    assert_eq!(sitemap.matches("<loc>").count(), 10);
+    assert_eq!(sitemap.matches("<loc>").count(), 9);
 }
 
 #[test]
@@ -95,7 +95,7 @@ fn resume_and_structured_data_are_valid() {
     let resume: Value = serde_json::from_str(&read(&out, "resume.json")).unwrap();
     assert_eq!(resume["basics"]["name"], "Mike Reese");
     assert_eq!(resume["work"].as_array().unwrap().len(), 3);
-    assert_eq!(resume["projects"].as_array().unwrap().len(), 7);
+    assert_eq!(resume["projects"].as_array().unwrap().len(), 6);
     assert_eq!(resume["basics"]["profiles"][0]["username"], "mike-reese");
 
     let home = jsonld(&read(&out, "index.html"));
