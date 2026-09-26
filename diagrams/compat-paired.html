@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Compatibility engine: paired schemas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=block">
+<link rel="stylesheet" href="diagram.css">
+<link rel="stylesheet" href="loop.css">
+<link rel="stylesheet" href="compat.css">
+<style>
+  .paired { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 44px; row-gap: 16px; }
+  .paired .colhead { align-self: end; }
+  .paired .fit { margin-top: 30px; }
+</style>
+</head>
+<body>
+<figure class="fig" style="margin: 0">
+  <div class="grid paired">
+    <div class="colhead" style="grid-area: 1 / 1">Machine component</div>
+    <div class="colhead" style="grid-area: 1 / 2">Paired rule</div>
+    <div class="colhead" style="grid-area: 1 / 3">Product variant</div>
+
+    <div class="box store" id="m1" style="grid-area: 2 / 1"><div class="title">Auxiliary hydraulics</div><span class="mono id">flow_rate_max</span><span class="mono id">system_pressure</span></div>
+    <div class="box code" id="r1" style="grid-area: 2 / 2"><div class="title">can_power · hydraulic</div><p>Flow within the attachment's range; pressure no more than 5% over its maximum.</p></div>
+    <div class="box store" id="p1" style="grid-area: 2 / 3"><div class="title">Variant</div><span class="mono id">min/max_hydraulic_flow_gpm</span><span class="mono id">max_operating_pressure_psi</span></div>
+
+    <div class="box store" id="m2" style="grid-area: 3 / 1"><div class="title">Configuration</div><span class="mono id">engine_hp</span></div>
+    <div class="box code" id="r2" style="grid-area: 3 / 2"><div class="title">can_power · PTO</div><p>Engine horsepower within the attachment's range.</p></div>
+    <div class="box store" id="p2" style="grid-area: 3 / 3"><div class="title">Variant</div><span class="mono id">min/max_tractor_hp</span></div>
+
+    <div class="box store" id="m3" style="grid-area: 4 / 1"><div class="title">Loader or hitch</div><span class="mono id">rated_operating_capacity</span><span class="mono id">3_point_hitch_lift_capacity</span></div>
+    <div class="box code" id="r3" style="grid-area: 4 / 2"><div class="title">can_lift</div><p>Weight no more than the rated lift capacity: the 50% rating on a wheeled loader, the 35% rating on a tracked loader, or the loader-arm or hitch capacity on a tractor.</p></div>
+    <div class="box store" id="p3" style="grid-area: 4 / 3"><div class="title">Variant</div><span class="mono id">weight</span></div>
+
+    <div class="box store" id="m4" style="grid-area: 5 / 1"><div class="title">Attachment interface</div><p>24 shared interface nodes, such as quick-attach plates and 3-point hitch categories.</p></div>
+    <div class="box code" id="r4" style="grid-area: 5 / 2"><div class="title">can_connect</div><p>A registered pair: 22 pairs, 18 direct and 4 through an adapter. Edges join the shared nodes, not every machine to every attachment.</p></div>
+    <div class="box store" id="p4" style="grid-area: 5 / 3"><div class="title">Attachment mount</div><p>Shared mount nodes, named from the product's declared mount.</p></div>
+
+    <div class="box code fit" id="fit" style="grid-area: 6 / 1 / 7 / 4"><div class="title">Fit</div><p>A configuration fits a variant when power passes and, wherever the variant requires them, a connect path and a lift path exist. Power and lift edges keep their margins, and a direct fit beats an adapter fit.</p></div>
+    <div class="box store" id="vs" style="grid-area: 7 / 1 / 8 / 4"><div class="title">Version set</div><p>One version set pins the product schema, the machine profiles, the matching rules, the connect pairs, this registry and the Bloom filter format. A change to one side mints a new version, and its pair moves with it.</p></div>
+  </div>
+
+  <p class="caption"><span class="key code"></span>rule <span class="key store"></span>schema or stored data</p>
+  <p class="caption">Machines are broken into components, so each rule reads one component. Products stay flat, one row per variant.</p>
+</figure>
+
+<script src="diagram.js"></script>
+<script>
+diagram(({ $, rect, arrow }) => {
+  const midY = (r) => (r.top + r.bottom) / 2;
+  const mid = (r) => (r.left + r.right) / 2;
+  // Each row: the machine field and the product field both feed the rule between them.
+  for (const n of [1, 2, 3, 4]) {
+    const m = $("#m" + n), r = $("#r" + n), p = $("#p" + n);
+    const rm = rect(m), rr = rect(r), rp = rect(p);
+    arrow([[rm.right, midY(rr)], [rr.left, midY(rr)]], { ends: [m, r] });
+    arrow([[rp.left, midY(rr)], [rr.right, midY(rr)]], { ends: [p, r] });
+  }
+  // The four rules combine into the fit.
+  const r4 = rect($("#r4")), f = rect($("#fit"));
+  arrow([[mid(r4), r4.bottom], [mid(r4), f.top]], { ends: [$("#r4"), $("#fit")] });
+});
+</script>
+</body>
+</html>

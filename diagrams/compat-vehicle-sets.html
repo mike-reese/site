@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Compatibility engine: building the machine graph with set algebra</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=block">
+<link rel="stylesheet" href="diagram.css">
+<link rel="stylesheet" href="loop.css">
+<link rel="stylesheet" href="compat.css">
+<style>
+  .sets { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 44px; row-gap: 52px; }
+  .sets .box p.math { font-family: var(--mono); font-size: 12.5px; line-height: 1.6; margin-top: 6px; }
+  .sets .box p.math + p { margin-top: 6px; }
+  .sets sub { font-size: 0.72em; vertical-align: -0.1em; line-height: 1; }
+</style>
+</head>
+<body>
+<figure class="fig" style="margin: 0">
+  <div class="grid sets">
+    <div class="box store" id="profile" style="grid-area: 1 / 1 / 2 / 4"><div class="title">Profile</div><p>One per machine family: tractors, tractor loader arms and loaders. It supplies the five registries every stage reads: mapping, sets, products, configuration fields and edge rules. Changing how a family is built means changing a registry row, not code.</p></div>
+
+    <div class="box store" id="facts" style="grid-area: 2 / 1"><div class="title">Canonical facts</div><p>Validated, cited facts for one machine model, from the extraction lane.</p></div>
+    <div class="box code" id="build" style="grid-area: 2 / 2"><div class="title">Map and build</div><p>Each fact section becomes a vertex or a property. Shared parts, such as attachment interfaces and loader-arm models, come from the standards catalog.</p></div>
+    <div class="box code" id="sets" style="grid-area: 2 / 3"><div class="title">Sets</div><p>Vertices by label: VE vehicle, AHS hydraulics, RH rear hitch, LA loader arms, TFK kit, AI interfaces. THI is the interfaces with a hitch category, and LAI = AI ∖ THI, so the two never overlap.</p><p>Property bundles that vary together: CFG horsepower, MSL self-leveling, BASE base options.</p></div>
+
+    <div class="box code" id="tractor" style="grid-area: 3 / 1"><div class="title">Tractor product</div><p class="math">C = VE × AHS × RH<br>&nbsp;&nbsp;&nbsp;&nbsp;× LAC<sub>z</sub> × CFG</p><p class="math">|C| = |VE|·|AHS|·|RH|<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;·(|LAC| + 1)·|CFG|</p><p>The +1 is the tractor without a loader.</p></div>
+    <div class="box code" id="lac" style="grid-area: 3 / 2"><div class="title">Loader-arms product</div><p class="math">LAC = LA × TFK<sub>z</sub> × MSL<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;× BASE × LAI</p><p>One arms model: 1 × 2 × 2 × 3 × 1 = 12 configurations, with or without the kit, with or without self-leveling, across three base-option bundles.</p></div>
+    <div class="box code" id="optional" style="grid-area: 3 / 3"><div class="title">Optional sets</div><p class="math">S<sub>z</sub> = S ∪ {∅}</p><p>TFK<sub>z</sub> is a third-function kit or none. LAC<sub>z</sub> is loader arms or none. The empty element is a real member, so "without" is a configuration too.</p></div>
+
+    <div class="box code" id="vertex" style="grid-area: 4 / 1"><div class="title">Configuration vertex</div><p>Each tuple becomes one Configuration. It copies named fields from its members: hydraulic system, hitch category, loader-arms model, kit, horsepower. ∅ becomes None, and the key is built from those fields.</p></div>
+    <div class="box code" id="edges" style="grid-area: 4 / 2"><div class="title">Edges by rule</div><p>Each vertex in the tuple gets one edge: HAS_CONFIGURATION, HAS_HYDRAULIC_SYSTEM and HAS_REAR_HITCH exactly once, HAS_LOADER_ARMS zero or one times. ∅ and properties get no edge.</p></div>
+    <div class="box code" id="identity" style="grid-area: 4 / 3"><div class="title">Identity and publish</div><p>The identity registry swaps scratch ids for stable UUIDs, so a part keeps its id on every rebuild. The graph publishes to the vehicle bucket by pull request.</p></div>
+  </div>
+
+  <p class="caption"><span class="key store"></span>data <span class="key code"></span>deterministic code</p>
+  <p class="caption">Loaders use their own product, C = VE × AHS × AI × OC × LG × EL. The loader-arms counts come from a real build; the tractor formula is general.</p>
+</figure>
+
+<script src="diagram.js"></script>
+<script>
+diagram(({ $, rect, arrow, fig }) => {
+  const mid = (r) => (r.left + r.right) / 2;
+  const midY = (r) => (r.top + r.bottom) / 2;
+  const R = (id) => rect($(id));
+  const label = (text, x, y) => {
+    const el = document.createElement("span");
+    el.className = "label tag";
+    el.innerHTML = text;
+    fig.append(el);
+    el.style.left = `${x}px`;
+    el.style.top = `${y - el.offsetHeight / 2}px`;
+  };
+  const across = (a, b) => {
+    const ra = R(a), rb = R(b), y = midY(ra);
+    if (ra.right <= rb.left) arrow([[ra.right, y], [rb.left, y]], { ends: [$(a), $(b)] });
+    else arrow([[ra.left, y], [rb.right, y]], { ends: [$(a), $(b)] });
+  };
+  const down = (a, b) => {
+    const ra = R(a), rb = R(b);
+    arrow([[mid(ra), ra.bottom], [mid(ra), rb.top]], { ends: [$(a), $(b)] });
+  };
+
+  // Facts to sets, left to right; then back right to left through the two products.
+  across("#facts", "#build");
+  across("#build", "#sets");
+  down("#sets", "#optional");
+  across("#optional", "#lac");
+  across("#lac", "#tractor");
+  // Then each tuple becomes a vertex, its edges, and a stable identity.
+  down("#tractor", "#vertex");
+  across("#vertex", "#edges");
+  across("#edges", "#identity");
+});
+</script>
+</body>
+</html>

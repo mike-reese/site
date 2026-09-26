@@ -1,0 +1,9 @@
+/* Shared by the four Compatibility engine diagrams, on top of loop.css. */
+.box .mono { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.box .mono.id { display: block; }
+.box .mono.id:first-of-type { margin-top: 2px; }
+.rowlabel { align-self: center; font: 500 11.5px/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.colhead { font: 500 11.5px/1.7 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.group { border: 1.5px dashed var(--faint); border-radius: 6px; background: transparent; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.group > .colhead { margin-bottom: 2px; }
+.box .mono.wrap { white-space: normal; }

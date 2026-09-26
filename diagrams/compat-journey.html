@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Compatibility engine: the data journey and its loop</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=block">
+<link rel="stylesheet" href="diagram.css">
+<link rel="stylesheet" href="loop.css">
+<link rel="stylesheet" href="compat.css">
+<style>
+  .journey { grid-template-columns: 84px repeat(3, minmax(0, 1fr)); column-gap: 32px; row-gap: 48px; }
+</style>
+</head>
+<body>
+<figure class="fig" style="margin: 0">
+  <div class="grid journey">
+    <div class="rowlabel" style="grid-area: 1 / 1">Inlets</div>
+    <div class="box code" id="fetch" style="grid-area: 1 / 2"><div class="title">Document fetcher</div><p>Manufacturer pages and PDF spec sheets. A monitor re-checks each source daily and flags changes.</p></div>
+    <div class="box code" id="acquire" style="grid-area: 1 / 3"><div class="title">Public-source acquisition</div><p>Discovers, captures and classifies public pages and documents, including sources users submit in the portal.</p></div>
+    <div class="box code" id="feeds" style="grid-area: 1 / 4"><div class="title">Store and catalog feeds</div><p>Store webhooks, full catalog runs and CSV files, each through a provider adapter.</p></div>
+
+    <div class="rowlabel" style="grid-area: 2 / 1">Standardize</div>
+    <div class="box agent" id="vg" style="grid-area: 2 / 2"><div class="title">Vehicle-Graph</div><p>An LLM extracts cited facts per section. Seven validation layers check them, operators can override, and the build publishes by pull request.</p></div>
+    <div class="box store" id="paired" style="grid-area: 2 / 3"><div class="title">Paired schemas</div><p>The dimension registry pairs each machine component field with the product field it must satisfy. See the next figure.</p></div>
+    <div class="box agent" id="pim" style="grid-area: 2 / 4"><div class="title">Product-Enrichment</div><p>Mints a persistent product id, enriches each field with provenance and confidence, and emits ProductSourceRecord@v1.</p></div>
+
+    <div class="rowlabel" style="grid-area: 3 / 1">Land</div>
+    <div class="box store" id="bucket" style="grid-area: 3 / 2"><div class="title">Vehicle bucket</div><p>Neptune-ready machine files in S3, written only by publication. Each object event announces a change.</p></div>
+    <div class="box store" id="pme" style="grid-area: 3 / 4"><div class="title">Product table</div><span class="mono id wrap">ProductMetadata<wbr>Extensions</span><p>The materialized subset every product consumer reads. Its stream announces each change.</p></div>
+
+    <div class="rowlabel" style="grid-area: 4 / 1">Detect</div>
+    <div class="box person" id="direct" style="grid-area: 4 / 2"><div class="title">Direct fits</div><p>An operator asserts a fit the rules can't derive. It enters like any other change.</p></div>
+    <div class="box code" id="planner" style="grid-area: 4 / 3"><div class="title">DiffDetector and Planner</div><p>Compares the subgraph before and after a change, then schedules only the affected work.</p></div>
+
+    <div class="rowlabel" style="grid-area: 5 / 1">Compute</div>
+    <div class="box code" id="engine" style="grid-area: 5 / 2"><div class="title">Compatibility Engine</div><p>Computes power, lift and connect edges in parallel, then the fit edges built from them.</p></div>
+    <div class="box code" id="writer" style="grid-area: 5 / 3"><div class="title">Single writer</div><p>The only path into Neptune. Every load goes to both graphs, is proven equal, and leaves a receipt.</p></div>
+    <div class="box store" id="neptune" style="grid-area: 5 / 4"><div class="title">Neptune</div><p>Database and Analytics: machine and product graphs joined by fit edges.</p></div>
+
+    <div class="rowlabel" style="grid-area: 6 / 1">Serve</div>
+    <div class="box code" id="cvw" style="grid-area: 6 / 2"><div class="title">Compatibility-View</div><p>Read model of every fit, with the factors for why a pair does or doesn't fit.</p></div>
+    <div class="box code" id="ada" style="grid-area: 6 / 3"><div class="title">Agent Data Access</div><p>REST, MCP and CLI over a daily read model, generated from one contract.</p></div>
+    <div class="box code" id="store" style="grid-area: 6 / 4"><div class="title">Store projection</div><p>Each variant's fitting machines settle into the product table, which rebuilds its Bloom filter. Vehicle records sync to the store.</p></div>
+  </div>
+
+  <p class="caption"><span class="key agent"></span>LLM step <span class="key code"></span>deterministic code <span class="key store"></span>stored data <span class="key person"></span>person</p>
+  <p class="caption">The loop: fit results settle back into the product table, and its stream rebuilds the storefront filter. A change analyzer ignores write-backs, so they never retrigger compute. Any other change to a machine or a product takes the same path and recomputes only what it touches.</p>
+  <p class="caption">The full design, as specified for the Dev environment.</p>
+</figure>
+
+<script src="diagram.js"></script>
+<script>
+diagram(({ $, rect, arrow, fig }) => {
+  const mid = (r) => (r.left + r.right) / 2;
+  const midY = (r) => (r.top + r.bottom) / 2;
+  const R = (id) => rect($(id));
+  const label = (text, x, y, align = "left") => {
+    const el = document.createElement("span");
+    el.className = "label tag";
+    el.textContent = text;
+    fig.append(el);
+    el.style.left = `${align === "right" ? x - el.offsetWidth : x}px`;
+    el.style.top = `${y - el.offsetHeight / 2}px`;
+    return el;
+  };
+  const down = (a, b, x) => {
+    const ra = R(a), rb = R(b);
+    x = x ?? mid(ra);
+    arrow([[x, ra.bottom], [x, rb.top]], { ends: [$(a), $(b)] });
+  };
+  const across = (a, b) => {
+    const ra = R(a), rb = R(b);
+    const y = midY(ra);
+    if (ra.right <= rb.left) arrow([[ra.right, y], [rb.left, y]], { ends: [$(a), $(b)] });
+    else arrow([[ra.left, y], [rb.right, y]], { ends: [$(a), $(b)] });
+  };
+  // An elbow from a's bottom at x1, across the gap, down into b's top at x2.
+  const elbow = (a, b, x1, x2) => {
+    const ra = R(a), rb = R(b);
+    const y = (ra.bottom + rb.top) / 2;
+    arrow([[x1, ra.bottom], [x1, y], [x2, y], [x2, rb.top]], { ends: [$(a), $(b)] });
+  };
+
+  // Inlets to the two standardizing lanes; acquisition feeds both.
+  down("#fetch", "#vg");
+  down("#feeds", "#pim");
+  const ac = R("#acquire"), vg = R("#vg"), pim = R("#pim");
+  elbow("#acquire", "#vg", mid(ac) - 24, vg.right - 36);
+  elbow("#acquire", "#pim", mid(ac) + 24, pim.left + 36);
+
+  // The paired schemas govern both lanes.
+  across("#paired", "#vg");
+  across("#paired", "#pim");
+
+  // Each lane lands in one store; both stores feed change detection.
+  down("#vg", "#bucket");
+  down("#pim", "#pme");
+  const pl = R("#planner");
+  elbow("#bucket", "#planner", mid(R("#bucket")), mid(pl) - 30);
+  elbow("#pme", "#planner", mid(R("#pme")), mid(pl) + 30);
+  across("#direct", "#planner");
+
+  // Plan, compute, write.
+  elbow("#planner", "#engine", mid(pl), mid(R("#engine")));
+  across("#engine", "#writer");
+  across("#writer", "#neptune");
+
+  // Serve.
+  down("#engine", "#cvw");
+  const ne = R("#neptune");
+  elbow("#neptune", "#ada", mid(ne) - 40, mid(R("#ada")));
+  down("#neptune", "#store", mid(ne) + 24);
+
+  // The loop: fit results settle back into the product table.
+  const st = R("#store"), pm = R("#pme");
+  const x = st.right + 14;
+  arrow([[st.right, midY(st)], [x, midY(st)], [x, midY(pm)], [pm.right, midY(pm)]], { color: "var(--arm)", ends: [$("#store"), $("#pme")] });
+  label("the loop: write-back", st.right - 4, midY(R("#planner")), "right").style.color = "var(--arm)";
+});
+</script>
+</body>
+</html>

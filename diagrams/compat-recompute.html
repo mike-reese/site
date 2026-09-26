@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Compatibility engine: recompute only what changed</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=block">
+<link rel="stylesheet" href="diagram.css">
+<link rel="stylesheet" href="loop.css">
+<link rel="stylesheet" href="compat.css">
+</head>
+<body>
+<figure class="fig" style="margin: 0">
+  <div class="grid">
+    <div class="box store" id="change" style="grid-area: 1 / 1"><div class="title">A change</div><p>A machine component or a product variant changes. Its object event or table stream fires.</p></div>
+    <div class="box code" id="diff" style="grid-area: 1 / 2"><div class="title">DiffDetector</div><p>Diffs the subgraph before and after, and names the edges to drop and the facets to recompute.</p></div>
+    <div class="box code" id="planner" style="grid-area: 1 / 3"><div class="title">Planner</div><p>Step Functions: sync the graph, resolve ids, build shards, launch the engine, wait for one callback.</p></div>
+    <div class="box code" id="bulk" style="grid-area: 1 / 4"><div class="title">Bulk recompute</div><p>Exports a tenant's variants and releases them in 1,000-variant chunks into the same queue.</p></div>
+
+    <div class="box code" id="cohort" style="grid-area: 2 / 1"><div class="title">Cohorts</div><p>Requests group into cohorts of up to 120 shards, flushed every 10 seconds. Five run at once.</p></div>
+    <div class="box code" id="minor" style="grid-area: 2 / 2"><div class="title">Minor phase</div><p>One shard per facet and seed. Power, lift and connect edges compute in parallel, 120 at a time.</p></div>
+    <div class="box code" id="major" style="grid-area: 2 / 3"><div class="title">Major phase</div><p>One shard per variant or configuration. Fit edges read the minor edges already in the graph.</p></div>
+    <div class="box code" id="post" style="grid-area: 2 / 4"><div class="title">Postflow</div><p>Settle fits into the product table, sync vehicle records to the store, and tell the read model the plan is complete.</p></div>
+
+    <div class="box code" id="writer" style="grid-area: 3 / 2 / 4 / 4"><div class="title">Single writer</div><p>Loads each phase's edges into Neptune Database and Neptune Analytics, checks both hold the same edges, and writes a receipt. The next phase starts only after the load.</p></div>
+  </div>
+
+  <p class="caption"><span class="key store"></span>stored data <span class="key code"></span>deterministic code</p>
+  <p class="caption">Only what a change touches is recomputed. New hydraulics on a machine drop that component's power edges and the fits through them, then recompute that component against every variant. A new weight on a variant recomputes only its lift edges and fits. A swapped mount re-derives only the fits that went through the old mount.</p>
+</figure>
+
+<script src="diagram.js"></script>
+<script>
+diagram(({ $, rect, arrow, fig }) => {
+  const mid = (r) => (r.left + r.right) / 2;
+  const midY = (r) => (r.top + r.bottom) / 2;
+  const R = (id) => rect($(id));
+  const label = (text, x, y) => {
+    const el = document.createElement("span");
+    el.className = "label tag";
+    el.textContent = text;
+    fig.append(el);
+    el.style.left = `${x}px`;
+    el.style.top = `${y - el.offsetHeight / 2}px`;
+  };
+  const across = (a, b) => {
+    const ra = R(a), rb = R(b), y = midY(ra);
+    if (ra.right <= rb.left) arrow([[ra.right, y], [rb.left, y]], { ends: [$(a), $(b)] });
+    else arrow([[ra.left, y], [rb.right, y]], { ends: [$(a), $(b)] });
+  };
+
+  // Detect and plan; bulk recompute joins the same queue.
+  across("#change", "#diff");
+  across("#diff", "#planner");
+  across("#bulk", "#planner");
+
+  // The Planner hands one grouped request to the engine.
+  const pl = R("#planner"), co = R("#cohort");
+  const y = (pl.bottom + co.top) / 2;
+  arrow([[mid(pl), pl.bottom], [mid(pl), y], [mid(co), y], [mid(co), co.top]], { ends: [$("#planner"), $("#cohort")] });
+
+  // Minor, load, major, load, postflow.
+  across("#cohort", "#minor");
+  const mi = R("#minor"), ma = R("#major"), wr = R("#writer");
+  arrow([[mid(mi), mi.bottom], [mid(mi), wr.top]], { ends: [$("#minor"), $("#writer")] });
+  label("load", mid(mi) + 8, (mi.bottom + wr.top) / 2);
+  arrow([[mid(ma), wr.top], [mid(ma), ma.bottom]], { ends: [$("#writer"), $("#major")] });
+  label("then", mid(ma) + 8, (ma.bottom + wr.top) / 2);
+  across("#major", "#post");
+});
+</script>
+</body>
+</html>

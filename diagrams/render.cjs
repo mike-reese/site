@@ -6,7 +6,8 @@ const path = require("path");
 const { chromium } = require("playwright");
 
 const all = ["harness-arms", "harness-mounts", "loop-harness-work", "loop-harness-telemetry",
-  "telos-ontology", "telos-operation", "telos-parity"];
+  "telos-ontology", "telos-operation", "telos-parity",
+  "compat-journey", "compat-vehicle-sets", "compat-paired", "compat-recompute", "compat-storage"];
 const pages = process.argv.length > 2 ? process.argv.slice(2) : all;
 
 (async () => {

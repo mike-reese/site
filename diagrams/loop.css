@@ -1,4 +1,4 @@
-/* Shared by the Loop Harness and Telos diagrams: a four-column grid of boxes. */
+/* Shared by the Loop Harness, Telos and Compatibility engine diagrams: a four-column grid of boxes. */
 :root { --accent: #2346C8; --accent-bg: #EEF1FB; }
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 40px; row-gap: 56px; }
 .grid .box { padding: 12px 14px; font-size: 13.5px; line-height: 1.45; }
@@ -14,3 +14,6 @@
 .key.agent { border-color: var(--accent); background: var(--accent-bg); }
 .key.store { background: #F4F4F1; }
 .caption .key:not(:first-child) { margin-left: 14px; }
+.box.person { border-color: var(--host); background: var(--host-bg); }
+.box.person .title { color: var(--host); }
+.key.person { border-color: var(--host); background: var(--host-bg); }

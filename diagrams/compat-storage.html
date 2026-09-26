@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Compatibility engine: where the data lives</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=block">
+<link rel="stylesheet" href="diagram.css">
+<link rel="stylesheet" href="loop.css">
+<link rel="stylesheet" href="compat.css">
+<style>
+  .stores { column-gap: 30px; row-gap: 44px; }
+  .stores .group .box { padding: 9px 11px; font-size: 13px; line-height: 1.42; }
+  .stores .group .title { font-size: 14px; }
+  .stores .group p { margin-top: 3px; }
+</style>
+</head>
+<body>
+<figure class="fig" style="margin: 0">
+  <div class="grid stores">
+    <div class="group" id="records" style="grid-area: 1 / 1">
+      <div class="colhead">Systems of record</div>
+      <div class="box store"><div class="title">Tenancy and access</div><p>Tenants, clients, sites, users, entitlements and provider bindings.</p></div>
+      <div class="box store"><div class="title">Product identity</div><p>A ppid per tenant product and an rpid per reference product, each minted once.</p></div>
+      <div class="box store"><div class="title">Enrichment workspace</div><p>Raw-to-enriched rows, tenant evidence, reference bindings and offers.</p></div>
+      <div class="box store"><div class="title">Machine registries</div><p>config_id and component ids, canonical facts, evidence and overrides.</p></div>
+      <div class="box store"><div class="title">Customer registry</div><p>Global customers and the machines and products they own.</p></div>
+    </div>
+
+    <div class="group" id="subset" style="grid-area: 1 / 2">
+      <div class="colhead">Materialized</div>
+      <div class="box store"><div class="title">Product table</div><p>The subset of enrichment output that compute and stores read, with a stream.</p></div>
+      <div class="box store"><div class="title">Vehicle bucket</div><p>Neptune-ready machine files. Only publication writes them.</p></div>
+      <div class="box store"><div class="title">Tenant assortment</div><p>Which reference products each tenant carries.</p></div>
+    </div>
+
+    <div class="group" id="graph" style="grid-area: 1 / 3">
+      <div class="colhead">Graph</div>
+      <div class="box store"><div class="title">Neptune</div><p>Database and Analytics, holding the same edges. Products keyed by rpid, machines by config_id.</p></div>
+      <div class="box store"><div class="title">Graph ledgers</div><p>Version sets, write receipts, bulk admission and direct fits.</p></div>
+    </div>
+
+    <div class="group" id="projections" style="grid-area: 1 / 4">
+      <div class="colhead">Projections</div>
+      <div class="box store"><div class="title">Compatibility-View</div><p>Fits and why-not factors per tenant and variant.</p></div>
+      <div class="box store"><div class="title">Store projection</div><p>A Bloom filter per product and vehicle records per store.</p></div>
+      <div class="box store"><div class="title">Agent read model</div><p>Daily generations behind REST, MCP and CLI.</p></div>
+      <div class="box store"><div class="title">Analytics lake</div><p>Raw and canonical facts in S3 and Iceberg, rolled up for dashboards and billing.</p></div>
+    </div>
+
+    <div class="box code" id="adapters" style="grid-area: 2 / 1 / 3 / 5"><div class="title">Provider adapters</div><p>Provider packages register what they can do. Each tenant's binding and capability manifest pick the adapter, with no default. Imports point one way: platforms → ecommerce → provider-core → compat-core, so a new provider is one package and the core never changes.</p></div>
+  </div>
+
+  <p class="caption"><span class="key store"></span>stored data <span class="key code"></span>deterministic code</p>
+  <p class="caption">Each record has one owner that writes it. Everything to the right is derived from the records and can be rebuilt from them. An EventBridge bus between contexts and a stream on each driving table carry every change.</p>
+  <p class="caption">Keys: tenant_id scopes tenant data, ppid and rpid identify products, config_id identifies machines. A business key only matches; it never identifies.</p>
+</figure>
+
+<script src="diagram.js"></script>
+<script>
+diagram(({ $, rect, arrow, fig }) => {
+  const mid = (r) => (r.left + r.right) / 2;
+  const R = (id) => rect($(id));
+  const label = (text, x, y) => {
+    const el = document.createElement("span");
+    el.className = "label tag";
+    el.textContent = text;
+    fig.append(el);
+    el.style.left = `${x}px`;
+    el.style.top = `${y - el.offsetHeight / 2}px`;
+  };
+
+  // Records → materialized → graph → projections, left to right.
+  const groups = ["#records", "#subset", "#graph", "#projections"];
+  const y = R("#records").top + 58;
+  for (let i = 1; i < groups.length; i++) {
+    const a = R(groups[i - 1]), b = R(groups[i]);
+    arrow([[a.right, y], [b.left, y]], { ends: [$(groups[i - 1]), $(groups[i])] });
+  }
+
+  // Adapters bring data in on the left and project it out on the right.
+  const ad = R("#adapters"), rec = R("#records"), pro = R("#projections");
+  arrow([[mid(rec), ad.top], [mid(rec), rec.bottom]], { ends: [$("#adapters"), $("#records")] });
+  label("ingest", mid(rec) + 8, (rec.bottom + ad.top) / 2);
+  arrow([[mid(pro), pro.bottom], [mid(pro), ad.top]], { ends: [$("#projections"), $("#adapters")] });
+  label("project", mid(pro) + 8, (pro.bottom + ad.top) / 2);
+});
+</script>
+</body>
+</html>
