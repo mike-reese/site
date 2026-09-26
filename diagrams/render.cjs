@@ -1,10 +1,13 @@
 // Renders each diagram page to static/img/<name>.png at 2x, and refuses to save any image
 // whose fit check (diagram.js) found a problem. Needs Playwright with Chromium:
-//   NODE_PATH=<dir holding playwright> node diagrams/render.cjs
+//   NODE_PATH=<dir holding playwright> node diagrams/render.cjs [name ...]
+// With no names, it renders every page.
 const path = require("path");
 const { chromium } = require("playwright");
 
-const pages = ["harness-arms", "harness-mounts", "loop-harness-work", "loop-harness-telemetry"];
+const all = ["harness-arms", "harness-mounts", "loop-harness-work", "loop-harness-telemetry",
+  "telos-ontology", "telos-operation", "telos-parity"];
+const pages = process.argv.length > 2 ? process.argv.slice(2) : all;
 
 (async () => {
   const browser = await chromium.launch();

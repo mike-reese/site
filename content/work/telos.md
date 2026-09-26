@@ -29,6 +29,14 @@ Coding agents can't compound tacit knowledge. They work within the bounds of a t
 - **Prototype 2** (Rust and Python): MCP tools replace most hooks, and context, action and effect checks run on every proposal. Parity substrate mimics LLM training pass with a loss calculation, dependency trace, correction, and replay (forward pass) of affected ontology subgraph. Each substrate gets an algebraic charter, for example State = K × D.
 - **Prototype 3**: In progress. Validating ideas with Experiment Harness before instructing build. Current focus is derived truth state.
 
+The three figures below show Prototype 2's design.
+
+[![One Telos node informs and instructs: its description tells an agent what is true, its use tells the agent how to act, its owner's schema checks the result, and captured reads link each output to the use it followed](/static/img/telos-ontology.png)](/static/img/telos-ontology.png)
+
+[![One operation runs seven stages on its own branch: Operation, Checks (Context, Action, Effect), Validate by a person, Parity Check, Promote, Merge Check and Merge; a failed Parity Check invokes Parity, which returns a corrected delta to Promote](/static/img/telos-operation.png)](/static/img/telos-operation.png)
+
+[![Parity on the Definition example: the Parity Check finds two misses, the dependency trace runs back to the use of foundation:ontology, and the replay reruns the root operation and the Definition operation in containers on B1, returning one delta to Promote on B0](/static/img/telos-parity.png)](/static/img/telos-parity.png)
+
 ![The Telos Observer: which parts of the knowledge graph agents read, and how often](/static/img/telos-observer.jpg)
 
 ## Skills I taught myself

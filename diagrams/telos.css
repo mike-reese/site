@@ -1,0 +1,9 @@
+/* Shared by the three Telos diagrams, on top of loop.css. */
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.box.person { border-color: var(--host); background: var(--host-bg); }
+.box.person .title { color: var(--host); }
+.key.person { border-color: var(--host); background: var(--host-bg); }
+.box .mono { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.box .mono.id { display: block; margin-top: 2px; }
+.inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 10px; }
+.checks p b { font-weight: 600; }

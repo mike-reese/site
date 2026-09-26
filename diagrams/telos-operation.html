@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Telos: one operation, seven stages on its own branch</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=block">
+<link rel="stylesheet" href="diagram.css">
+<link rel="stylesheet" href="loop.css">
+<link rel="stylesheet" href="telos.css">
+</head>
+<body>
+<figure class="fig" style="margin: 0">
+  <div class="grid">
+    <div class="box code" id="fork" style="grid-area: 1 / 1"><div class="title">Fork</div><p>State is Code (git) plus Data (Dolt). An operation forks its active branch. At depth 0 that is main, and the fork is B0.</p></div>
+    <div class="box agent" id="operation" style="grid-area: 1 / 2"><div class="title">1 · Operation</div><p>The agent gets the prompt and its applicable Context, reads through telos.read and telos.discover, and proposes a delta.</p></div>
+    <div class="box code checks" id="checks" style="grid-area: 1 / 3"><div class="title">2 · Checks</div><p><b>Context:</b> it was given the declared instructions and governing nodes.</p><p><b>Action:</b> its captured session shows it read them first.</p><p><b>Effect:</b> the delta meets every owning schema and edge rule.</p></div>
+    <div class="box person" id="validate" style="grid-area: 1 / 4"><div class="title">3 · Validate</div><p>A person reviews the checked proposal and clicks Validate.</p></div>
+
+    <div class="box code" id="merge" style="grid-area: 2 / 1"><div class="title">7 · Merge</div><p>Returns B0 into main by moving main's head. Merge moves heads; it never applies a delta.</p></div>
+    <div class="box code" id="mergecheck" style="grid-area: 2 / 2"><div class="title">6 · Merge Check</div><p>Gates the merge of B0 back into its source.</p></div>
+    <div class="box code" id="promote" style="grid-area: 2 / 3"><div class="title">5 · Promote</div><p>Applies a delta to B0: add, revise or remove; node or edge. It does not know who made the delta.</p></div>
+    <div class="box code" id="paritycheck" style="grid-area: 2 / 4"><div class="title">4 · Parity Check</div><p>Compares the validated delta with the known correct answer. The loss is a vector, one entry per parity type.</p></div>
+
+    <div class="box code" id="parity" style="grid-area: 3 / 3 / 4 / 5"><div class="title">Parity</div><p>Depth check, loss, dependency trace, replay. It returns a corrected delta, and the original proposal is dropped. See the next figure.</p></div>
+  </div>
+
+  <p class="caption"><span class="key agent"></span>agent <span class="key code"></span>deterministic code <span class="key person"></span>person</p>
+  <p class="caption">The same seven stages run at any depth and in any container. Only Merge changes main, so a refusal at any gate leaves main as it was.</p>
+</figure>
+
+<script src="diagram.js"></script>
+<script>
+diagram(({ $, rect, arrow, fig }) => {
+  const mid = (r) => (r.left + r.right) / 2;
+  const midY = (r) => (r.top + r.bottom) / 2;
+  const label = (text, x, y) => {
+    const el = document.createElement("span");
+    el.className = "label tag";
+    el.textContent = text;
+    fig.append(el);
+    el.style.left = `${x}px`;
+    el.style.top = `${y - el.offsetHeight / 2}px`;
+  };
+  const link = (from, to) => {
+    const a = rect($(from)), b = rect($(to));
+    if (a.right <= b.left) arrow([[a.right, midY(a)], [b.left, midY(a)]], { ends: [$(from), $(to)] });
+    else arrow([[a.left, midY(a)], [b.right, midY(a)]], { ends: [$(from), $(to)] });
+  };
+
+  // Top row, left to right; then down; then the bottom row, right to left.
+  link("#fork", "#operation");
+  link("#operation", "#checks");
+  link("#checks", "#validate");
+  const v = rect($("#validate")), pc = rect($("#paritycheck"));
+  arrow([[mid(v), v.bottom], [mid(v), pc.top]], { ends: [$("#validate"), $("#paritycheck")] });
+  link("#paritycheck", "#promote");
+  label("pass", (rect($("#promote")).right + pc.left) / 2 - 13, midY(pc) - 18);
+  link("#promote", "#mergecheck");
+  link("#mergecheck", "#merge");
+
+  // A failed Parity Check invokes Parity; Parity's delta goes to Promote.
+  const pa = rect($("#parity")), pr = rect($("#promote"));
+  arrow([[mid(pc), pc.bottom], [mid(pc), pa.top]], { ends: [$("#paritycheck"), $("#parity")] });
+  label("fail", mid(pc) + 8, (pc.bottom + pa.top) / 2);
+  arrow([[mid(pr), pa.top], [mid(pr), pr.bottom]], { ends: [$("#parity"), $("#promote")] });
+  label("corrected delta", mid(pr) + 8, (pr.bottom + pa.top) / 2);
+});
+</script>
+</body>
+</html>

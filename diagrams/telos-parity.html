@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Telos: Parity traces a miss back to its root and replays forward</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=block">
+<link rel="stylesheet" href="diagram.css">
+<link rel="stylesheet" href="loop.css">
+<link rel="stylesheet" href="telos.css">
+<style>
+  .grid { margin-top: 56px; }
+</style>
+</head>
+<body>
+<figure class="fig" style="margin: 0">
+  <div class="grid">
+    <div class="box store" id="root" style="grid-area: 1 / 1"><div class="title">Root node</div><span class="mono">foundation:ontology</span><p>Its use tells context_add how to build ontology nodes.</p></div>
+    <div class="box store" id="op1" style="grid-area: 1 / 2"><div class="title">Root operation</div><span class="mono">context_add</span><p>The earliest operation that followed that use. It created ontology:telos.</p></div>
+    <div class="box store" id="op2" style="grid-area: 1 / 3"><div class="title">Definition operation</div><span class="mono">context_add</span><p>At depth 0, it created foundation:definition for ontology:telos to index.</p></div>
+    <div class="box code" id="loss" style="grid-area: 1 / 4"><div class="title">Parity Check fails</div><p>Structural loss, two misses: the edge indexes:telos-ontology is absent, and schema:definition lacks four required fields.</p></div>
+
+    <div class="box code" id="b1" style="grid-area: 2 / 1"><div class="title">B1</div><p>Forked from B0. Data is set to the root operation's input plus the root change, a reviewed revision of the use. Code is unchanged.</p></div>
+    <div class="box agent" id="c1" style="grid-area: 2 / 2"><div class="title">Container 1</div><span class="mono">depth 1</span><p>Reruns the root operation's prompt on B1: forks B2, runs the seven stages, merges into B1.</p></div>
+    <div class="box agent" id="c2" style="grid-area: 2 / 3"><div class="title">Container 2</div><span class="mono">depth 1</span><p>Reruns the Definition prompt on the updated B1, the same way.</p></div>
+    <div class="box code" id="delta" style="grid-area: 2 / 4"><div class="title">Delta</div><p>B1 against B0 over the affected nodes. The known answer: revise 2 nodes, add 1 node, add 2 edges. It goes to Promote on B0.</p></div>
+  </div>
+
+  <p class="caption"><span class="key agent"></span>agent <span class="key code"></span>deterministic code <span class="key store"></span>recorded history</p>
+  <p class="caption">Parity is the training loop: the operation is the forward pass and the trace is backpropagation. Each loss entry is its own thread; structural changes Data, codebase changes Code. Depth 1 stops a replay from starting another.</p>
+  <p class="caption">In this example the root was identified by hand. Finding it automatically is later work.</p>
+</figure>
+
+<script src="diagram.js"></script>
+<script>
+diagram(({ $, rect, arrow, fig }) => {
+  const mid = (r) => (r.left + r.right) / 2;
+  const midY = (r) => (r.top + r.bottom) / 2;
+  const label = (text, x, y) => {
+    const el = document.createElement("span");
+    el.className = "label tag";
+    el.textContent = text;
+    fig.append(el);
+    el.style.left = `${x}px`;
+    el.style.top = `${y - el.offsetHeight / 2}px`;
+    return el;
+  };
+  const right = (from, to) => {
+    const a = rect($(from)), b = rect($(to));
+    arrow([[a.right, midY(a)], [b.left, midY(a)]], { ends: [$(from), $(to)] });
+  };
+
+  // What happened, in order: each operation followed the output of the one before.
+  right("#root", "#op1");
+  right("#op1", "#op2");
+  right("#op2", "#loss");
+
+  // The trace runs backward from the miss to the use that would have to change.
+  const lo = rect($("#loss")), ro = rect($("#root"));
+  const y = lo.top - 22;
+  arrow([[mid(lo), lo.top], [mid(lo), y], [mid(ro), y], [mid(ro), ro.top]], { dash: "5 4", ends: [$("#loss"), $("#root")] });
+  const t = label("dependency trace, backward", 0, y - 18);
+  t.style.left = `${(mid(ro) + mid(lo)) / 2 - t.offsetWidth / 2}px`;
+
+  // The replay runs forward from the corrected root, one container per traced operation.
+  const pairs = [["#root", "#b1", "root change"], ["#op1", "#c1", "same prompt"], ["#op2", "#c2", "same prompt"]];
+  for (const [from, to, text] of pairs) {
+    const a = rect($(from)), b = rect($(to));
+    arrow([[mid(a), a.bottom], [mid(a), b.top]], { ends: [$(from), $(to)] });
+    label(text, mid(a) + 8, (a.bottom + b.top) / 2);
+  }
+  right("#b1", "#c1");
+  right("#c1", "#c2");
+  right("#c2", "#delta");
+});
+</script>
+</body>
+</html>
