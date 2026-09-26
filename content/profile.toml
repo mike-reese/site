@@ -5,9 +5,14 @@
 [site]
 url = "[[confirm: https://mikereese.dev]]"
 
-[work]
-# The infrastructure tags visitors can filter Selected work by, in the order shown.
-tags = ["AWS", "Containers", "Rust", "MCP", "Evals", "Python", "Graph data", "Frontend"]
+# The filters above Selected work, one row each, in the order shown.
+[[work.filters]]
+name = "Infra"
+tags = ["AWS", "Containers", "Rust", "Python", "Graph data", "Frontend"]
+
+[[work.filters]]
+name = "LLM tooling"
+tags = ["MCP", "Hooks", "Skills", "Evals"]
 
 [profile]
 name = "Mike Reese"

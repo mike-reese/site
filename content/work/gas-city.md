@@ -8,7 +8,7 @@ stack = ["Gas City", "Kubernetes (EKS)", "Karpenter", "AWS CDK", "Beads", "Dolt"
 summary = "Hosted the Gas City multi-agent runtime on AWS: one EKS cluster per environment, autoscaled with Karpenter, running about 12 agent crews, one per business domain."
 agentic = 1.0
 group = "Software factories"
-tags = ["AWS", "Containers", "Python", "Graph data"]
+tags = ["AWS", "Containers", "Python", "Graph data", "Skills"]
 +++
 
 ## Problem

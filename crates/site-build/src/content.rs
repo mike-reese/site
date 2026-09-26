@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use site_core::Profile;
 
 use crate::markup;
@@ -17,8 +17,21 @@ pub struct ProfileFile {
 
 #[derive(Deserialize)]
 pub struct WorkMeta {
-    /// The tags visitors can filter Selected work by, in display order.
+    /// The filter rows above Selected work, in display order.
+    pub filters: Vec<FilterRow>,
+}
+
+#[derive(Deserialize, Serialize, Clone)]
+pub struct FilterRow {
+    pub name: String,
     pub tags: Vec<String>,
+}
+
+impl WorkMeta {
+    /// Every filter tag, row by row, in display order.
+    pub fn tags(&self) -> Vec<&String> {
+        self.filters.iter().flat_map(|row| &row.tags).collect()
+    }
 }
 
 #[derive(Deserialize)]
@@ -39,7 +52,7 @@ pub struct ProjectMeta {
     pub agentic: f64,
     /// Projects that share a group are listed together under its name.
     pub group: Option<String>,
-    /// Infrastructure tags; each must be one of `[work] tags` in `content/profile.toml`.
+    /// Tags; each must appear in one of the `[[work.filters]]` rows in `content/profile.toml`.
     #[serde(default)]
     pub tags: Vec<String>,
 }
@@ -106,18 +119,22 @@ pub fn load(root: &Path) -> Result<Content> {
             p.meta.agentic
         );
     }
-    for p in &mut work {
-        p.meta
-            .tags
-            .sort_by_key(|t| profile.work.tags.iter().position(|x| x == t));
+    let known = profile.work.tags();
+    if let Some(t) = known
+        .iter()
+        .enumerate()
+        .find_map(|(i, t)| known[..i].contains(t).then_some(t))
+    {
+        bail!("content/profile.toml: tag `{t}` appears in more than one filter row");
     }
-    for p in &work {
-        if let Some(t) = p.meta.tags.iter().find(|t| !profile.work.tags.contains(t)) {
+    for p in &mut work {
+        if let Some(t) = p.meta.tags.iter().find(|t| !known.contains(t)) {
             bail!(
-                "content/work/{}.md: tag `{t}` is not in `[work] tags` in content/profile.toml",
+                "content/work/{}.md: tag `{t}` is not in any `[[work.filters]]` row of content/profile.toml",
                 p.slug
             );
         }
+        p.meta.tags.sort_by_key(|t| known.iter().position(|x| *x == t));
     }
     // Most agentic first; ties by title.
     work.sort_by(|a, b| {

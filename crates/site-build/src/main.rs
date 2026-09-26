@@ -128,8 +128,11 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
                 "title": site.profile.name, "description": describe, "canonical": format!("{base}/"),
                 "markdown_url": format!("{base}/index.md"), "og_type": "profile",
                 "work": site.work, "experiments": site.experiments,
-                // Only tags that some project uses become filters.
-                "work_tags": content.profile.work.tags.iter().filter(|t| site.work.iter().any(|w| w.tags.contains(t))).collect::<Vec<_>>(),
+                // Only tags that some project uses become filters; a row with none is dropped.
+                "work_filters": content.profile.work.filters.iter().filter_map(|row| {
+                    let tags: Vec<&String> = row.tags.iter().filter(|t| site.work.iter().any(|w| w.tags.contains(t))).collect();
+                    (!tags.is_empty()).then(|| json!({"name": row.name, "tags": tags}))
+                }).collect::<Vec<_>>(),
                 "jsonld": outputs::jsonld(json!({"@type": "ProfilePage", "mainEntity": person})),
             })),
         )?,

@@ -74,8 +74,11 @@ p { margin: 0 0 12px; }
 .row { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; }
 
 /* The spectrum beside Selected work: agentic at the top, deterministic at the bottom. */
-/* Infrastructure filters above Selected work. Reset keeps its space so nothing shifts. */
-.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 24px; }
+/* Filter rows above Selected work. Reset keeps its space so nothing shifts. */
+.filters { display: grid; gap: 10px; margin: 0 0 24px; }
+.filter-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: start; gap: 12px; }
+.filter-label { padding-top: 10px; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .chip { font: 500 12px/1 var(--mono); letter-spacing: .02em; color: var(--muted); background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 8px 10px; cursor: pointer; }
 .chip:hover { color: var(--ink); border-color: var(--faint); }
 .chip[aria-pressed="true"] { color: var(--ground); background: var(--ink); border-color: var(--ink); }
@@ -135,4 +138,6 @@ footer a { color: var(--muted); }
 
 @media (max-width: 560px) {
   .row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .filter-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .filter-label { padding-top: 0; }
 }

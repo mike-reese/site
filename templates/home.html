@@ -13,10 +13,14 @@
 
 <section id="work">
   <h2>Selected work</h2>
-  {% if work_tags %}
-  <div class="filters" role="group" aria-label="Filter projects by infrastructure" hidden>
-    {% for t in work_tags %}<button type="button" class="chip" data-tag="{{ t | slug }}" aria-pressed="false">{{ t }}</button>{% endfor %}
-    <button type="button" class="reset idle">Reset</button>
+  {% if work_filters %}
+  <div class="filters" hidden>
+    {% for row in work_filters %}{% set last_row = loop.last %}
+    <div class="filter-row" role="group" aria-labelledby="filter-{{ loop.index }}">
+      <span class="filter-label" id="filter-{{ loop.index }}">{{ row.name }}</span>
+      <span class="chips">{% for t in row.tags %}<button type="button" class="chip" data-tag="{{ t | slug }}" aria-pressed="false">{{ t }}</button>{% endfor %}{% if last_row %}<button type="button" class="reset idle">Reset</button>{% endif %}</span>
+    </div>
+    {% endfor %}
   </div>
   <p class="sr-only" id="work-status" aria-live="polite"></p>
   {% endif %}

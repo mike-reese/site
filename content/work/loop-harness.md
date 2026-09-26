@@ -8,7 +8,7 @@ stack = ["Codex", "Claude Code", "Python", "SQLite", "git worktrees"]
 summary = "Generator → evaluator → judge loops over 421 work units folded about 20 repos into monorepos."
 agentic = 1.0
 group = "Software factories"
-tags = ["Evals", "Python"]
+tags = ["Evals", "Python", "Hooks", "Skills"]
 +++
 
 ## Problem

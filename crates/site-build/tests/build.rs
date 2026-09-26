@@ -249,7 +249,8 @@ fn selected_work_runs_from_agentic_to_deterministic() {
         1
     );
     assert!(
-        read(&out, "llms.txt").contains("(agentic 1.0 · Software factories · AWS, Containers, Python, Graph data)")
+        read(&out, "llms.txt")
+            .contains("(agentic 1.0 · Software factories · AWS, Containers, Python, Graph data, Skills)")
     );
     // The next link follows the spectrum.
     assert!(
@@ -267,11 +268,13 @@ fn projects_carry_infrastructure_tags_for_the_filters() {
         "aws",
         "containers",
         "rust",
-        "mcp",
-        "evals",
         "python",
         "graph-data",
         "frontend",
+        "mcp",
+        "hooks",
+        "skills",
+        "evals",
     ] {
         assert!(
             home.contains(&format!(r#"class="chip" data-tag="{tag}""#)),
@@ -279,13 +282,13 @@ fn projects_carry_infrastructure_tags_for_the_filters() {
         );
     }
     // Without JavaScript the filters stay hidden and every project shows.
-    assert!(home.contains(r#"aria-label="Filter projects by infrastructure" hidden>"#));
+    assert!(home.contains(r#"<div class="filters" hidden>"#));
     assert!(
-        home.contains(r#"data-tags="containers rust mcp evals python graph-data frontend""#),
+        home.contains(r#"data-tags="containers rust python graph-data frontend mcp hooks evals""#),
         "Telos has the wrong tags"
     );
     assert!(!home.contains(r#"data-tags="""#), "a project has no tags");
-    assert!(read(&out, "llms.txt").contains("· AWS, Containers, Python, Graph data):"));
+    assert!(read(&out, "llms.txt").contains("· AWS, Containers, Python, Graph data, Skills):"));
     let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
     assert!(
         site.work.iter().any(|w| w.tags.len() > 1),
@@ -316,5 +319,36 @@ fn a_tag_outside_the_list_fails_the_build() {
     std::fs::write(&page, text).unwrap();
     let result = run(&copy, &dir.path().join("dist"), false);
     assert!(!result.status.success());
-    assert!(String::from_utf8_lossy(&result.stderr).contains("tag `Haskell` is not in `[work] tags`"));
+    assert!(String::from_utf8_lossy(&result.stderr).contains("tag `Haskell` is not in any `[[work.filters]]` row"));
+}
+
+#[test]
+fn filters_come_in_two_labeled_rows_and_a_tag_lives_in_one() {
+    let (_dir, out) = built();
+    let home = read(&out, "index.html");
+    let at = |needle: &str| home.find(needle).unwrap_or_else(|| panic!("missing {needle}"));
+    let order = [
+        ">Infra</span>",
+        r#"data-tag="aws""#,
+        ">LLM tooling</span>",
+        r#"data-tag="mcp""#,
+        r#"class="reset idle""#,
+    ];
+    assert!(
+        order.windows(2).all(|p| at(p[0]) < at(p[1])),
+        "filter rows are out of order"
+    );
+
+    let dir = tempfile::tempdir().unwrap();
+    let copy = dir.path().join("site");
+    for sub in ["content", "templates", "static", "data"] {
+        copy_tree(&repo().join(sub), &copy.join(sub));
+    }
+    let profile = copy.join("content/profile.toml");
+    let text = std::fs::read_to_string(&profile)
+        .unwrap()
+        .replacen(r#"tags = ["AWS","#, r#"tags = ["MCP", "AWS","#, 1);
+    std::fs::write(&profile, text).unwrap();
+    let result = run(&copy, &dir.path().join("dist"), false);
+    assert!(String::from_utf8_lossy(&result.stderr).contains("tag `MCP` appears in more than one filter row"));
 }
