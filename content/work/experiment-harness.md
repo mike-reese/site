@@ -11,14 +11,15 @@ tags = ["Containers", "Evals", "Python", "Skills"]
 +++
 ## Problem
 
-Agent runs are noisy, and one impressive demo proves nothing. To learn whether a technique helps, the comparison has to be fair, and the grading has to be out of the agent's reach.
+"You have enough ideas to kill this company." -- Jeff Wilke, to Jeff Bezos early on at Amazon. I have a lot of ideas. I need a process to rapidly validate whether they're worth pursuing - and the best process for that is the scientific method. The experiment harness exists to create a controlled environment where I can rapidly test ideas via pure-signal experiments. Goal is to quickly design an experiment and a scrap environment to test it in, measure the outcome against a control, and look for an outsized measurable impact before deciding to implement it in a production system.  
 
 ## First principles
 
-- **One causal contrast.** Arms differ in exactly one configuration slot; everything else is held fixed.
-- **Nothing shared.** Arms share no network, file or process. The grader sees exactly what the agent wrote and cannot change it.
-- **Rule before data.** The prediction, the falsifier and the decision rule are fixed before the first run, and the harness computes the verdict.
-- **Count and judge separately.** What can be counted is counted mechanically; what needs judgment gets a judge with frozen rubrics. Neither overwrites the other.
+- **Code generation moves at machine speed.** So why not take advantage of that? Telemetry on everything. Rapid, disposable repositories. Low-friction command center for humans to rapidly register repos and configure experiments.
+- **Has to be a pure signal.** Experiment arms may only differ in exactly one configuration slot; everything else is held fixed. With experiment creation being low-friction, allows us to do lots of pure-signal runs concurrently rather than trying to test everything at once.
+- **It has to represent reality as closely as possible.** It's a literal isolated, ephemeral clone of the system. Done via "Test System" and "Test Environment" pairs in docker containers. Separate arms are isolated as well - they share no network, file or process. The grader sees exactly what the agent wrote and cannot change it. 
+- **Rules are fixed at experiment design stage.** The claim, prediction, the falsifier, and the decision rule are fixed at experiment start and do not change. We test within those bounds only.
+- **Quantitative and Qualitative Measurements.** What can be measured quantitatively is done so mechanically; what needs judgment gets an eval - a judge with frozen rubrics for the entire experiment set. Both are necessary for a full picture of the impact.
 
 ## Approach
 
@@ -39,7 +40,7 @@ Agent runs are noisy, and one impressive demo proves nothing. To learn whether a
 - **Experiment design** for noisy, qualitative systems.
 - **LLM-as-judge grading** with frozen rubrics.
 - **Container isolation**: Docker network namespaces and bind mounts.
-- **z3**, to check the algebraic specifications under test mechanically.
+- **z3**, and SMT solvers, to see if the algebraic specifications idea requiring mechanical validation reduced inference.
 
 ## Result
 

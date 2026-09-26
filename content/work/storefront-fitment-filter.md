@@ -3,7 +3,7 @@ title = "Storefront fitment filter"
 headline = "Filtering every product by machine fit, inside Shopify's limits"
 org = "Attachments King"
 period = "2025"
-role = "[[confirm: role]]"
+role = "Sole Developer"
 stack = ["Shopify Liquid", "Shopify metaobjects and metafields", "JavaScript modules", "Event bus and reducer", "IndexedDB", "Checkout UI extensions"]
 summary = "Let Attachments King shoppers filter every product by their machine, beyond what Shopify's collection pages allow, using a Bloom filter per product carried through to checkout. Online-store sales rose 99% in the first month."
 agentic = 0.0
@@ -23,7 +23,7 @@ Machines live in Shopify as metaobjects. For each product, a pipeline hashes the
 
 - a minified Bloom library decodes each product's filter in the browser and tests the chosen machine's GID;
 - an event bus feeds one reducer that holds the collection state, so filtering and sorting run as pure functions over the whole set, not just the loaded page;
-- sorting adds fastest delivery and highest rated, and filtering adds in-stock availability [[confirm: “most available” — the code has an in-stock filter, not a sort]];
+- sorting adds fastest delivery and highest rated, and filtering adds in-stock availability;
 - IndexedDB caches product data and refreshes only the products that changed;
 - the chosen machine persists across sessions, shows as fit badges on product cards and pages, and carries through the cart to checkout, so it appears on the order.
 
@@ -40,6 +40,4 @@ Machines live in Shopify as metaobjects. For each product, a pipeline hashes the
 
 In the first month after launch, online-store sales at Attachments King rose 99%, to $245K, while draft orders placed by the sales team fell 42%.
 
-![Shopify analytics for November 2025 against October 2025: online-store sales $245K, up 99%](/static/img/storefront-online-sales.jpg)
-
-Source: [matchpointintelligence.com/ecommerce](https://matchpointintelligence.com/ecommerce). The same theme work later shipped to two other retailers' Shopify stores. [[confirm: OK to mention, unnamed]]
+[![Shopify analytics for November 2025 against October 2025: online-store sales $245K, up 99%](/static/img/storefront-online-sales.jpg)](/static/img/storefront-online-sales.jpg)

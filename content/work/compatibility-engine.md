@@ -3,7 +3,7 @@ title = "Compatibility engine"
 headline = "Turning “will it fit my machine?” into set intersection"
 org = "Matchpoint Intelligence"
 period = "2024–2026"
-role = "[[confirm: role]]"
+role = "Sole Developer"
 stack = ["Python", "AWS Step Functions", "Lambda", "SQS", "DynamoDB", "Neptune", "Gremlin", "OpenCypher", "CDK", "Bedrock"]
 summary = "Invented a universal, physics-based compatbility engine for heavy machinery and attachments. Used inference to project machine and attachment specifications into hardware component-level subgraphs & used set theory to generate the cartesian product of viable component combinations. Modeled attachment fit for heavy equipment as the intersection of three physical property relationships between linked hardware components: connect, power and lift. 25M-node, 100M-edge graph."
 
@@ -27,19 +27,18 @@ So compatibility is set intersection. Each machine group g needs a subset Req(g)
 
     Compatible(g) = ⋂ { R_f : f ∈ Req(g) },   R_f ⊆ Configurations × Variants
 
-[[confirm: this formulation]]
 
 ## Approach
 
-I split machines into components and configurations, and products into variants. Step Functions fan out the three relations in parallel from component facts. Every edge keeps its margins (flow, pressure, lift), so each “fits” carries its reason. Results bulk-load into Neptune and Neptune Analytics. Upstream, an LLM reads spec sheets into facts, and validator functions reject any fact that fails a check. [[confirm: the alternative you rejected, and why]]
+I split machines into components and configurations, and products into variants. Step Functions fan out the three relations in parallel from component facts. Every edge keeps its margins (flow, pressure, lift), so each “fits” carries its reason. Results bulk-load into Neptune and Neptune Analytics. Upstream, an LLM reads spec sheets into facts, and validator functions reject any fact that fails a check. Doing it this way allows for a self-healing architecture (changing any machine recomputes for all attachments from that machine, changing any attachment recomputes for all machines from that attachment), and allowed for sharding and high-concurrency (component-based subsets i.e. power, lift, connect are mutually exclusive, so can run in parallel. Each "side" is mututally exclusive, so machines and attachments can run in parallel). Used Neptune Analytics for reads for latency, Neptune Graph for traversal calculations with bulk loads -- database of 25M nodes and 100M edges had single-run speed of <1 minute for entire recompute of one machine or attachment.
 
 ## Skills I taught myself
 
 - **Graph modeling and Neptune** (Gremlin, OpenCypher bulk loads). Fit is a relation, and a graph stores relations directly.
 - **AWS orchestration** (Step Functions, SQS, Lambda, DynamoDB, CDK), to compute the relations in parallel.
 - **LLM fact extraction with validators** (Bedrock), to turn spec sheets into facts a check can reject.
-- [[confirm: hydraulics and lift basics — how you learned them]]
+- Heavy Machinery Specifications learned from operating Attachments King and selling the equipment myself. 
 
 ## Result
 
-25M nodes, 100M edges and 13.99M validated compatibility edges. [[confirm: production figures, and status]] The code is private; I can walk through the design on a call.
+25M nodes, 100M edges and 13.99M validated compatibility edges. The code is private; I can walk through the design on a call.
