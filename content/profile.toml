@@ -5,6 +5,10 @@
 [site]
 url = "[[confirm: https://mikereese.dev]]"
 
+[work]
+# The infrastructure tags visitors can filter Selected work by, in the order shown.
+tags = ["AWS", "Rust", "MCP", "Python", "Graph data structure"]
+
 [profile]
 name = "Mike Reese"
 headline = "I build agent systems, and the experiments that show whether they work."
@@ -12,10 +16,10 @@ about = """
 I'm a self-taught engineer and founder who works across data, cloud, frontend and agents. \
 I start from what is actually true about a problem, then learn whatever the answer needs. \
 I bootstrapped Attachments King to $4.21M in annual revenue and built Matchpoint Intelligence's \
-compatibility platform as [[confirm: title]], with about 1,880 merged PRs across the two. \
+compatibility platform as its founder, with about 1,880 merged PRs across the two. \
 Now I run controlled experiments on coding agents."""
-email = "[[confirm: mike.reese1212@gmail.com]]"
-location = "[[confirm: city, or delete this line]]"
+email = "mike.reese1212@gmail.com"
+location = "San Francisco, CA"
 
 [[profile.links]]
 label = "GitHub"
@@ -33,16 +37,16 @@ summary = "A context and control layer for coding agents, and a harness that tes
 
 [[profile.experience]]
 org = "Matchpoint Intelligence"
-role = "[[confirm: title]]"
-start = "[[confirm: 2024-12]]"
-end = "[[confirm: 2026-08]]"
+role = "Founder"
+start = "2026-02"
+end = "2026-09"
 summary = "Built the heavy-equipment compatibility platform, its agent data API, and the agent crews that maintained it."
 
 [[profile.experience]]
 org = "Attachments King"
-role = "[[confirm: Founder]]"
-start = "[[confirm: start year]]"
-end = "[[confirm: 2026-01]]"
+role = "Founder"
+start = "2023-12"
+end = "2026-01"
 summary = "Bootstrapped to $4.21M in annual revenue."
 
 [[profile.skills]]

@@ -11,7 +11,14 @@ use crate::markup;
 #[derive(Deserialize)]
 pub struct ProfileFile {
     pub site: SiteMeta,
+    pub work: WorkMeta,
     pub profile: Profile,
+}
+
+#[derive(Deserialize)]
+pub struct WorkMeta {
+    /// The tags visitors can filter Selected work by, in display order.
+    pub tags: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -28,9 +35,13 @@ pub struct ProjectMeta {
     pub role: String,
     pub stack: Vec<String>,
     pub summary: String,
+    /// Where the project sits between fully deterministic (0) and fully agentic (1).
+    pub agentic: f64,
+    /// Projects that share a group are listed together under its name.
+    pub group: Option<String>,
+    /// Infrastructure tags; each must be one of `[work] tags` in `content/profile.toml`.
     #[serde(default)]
-    pub order: i64,
-    pub next: Option<String>,
+    pub tags: Vec<String>,
 }
 
 #[derive(Deserialize, Clone)]
@@ -88,14 +99,28 @@ pub fn load(root: &Path) -> Result<Content> {
     let profile: ProfileFile = toml::from_str(&profile_text).context("parsing content/profile.toml")?;
 
     let mut work: Vec<Page<ProjectMeta>> = pages(root, "content/work", &mut drafts)?;
-    work.sort_by_key(|p| (p.meta.order, p.slug.clone()));
+    if let Some(p) = work.iter().find(|p| !(0.0..=1.0).contains(&p.meta.agentic)) {
+        bail!(
+            "content/work/{}.md: `agentic = {}` must be between 0 and 1",
+            p.slug,
+            p.meta.agentic
+        );
+    }
     for p in &work {
-        if let Some(next) = &p.meta.next
-            && !work.iter().any(|w| &w.slug == next)
-        {
-            bail!("content/work/{}.md: `next = \"{next}\"` names no project", p.slug);
+        if let Some(t) = p.meta.tags.iter().find(|t| !profile.work.tags.contains(t)) {
+            bail!(
+                "content/work/{}.md: tag `{t}` is not in `[work] tags` in content/profile.toml",
+                p.slug
+            );
         }
     }
+    // Most agentic first; ties by title.
+    work.sort_by(|a, b| {
+        b.meta
+            .agentic
+            .total_cmp(&a.meta.agentic)
+            .then_with(|| a.meta.title.cmp(&b.meta.title))
+    });
 
     let mut experiments: Vec<Page<ExperimentMeta>> = pages(root, "content/experiments", &mut drafts)?;
     // Experiments with a full write-up first, then newest first.

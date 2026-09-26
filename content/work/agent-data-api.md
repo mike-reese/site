@@ -6,8 +6,8 @@ period = "2026"
 role = "[[confirm: role]]"
 stack = ["MCP", "OpenAPI", "Python", "TypeScript", "AWS Lambda", "Cognito", "Stripe"]
 summary = "REST, MCP and CLI generated from one contract. 10 MCP tools and 11 resources; the build fails if the schemas drift."
-order = 3
-next = "agent-built-platform"
+agentic = 0.3
+tags = ["MCP", "Python"]
 +++
 
 ## Problem

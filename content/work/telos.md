@@ -6,8 +6,8 @@ period = "2026"
 role = "Sole author"
 stack = ["Python", "Rust", "Dolt", "FastAPI", "Cytoscape.js", "MCP", "Claude Code hooks", "Codex hooks", "Docker"]
 summary = "A context and control layer for coding agents: hooks, MCP tools, a live observer dashboard and algebraic specs. Three prototypes."
-order = 5
-next = "experiment-harness"
+agentic = 0.8
+tags = ["Rust", "MCP", "Python", "Graph data structure"]
 +++
 
 ## Problem

@@ -98,6 +98,9 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
     env.set_loader(path_loader(root.join("templates")));
     env.add_filter("c", |s: String| Jv::from_safe_string(markup::mark_html(&s)));
     env.add_filter("u", |s: String| markup::unmark(&s));
+    env.add_filter("slug", |s: String| {
+        s.to_lowercase().split_whitespace().collect::<Vec<_>>().join("-")
+    });
     let common = json!({"profile": site.profile, "files": site.files, "base": site.url, "tools": spec.tools,
         "instructions": spec.instructions, "noindex": options.noindex});
     let page = |extra: Value| -> Value {
@@ -125,6 +128,8 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
                 "title": site.profile.name, "description": describe, "canonical": format!("{base}/"),
                 "markdown_url": format!("{base}/index.md"), "og_type": "profile",
                 "work": site.work, "experiments": site.experiments,
+                // Only tags that some project uses become filters.
+                "work_tags": content.profile.work.tags.iter().filter(|t| site.work.iter().any(|w| w.tags.contains(t))).collect::<Vec<_>>(),
                 "jsonld": outputs::jsonld(json!({"@type": "ProfilePage", "mainEntity": person})),
             })),
         )?,
@@ -134,15 +139,10 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
     write("llms.txt", &llms)?;
     write("llms-full.txt", &outputs::llms_full(&site, &spec))?;
 
-    for (w, html) in site.work.iter().zip(&bodies.work) {
+    for (i, (w, html)) in site.work.iter().zip(&bodies.work).enumerate() {
         let meta = format!("{} · {} · {}", w.org, w.period, w.stack.join(", "));
-        let next = content
-            .work
-            .iter()
-            .find(|p| p.slug == w.slug)
-            .and_then(|p| p.meta.next.clone())
-            .and_then(|n| site.work.iter().find(|x| x.slug == n))
-            .map(|x| json!({"title": x.title, "url": x.url}));
+        // Next along the spectrum, from agentic toward deterministic.
+        let next = site.work.get(i + 1).map(|x| json!({"title": x.title, "url": x.url}));
         write(
             &format!("work/{}/index.html", w.slug),
             &render(
@@ -277,6 +277,9 @@ fn assemble(root: &Path, content: &Content, base: &str) -> Result<(Site, Bodies)
             role: m.role.clone(),
             stack: m.stack.clone(),
             summary: m.summary.clone(),
+            agentic: m.agentic,
+            group: m.group.clone(),
+            tags: m.tags.clone(),
             url: format!("{base}/work/{}/", p.slug),
             markdown_url: format!("{base}/work/{}.md", p.slug),
             markdown: markup::absolutize(&p.body, base),

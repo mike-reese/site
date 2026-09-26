@@ -50,7 +50,7 @@ fn jsonld(html: &str) -> Value {
 fn writes_every_page_and_machine_readable_file() {
     let (_dir, out) = built();
     let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
-    assert_eq!(site.work.len(), 6);
+    assert_eq!(site.work.len(), 7);
     for w in &site.work {
         assert!(read(&out, &format!("work/{}/index.html", w.slug)).contains(&w.title));
         assert!(read(&out, &format!("work/{}.md", w.slug)).starts_with("# "));
@@ -67,7 +67,7 @@ fn writes_every_page_and_machine_readable_file() {
         assert!(out.join(path).exists(), "missing {path}");
     }
     let sitemap = read(&out, "sitemap.xml");
-    assert_eq!(sitemap.matches("<loc>").count(), 9);
+    assert_eq!(sitemap.matches("<loc>").count(), 10);
 }
 
 #[test]
@@ -95,7 +95,7 @@ fn resume_and_structured_data_are_valid() {
     let resume: Value = serde_json::from_str(&read(&out, "resume.json")).unwrap();
     assert_eq!(resume["basics"]["name"], "Mike Reese");
     assert_eq!(resume["work"].as_array().unwrap().len(), 3);
-    assert_eq!(resume["projects"].as_array().unwrap().len(), 6);
+    assert_eq!(resume["projects"].as_array().unwrap().len(), 7);
     assert_eq!(resume["basics"]["profiles"][0]["username"], "mike-reese");
 
     let home = jsonld(&read(&out, "index.html"));
@@ -212,4 +212,89 @@ fn url_and_noindex_make_local_and_preview_builds() {
     let (_d, default) = built();
     assert!(!read(&default, "index.html").contains("noindex"));
     assert!(read(&default, "robots.txt").contains("Allow: /"));
+}
+
+#[test]
+fn selected_work_runs_from_agentic_to_deterministic() {
+    let (_dir, out) = built();
+    let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
+    let scores: Vec<f64> = site.work.iter().map(|w| w.agentic).collect();
+    assert!(
+        scores.windows(2).all(|p| p[0] >= p[1]),
+        "not sorted from agentic to deterministic: {scores:?}"
+    );
+    assert_eq!((scores[0], *scores.last().unwrap()), (1.0, 0.0));
+    let factories: Vec<&str> = site
+        .work
+        .iter()
+        .filter(|w| w.group.as_deref() == Some("Software factories"))
+        .map(|w| w.slug.as_str())
+        .collect();
+    assert_eq!(factories, ["gas-city", "loop-harness"]);
+
+    // The template engine writes `/` in attributes as `&#x2f;`, which browsers decode.
+    let home = read(&out, "index.html").replace("&#x2f;", "/");
+    let (top, bottom) = (home.find(">Agentic<").unwrap(), home.find(">Deterministic<").unwrap());
+    let (first, last) = (
+        home.find("/work/gas-city/").unwrap(),
+        home.find("/work/storefront-fitment-filter/").unwrap(),
+    );
+    assert!(
+        top < first && first < last && last < bottom,
+        "the spectrum labels do not frame the list"
+    );
+    assert_eq!(
+        home.matches(r#"<li class="group" data-group="software-factories">Software factories</li>"#)
+            .count(),
+        1
+    );
+    assert!(read(&out, "llms.txt").contains("(agentic 1.0 · Software factories · AWS, Python, Graph data structure)"));
+    // The next link follows the spectrum.
+    assert!(
+        read(&out, "work/telos/index.html")
+            .replace("&#x2f;", "/")
+            .contains("Next → <a href=\"https://mikereese.dev/work/experiment-harness/\">")
+    );
+}
+
+#[test]
+fn projects_carry_infrastructure_tags_for_the_filters() {
+    let (_dir, out) = built();
+    let home = read(&out, "index.html");
+    for tag in ["aws", "rust", "mcp", "python", "graph-data-structure"] {
+        assert!(
+            home.contains(&format!(r#"class="chip" data-tag="{tag}""#)),
+            "no filter for {tag}"
+        );
+    }
+    // Without JavaScript the filters stay hidden and every project shows.
+    assert!(home.contains(r#"aria-label="Filter projects by infrastructure" hidden>"#));
+    assert!(
+        home.contains(r#"data-tags="rust mcp python graph-data-structure""#),
+        "Telos has the wrong tags"
+    );
+    assert!(home.contains(r#"data-tags="""#), "the untagged storefront is missing");
+    assert!(read(&out, "llms.txt").contains("· AWS, Python, Graph data structure):"));
+    let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
+    assert!(
+        site.work.iter().any(|w| w.tags.len() > 1),
+        "no project has more than one tag"
+    );
+}
+
+#[test]
+fn a_tag_outside_the_list_fails_the_build() {
+    let dir = tempfile::tempdir().unwrap();
+    let copy = dir.path().join("site");
+    for sub in ["content", "templates", "static", "data"] {
+        copy_tree(&repo().join(sub), &copy.join(sub));
+    }
+    let page = copy.join("content/work/telos.md");
+    let text = std::fs::read_to_string(&page)
+        .unwrap()
+        .replace(r#"tags = ["Rust""#, r#"tags = ["Haskell""#);
+    std::fs::write(&page, text).unwrap();
+    let result = run(&copy, &dir.path().join("dist"), false);
+    assert!(!result.status.success());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("tag `Haskell` is not in `[work] tags`"));
 }

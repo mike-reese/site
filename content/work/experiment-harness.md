@@ -6,7 +6,8 @@ period = "2026"
 role = "Sole author"
 stack = ["Python", "Docker", "SQLite", "LLM judges", "z3"]
 summary = "Isolated, pre-registered experiments on agent techniques. 21 experiments and 27 runs so far."
-order = 6
+agentic = 0.6
+tags = ["Python"]
 +++
 
 ## Problem

@@ -6,6 +6,7 @@ Read `README.md` first.
 
 - Each project page has exactly five sections: Problem, First principles, Approach, Skills I taught myself, Result.
 - Each experiment page follows: Question, Setup, Rule set before the data, Result, (What went wrong first), Limits, Reproduce. The title states the finding.
+- Each project sets `agentic` (0 = fully deterministic, 1 = fully agentic), an optional `group`, and `tags` taken from `[work] tags` in `content/profile.toml`. The home page sorts by `agentic` and filters by tag; the build rejects unknown tags.
 - Numbers in experiment results come from `data/experiments/*.json` through `{{chart}}` and `{{stage_table}}`. Do not type result numbers by hand.
 - Mark anything Mike has not confirmed with `[[confirm: ...]]`. Never invent a figure, title or date.
 - Keep off the site: customer names other than Attachments King, pricing, credentials, the Stripe account, Matchpoint's brand and product lists, and anything about solving the Hone hiring puzzle.

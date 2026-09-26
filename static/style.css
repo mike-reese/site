@@ -13,6 +13,8 @@
   --draft-bg: #FFF1D6;
   --draft-ink: #8A5200;
   --draft-rule: #EDBF6C;
+  --agentic-color: var(--accent);
+  --deterministic-color: var(--faint);
   --display: "IBM Plex Sans Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
   --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -38,6 +40,8 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 html { background: var(--ground); }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 17px/1.6 var(--serif); -webkit-text-size-adjust: 100%; }
 a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
@@ -68,6 +72,29 @@ p { margin: 0 0 12px; }
 .list .d, .rows .d { display: block; }
 .rows { display: grid; gap: 10px; }
 .row { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; }
+
+/* The spectrum beside Selected work: agentic at the top, deterministic at the bottom. */
+/* Infrastructure filters above Selected work. Reset keeps its space so nothing shifts. */
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 24px; }
+.chip { font: 500 12px/1 var(--mono); letter-spacing: .02em; color: var(--muted); background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 8px 12px; cursor: pointer; }
+.chip:hover { color: var(--ink); border-color: var(--faint); }
+.chip[aria-pressed="true"] { color: var(--ground); background: var(--ink); border-color: var(--ink); }
+.reset { font: 500 13px/1 var(--sans); color: var(--accent); background: none; border: 0; padding: 8px 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.reset.idle { visibility: hidden; }
+.chip:focus-visible, .reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tags { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; font: 12px/1.5 var(--mono); color: var(--faint); }
+.tags .on { color: var(--ink); }
+@media (prefers-reduced-motion: no-preference) { .chip { transition: color .15s, background-color .15s, border-color .15s; } }
+
+.spectrum { position: relative; display: grid; gap: 12px; padding-left: 28px; }
+.spectrum::before { content: ""; position: absolute; left: 6px; top: 24px; bottom: 24px; width: 2px; border-radius: 2px; background: linear-gradient(to bottom, var(--agentic-color), var(--deterministic-color)); }
+.spectrum-end { margin-left: -28px; font: 500 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--deterministic-color); }
+.spectrum-end.agentic { color: var(--agentic-color); }
+.spectrum .item { position: relative; }
+.spectrum .item::before { content: ""; position: absolute; left: -26px; top: .5em; width: 10px; height: 10px; border-radius: 50%; background: color-mix(in oklab, var(--agentic-color) calc(var(--agentic) * 100%), var(--deterministic-color)); box-shadow: 0 0 0 3px var(--ground); }
+.spectrum .group { font: 500 12px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: -6px; }
+.spectrum .grouped { margin-left: 16px; }
+.spectrum .grouped::before { left: -42px; }
 .row .k { font: 13px/1.75 var(--mono); color: var(--faint); }
 .agents p { font-family: var(--sans); font-size: 15px; color: var(--muted); }
 

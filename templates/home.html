@@ -13,11 +13,66 @@
 
 <section id="work">
   <h2>Selected work</h2>
-  <ul class="list">
-  {% for w in work %}
-    <li><span class="t"><a href="{{ w.url }}">{{ w.title }}</a><span class="when">{{ w.period }}</span></span><span class="d">{{ w.summary | c }}</span></li>
-  {% endfor %}
-  </ul>
+  {% if work_tags %}
+  <div class="filters" role="group" aria-label="Filter projects by infrastructure" hidden>
+    {% for t in work_tags %}<button type="button" class="chip" data-tag="{{ t | slug }}" aria-pressed="false">{{ t }}</button>{% endfor %}
+    <button type="button" class="reset idle">Reset</button>
+  </div>
+  <p class="sr-only" id="work-status" aria-live="polite"></p>
+  {% endif %}
+  <div class="spectrum">
+    <span class="spectrum-end agentic">Agentic</span>
+    <ul class="list">
+    {% for w in work %}
+      {% if w.group and (loop.first or loop.previtem.group != w.group) %}<li class="group" data-group="{{ w.group | slug }}">{{ w.group }}</li>{% endif %}
+      <li class="item{% if w.group %} grouped{% endif %}" data-group="{{ (w.group or "") | slug }}" data-tags="{% for t in w.tags %}{{ t | slug }}{% if not loop.last %} {% endif %}{% endfor %}" style="--agentic: {{ w.agentic }}">
+        <span class="t"><a href="{{ w.url }}">{{ w.title }}</a><span class="when">{{ w.period }}</span></span>
+        <span class="d">{{ w.summary | c }}</span>
+        {% if w.tags %}<span class="tags">{% for t in w.tags %}<span data-tag="{{ t | slug }}">{{ t }}</span>{% endfor %}</span>{% endif %}
+      </li>
+    {% endfor %}
+    </ul>
+    <span class="spectrum-end">Deterministic</span>
+  </div>
+  <script>
+  (() => {
+    const bar = document.querySelector("#work .filters");
+    if (!bar) return;
+    const items = [...document.querySelectorAll("#work .item")];
+    const groups = [...document.querySelectorAll("#work .group")];
+    const chips = [...bar.querySelectorAll(".chip")];
+    const reset = bar.querySelector(".reset");
+    const status = document.getElementById("work-status");
+    let active = null;
+
+    const show = (tag) => {
+      active = tag;
+      let shown = 0;
+      for (const li of items) {
+        const on = !tag || li.dataset.tags.split(" ").includes(tag);
+        li.hidden = !on;
+        shown += on;
+        for (const t of li.querySelectorAll(".tags [data-tag]")) t.classList.toggle("on", t.dataset.tag === tag);
+      }
+      for (const g of groups) g.hidden = !items.some((li) => !li.hidden && li.dataset.group === g.dataset.group);
+      for (const c of chips) c.setAttribute("aria-pressed", String(c.dataset.tag === tag));
+      reset.classList.toggle("idle", !tag);
+      const label = chips.find((c) => c.dataset.tag === tag)?.textContent;
+      status.textContent = tag ? `${shown} of ${items.length} projects use ${label}` : `All ${items.length} projects`;
+    };
+
+    bar.addEventListener("click", (e) => {
+      const button = e.target.closest("button");
+      if (!button) return;
+      const previous = chips.find((c) => c.dataset.tag === active);
+      // Choosing the active tag again, or Reset, returns to the full list.
+      show(button === reset || button.dataset.tag === active ? null : button.dataset.tag);
+      // Reset hides itself, so keep focus on the chip that was active.
+      if (button === reset) previous?.focus();
+    });
+    bar.hidden = false;
+  })();
+  </script>
 </section>
 
 <section id="experiments">

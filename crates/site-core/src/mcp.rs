@@ -146,7 +146,7 @@ async fn call_tool(name: &str, args: &Value, site: &Site, backend: &impl Backend
             let work: Vec<Value> = site
                 .work
                 .iter()
-                .map(|w| json!({"slug": w.slug, "title": w.title, "org": w.org, "period": w.period, "summary": w.summary, "url": w.url}))
+                .map(|w| json!({"slug": w.slug, "title": w.title, "agentic": w.agentic, "group": w.group, "tags": w.tags, "org": w.org, "period": w.period, "summary": w.summary, "url": w.url}))
                 .collect();
             tool_json(json!({"work": work}))
         }
@@ -163,7 +163,8 @@ async fn call_tool(name: &str, args: &Value, site: &Site, backend: &impl Backend
                         w.markdown
                     ),
                     json!({"slug": w.slug, "title": w.title, "headline": w.headline, "org": w.org, "period": w.period,
-                           "role": w.role, "stack": w.stack, "summary": w.summary, "url": w.url, "markdown": w.markdown}),
+                           "role": w.role, "stack": w.stack, "summary": w.summary, "agentic": w.agentic, "group": w.group, "tags": w.tags,
+                           "url": w.url, "markdown": w.markdown}),
                 ),
                 None => tool_error(format!(
                     "No project `{slug}`. Known slugs: {}.",
@@ -311,6 +312,9 @@ mod tests {
                 role: "Engineer".into(),
                 stack: vec!["Neptune".into()],
                 summary: "Attachment fit as the intersection of connect, power and lift.".into(),
+                agentic: 0.2,
+                group: None,
+                tags: vec!["AWS".into()],
                 url: "https://example.dev/work/compatibility-engine/".into(),
                 markdown_url: "https://example.dev/work/compatibility-engine.md".into(),
                 markdown: "## Problem\n\nA Bloom filter answers membership.".into(),

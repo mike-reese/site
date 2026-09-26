@@ -72,6 +72,14 @@ pub struct Project {
     pub role: String,
     pub stack: Vec<String>,
     pub summary: String,
+    /// Where the project sits between fully deterministic (0) and fully agentic (1).
+    pub agentic: f64,
+    /// Projects that share a group are listed together under its name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<String>,
+    /// Infrastructure tags, such as AWS or Rust.
+    #[serde(default)]
+    pub tags: Vec<String>,
     pub url: String,
     pub markdown_url: String,
     /// The write-up body in Markdown, with absolute links.

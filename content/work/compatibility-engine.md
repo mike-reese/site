@@ -6,8 +6,8 @@ period = "2024–2026"
 role = "[[confirm: role]]"
 stack = ["Python", "AWS Step Functions", "Lambda", "SQS", "DynamoDB", "Neptune", "Gremlin", "OpenCypher", "CDK", "Bedrock"]
 summary = "Modeled attachment fit for heavy equipment as the intersection of three physical relations: connect, power and lift. 25M-node, 100M-edge graph."
-order = 1
-next = "storefront-fitment-filter"
+agentic = 0.2
+tags = ["AWS", "Python", "Graph data structure"]
 +++
 
 ## Problem

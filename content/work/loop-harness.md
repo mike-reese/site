@@ -1,13 +1,14 @@
 +++
-title = "Agent-built platform"
-headline = "Rebuilding a 20-repo platform with generator, evaluator and judge agents"
+title = "Loop Harness"
+headline = "Generator, evaluator and judge agents working through 421 work units"
 org = "Matchpoint Intelligence"
 period = "2026"
 role = "[[confirm: role]]"
-stack = ["Codex", "Claude Code", "Python", "SQLite", "git worktrees", "Kubernetes (EKS)", "Karpenter", "CDK"]
+stack = ["Codex", "Claude Code", "Python", "SQLite", "git worktrees"]
 summary = "Generator → evaluator → judge loops over 421 work units folded about 20 repos into monorepos."
-order = 4
-next = "telos"
+agentic = 1.0
+group = "Software factories"
+tags = ["Python"]
 +++
 
 ## Problem
@@ -31,12 +32,11 @@ The Matchpoint Loop Harness:
 5. has a separate fresh-session **stop-judge** give the verdict;
 6. merges development changes automatically and holds production changes for owner approval.
 
-It also has pause, stop and recover controls, and a web console. Around it, I hosted the Gas City multi-agent runtime on AWS: one EKS cluster per environment, Karpenter autoscaling and CDK stacks. I also sent fixes upstream, for example [#2712](https://github.com/gastownhall/gascity/pull/2712) and [#2668](https://github.com/gastownhall/gascity/pull/2668).
+It also has pause, stop and recover controls, and a web console.
 
 ## Skills I taught myself
 
 - **Multi-agent orchestration** with Codex and Claude Code.
-- **Kubernetes on AWS** (EKS, Karpenter).
 - **Ledger-driven scheduling** with SQLite and git worktrees.
 
 ## Result
