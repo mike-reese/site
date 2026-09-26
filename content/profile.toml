@@ -20,11 +20,11 @@ tags = ["MCP", "Hooks", "Skills", "Evals"]
 
 [profile]
 name = "Mike Reese"
-headline = "I like inventing things."
+headline = "I like inventing things. I build agent systems, and the experiments that show whether they work."
 about = """
 Founded 2 companies, innovated in the heavy equipment industry with a physics-based universal compatibility matching engine based on a graph structure, and currently trying to find the Rosetta Stone for the context layer of LLMs that unlocks purely declarative prompting for long-running tasks in an evolving system.
 
-Big proponent of thinking from first-principles, removing friction, questioning the status quo, and reducing complex systems down to quantifiable, pure-signal experiments. AKA - just cut the Gordian Knot.
+Big proponent of thinking from first principles, removing friction, questioning the status quo, and reducing complex systems down to quantifiable, pure-signal experiments. AKA - just cut the Gordian Knot.
  
 So, I'm really enjoying the evolving paradigm and rapid pace at the frontier of AI :-)"""
 email = "mike.reese1212@gmail.com"
@@ -42,7 +42,7 @@ url = "https://www.linkedin.com/in/mike-reese-4b2129188/"
 org = "Telos"
 role = "Independent research"
 start = "2026-08"
-summary = "A context and application layer for agentic work, prioritizing epistemic understanding in an evolving system for delcarative, long-running tasks. Designing via an experiment harness that validates agent techniques with controlled experiments."
+summary = "A context and application layer for agentic work, prioritizing epistemic understanding in an evolving system for declarative, long-running tasks. Designing via an experiment harness that validates agent techniques with controlled experiments."
 
 [[profile.experience]]
 org = "Matchpoint Intelligence"
@@ -56,7 +56,7 @@ org = "Attachments King"
 role = "Founder"
 start = "2023-12"
 end = "2026-01"
-summary = "ECommerce company for heavy machinery attachments. Bootstrapped to $4.21M in annual revenue."
+summary = "E-commerce company for heavy machinery attachments. Bootstrapped to $4.21M in annual revenue."
 
 [[profile.skills]]
 name = "Agents"

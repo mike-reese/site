@@ -5,7 +5,7 @@ org = "Matchpoint Intelligence"
 period = "2026"
 role = "Sole Developer"
 stack = ["Gas City", "Kubernetes (EKS)", "Karpenter", "AWS CDK", "Beads", "Dolt"]
-summary = "Forked and hosted the Gas City multi-agent runtime on AWS: one EKS cluster per environment, autoscaled with Karpenter, running about 12 agent crews, one per business domain, communicating via EventBridge. Custom agent packs and role definitions, rewrote Gas City, Dolt and Beads integrations to be kubernetes-native."
+summary = "Forked and hosted the Gas City multi-agent runtime on AWS: one EKS cluster per environment, autoscaled with Karpenter, running about 12 agent crews, one per business domain, communicating via EventBridge. Custom agent packs and role definitions, rewrote Gas City, Dolt and Beads integrations to be Kubernetes-native."
 agentic = 1.0
 group = "Software factories"
 tags = ["AWS", "Containers", "Python", "Graph data", "Skills"]
@@ -13,7 +13,7 @@ tags = ["AWS", "Containers", "Python", "Graph data", "Skills"]
 
 ## Problem
 
-Our infrastructure was IAC in AWS. In order for us to respond to the behavior of that infrastructure (orchestration runs, events, etc) we wanted our Software Factory in the cloud, rather than local, hooked directly into what was actually running.
+Our infrastructure was IaC in AWS. In order for us to respond to the behavior of that infrastructure (orchestration runs, events, etc.) we wanted our Software Factory in the cloud, rather than local, hooked directly into what was actually running.
 
 ## First principles
 

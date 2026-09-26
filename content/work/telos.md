@@ -5,23 +5,23 @@ org = "Independent research"
 period = "2026"
 role = "Sole author"
 stack = ["Python", "Rust", "Dolt", "FastAPI", "Cytoscape.js", "MCP", "Claude Code hooks", "Codex hooks", "Docker"]
-summary = "Current Focus. An application layer and context management system for agentic work to facilitate delcarative, long-running tasks in an evolving system (which is every system). Purpose is to reduce Drift / Bloat / Sprawl / Regressions over long-running tasks by creating a measure for epistemic understanding with agents. Stateful Knowledgebase to derive the current 'Truth', Self-extending ontology, context / action / effect checks, telemetry on measurable system objectives and agent sessions / turns / tool use for a given declarative prompt. Three prototypes to-date. Experimentat harness exists to solely faciliate design decisions for this idea."
+summary = "Current Focus. An application layer and context management system for agentic work to facilitate declarative, long-running tasks in an evolving system (which is every system). Purpose is to reduce Drift / Bloat / Sprawl / Regressions over long-running tasks by creating a measure for epistemic understanding with agents. Stateful Knowledgebase to derive the current 'Truth', Self-extending ontology, context / action / effect checks, telemetry on measurable system objectives and agent sessions / turns / tool use for a given declarative prompt. Three prototypes to date. Experiment harness exists solely to facilitate design decisions for this idea."
 agentic = 0.8
 tags = ["Containers", "Rust", "Evals", "Python", "Graph data", "Frontend", "MCP", "Hooks"]
 +++
 
 ## Problem
 
-Coding agents can't compound tacit knowledge. They work within the bounds of a task, but generally without consideration for the purpose (telos) of that task as it aligns with a greater system. This manifests in 4 specific failure modes over time: Drift, Bloat, Sprawl, and Regressions -- each of which compound at machine speed in a fully agentic environment. 
+Coding agents can't compound tacit knowledge. They work within the bounds of a task, but generally without consideration for the purpose (telos) of that task as it aligns with a greater system. This manifests in 4 specific failure modes over time: Drift, Bloat, Sprawl, and Regressions -- each of which compounds at machine speed in a fully agentic environment. 
 
 ## First principles
 
 - **'Truth' is stateful, and is separate from knowledge.** Humans know many things, not all of which are true. When humans make a decision, they pull from their relevant pieces of information in the current truth state in order to act -- this happens subconsciously. It's part of why you can work with someone for a long time and trust that saying 'Fix this bug' also carries all of the learned context around *how* to fix it the right way.
 
 - **Humans trend towards declarative, rather than imperative, communication as relationships build over time.** Also hardwired / learned behavior in our brain. You wouldn't patronize a senior engineer by telling him step-by-step what to do each time you gave him a task. At our most efficient, humans can communicate with a look or a glance. Declarative communication for agents requires the assembly of all of that learned context every time we communicate something.
-- **'Good' is subjective.** Take Coca Cola and Liquid Death - both CPG brands, both companies with the goal to increase sales. Liquid Death has an album on Spotify that is entirely about how bad of a drink Liquid Death is. Amazing idea for viral content - yet that would be a shocking decision for a brand like Coca Cola to make. 
+- **'Good' is subjective.** Take Coca-Cola and Liquid Death - both CPG brands, both companies with the goal to increase sales. Liquid Death has an album on Spotify that is entirely about how bad of a drink Liquid Death is. Amazing idea for viral content - yet that would be a shocking decision for a brand like Coca-Cola to make. 
 - **An agent needs perspective.** An agent obviously needs task-specific information. What they also need is the smallest slice of the system's truth and future direction that could change *how* it executes that task. This is critical for any declarative instruction. Without that context, you get pyrrhic victories, which are a net system loss.
-- **Any system is measurable.** For declarative work, a candidate change should run in an isolated copy of the whole system and be measured against declared objectives before it is kept. It combines the principles of a Manufacturing assembly line (a la The Goal) and a chess engine: search-based proposals, prune them with checks, keep the best measured one. Humans default to Plan -> Reduce -> Choose -> Execute. Agents, and compute, work best with Experiment -> Measure -> Promote.
+- **Any system is measurable.** For declarative work, a candidate change should run in an isolated copy of the whole system and be measured against declared objectives before it is kept. It combines the principles of a Manufacturing assembly line (a la The Goal) and a chess engine: search-based proposals, prune them with checks, keep the best measured one. Humans default to Plan → Reduce → Choose → Execute. Agents, and compute, work best with Experiment → Measure → Promote.
 
 ## Approach
 
@@ -33,10 +33,10 @@ Coding agents can't compound tacit knowledge. They work within the bounds of a t
 
 ## Skills I taught myself
 
-- **Mass Prototyping** -- Fan-out distinct proposal implementations with bayesian confidence scores and measurable outcomes for promotion to the main system.
+- **Mass Prototyping** -- Fan-out distinct proposal implementations with Bayesian confidence scores and measurable outcomes for promotion to the main system.
 - **Agent hooks and MCP tools** for Claude Code and Codex. Used to track efficiency, assert checks, and provide a measurable throughput metric to optimize. Byproduct of tracking agent sessions, turns, and tool use for given tasks is that we can create a dataset to post-train a model on. 
-- **LLM Training** -- Working through a course I created for myself with Jupyter Notebooks to learn the architecture and math of how LLMs are trained. Took the loss -> backpropagation concept and applied it to a parity substrate in an earlier prototype; if we extend the ontology and previous items need to be updated, we can trace the dependency graph to the earlier knowledge and operation state, make the change there, and "replay" aka do a forward corrective pass to change the data state so that it is in parity.
+- **LLM Training** -- Working through a course I created for myself with Jupyter Notebooks to learn the architecture and math of how LLMs are trained. Took the loss → backpropagation concept and applied it to a parity substrate in an earlier prototype; if we extend the ontology and previous items need to be updated, we can trace the dependency graph to the earlier knowledge and operation state, make the change there, and "replay" aka do a forward corrective pass to change the data state so that it is in parity.
 
 ## Result
 
-Once the application layer enforced tool use for agents to read Telos, the share of their reads that used it rose from 0.0 to 0.71 for a given declarative prompt. Build still in progress to-date (09-2026), will publish more information as I continue to develop this.
+Once the application layer enforced tool use for agents to read Telos, the share of their reads that used it rose from 0.0 to 0.71 for a given declarative prompt. Build still in progress to date (09-2026), will publish more information as I continue to develop this.

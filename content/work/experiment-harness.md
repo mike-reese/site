@@ -17,7 +17,7 @@ tags = ["Containers", "Evals", "Python", "Skills"]
 
 - **Code generation moves at machine speed.** So why not take advantage of that? Telemetry on everything. Rapid, disposable repositories. Low-friction command center for humans to rapidly register repos and configure experiments.
 - **Has to be a pure signal.** Experiment arms may only differ in exactly one configuration slot; everything else is held fixed. With experiment creation being low-friction, allows us to do lots of pure-signal runs concurrently rather than trying to test everything at once.
-- **It has to represent reality as closely as possible.** It's a literal isolated, ephemeral clone of the system. Done via "Test System" and "Test Environment" pairs in docker containers. Separate arms are isolated as well - they share no network, file or process. The grader sees exactly what the agent wrote and cannot change it. 
+- **It has to represent reality as closely as possible.** It's a literal isolated, ephemeral clone of the system. Done via "Test System" and "Test Environment" pairs in Docker containers. Separate arms are isolated as well - they share no network, file or process. The grader sees exactly what the agent wrote and cannot change it. 
 - **Rules are fixed at experiment design stage.** The claim, prediction, the falsifier, and the decision rule are fixed at experiment start and do not change. We test within those bounds only.
 - **Quantitative and Qualitative Measurements.** What can be measured quantitatively is done so mechanically; what needs judgment gets an eval - a judge with frozen rubrics for the entire experiment set. Both are necessary for a full picture of the impact.
 
