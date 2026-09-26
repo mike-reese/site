@@ -354,42 +354,55 @@ fn filters_come_in_two_labeled_rows_and_a_tag_lives_in_one() {
 }
 
 #[test]
-fn experiments_sit_under_their_causal_question() {
+fn experiments_are_nested_in_their_group() {
     let (_dir, out) = built();
     let home = read(&out, "index.html");
     let at = |needle: &str| home.find(needle).unwrap_or_else(|| panic!("missing {needle}"));
     let order = [
-        r#"<h3 class="question">Does describing a codebase in algebra"#,
+        r#"<article class="exp-group""#,
+        r#"<h3 class="question" id="group-g001">Does describing a codebase in algebra"#,
+        r#"<ol class="exp-list">"#,
         ">E009-E010<",
         ">E015-E017<",
+        ">E018-E025<",
+        ">E020-E026<",
         ">E022<",
         ">E024<",
+        "</ol>",
+        "</article>",
     ];
     assert!(
         order.windows(2).all(|p| at(p[0]) < at(p[1])),
-        "experiments are not grouped in run order"
+        "experiments are not nested in run order"
     );
-    assert!(home.contains(r#"<span class="condition">Generation · fresh codebase · multi step</span>"#));
+    assert!(home.contains("Generation · fresh codebase · 7 declarative steps · z3-checked algebra"));
+    assert!(home.contains("Generation · fresh codebase · 5 imperative steps · z3-checked algebra"));
 
+    let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
+    assert_eq!(site.experiment_groups.len(), 1);
+    assert_eq!(site.experiment_groups[0].experiments.len(), 6);
     let llms = read(&out, "llms.txt");
     assert!(llms.contains("### G001: Does describing a codebase in algebra"));
     assert!(llms.contains("Hypothesis: An algebraic description"));
-    let page = read(&out, "experiments/e022/index.html");
-    assert!(page.contains("Retrieval · 400k-line codebase · 5 single-step questions · Status: not supported"));
-    assert!(page.contains("Question: <a"));
-    let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
-    assert!(site.experiments.iter().all(|e| e.group == "G001"));
+    let page = read(&out, "experiments/e022/index.html").replace("&#x2f;", "/");
+    assert!(page.contains("5 single-step questions · z3-checked algebra · Status: not supported"));
+    assert!(page.contains("Experiments / G001 / E022"));
+}
 
+#[test]
+fn an_experiment_outside_a_group_folder_fails_the_build() {
     let dir = tempfile::tempdir().unwrap();
     let copy = dir.path().join("site");
     for sub in ["content", "templates", "static", "data"] {
         copy_tree(&repo().join(sub), &copy.join(sub));
     }
-    let entry = copy.join("content/experiments/E024.md");
-    let text = std::fs::read_to_string(&entry)
-        .unwrap()
-        .replace(r#"group = "G001""#, r#"group = "G999""#);
-    std::fs::write(&entry, text).unwrap();
-    let result = run(&copy, &dir.path().join("dist"), false);
-    assert!(String::from_utf8_lossy(&result.stderr).contains("group `G999` is not in groups.toml"));
+    let experiments = copy.join("content/experiments");
+    std::fs::rename(experiments.join("G001/E024.md"), experiments.join("E024.md")).unwrap();
+    let loose = run(&copy, &dir.path().join("dist"), false);
+    assert!(String::from_utf8_lossy(&loose.stderr).contains("E024.md: an experiment must sit in a group folder"));
+
+    std::fs::rename(experiments.join("E024.md"), experiments.join("G001/E024.md")).unwrap();
+    std::fs::remove_file(experiments.join("G001/group.toml")).unwrap();
+    let headless = run(&copy, &dir.path().join("dist"), false);
+    assert!(String::from_utf8_lossy(&headless.stderr).contains("every group folder needs one"));
 }

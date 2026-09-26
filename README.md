@@ -12,7 +12,7 @@ My personal site: a text-first portfolio that both people and AI agents can read
 
 | Path | What it holds |
 |---|---|
-| `content/` | `profile.toml`, one Markdown file per project (`work/`) and per experiment (`experiments/`) |
+| `content/` | `profile.toml`, one Markdown file per project (`work/`), and one folder per experiment group (`experiments/<group>/`, with `group.toml` and one file per experiment) |
 | `data/experiments/` | Numbers exported from the experiment harness. Charts and tables are drawn from these. |
 | `mcp/server.json` | The MCP server's name, instructions and tool schemas |
 | `templates/`, `static/` | HTML templates and the stylesheet |

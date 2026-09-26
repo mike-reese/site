@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
-use site_core::{ExperimentGroup, Profile};
+use site_core::Profile;
 
 use crate::markup;
 
@@ -60,8 +60,6 @@ pub struct ProjectMeta {
 #[derive(Deserialize, Clone)]
 pub struct ExperimentMeta {
     pub id: String,
-    /// The id of a group in `content/experiments/groups.toml`.
-    pub group: String,
     /// What this experiment varies within its group.
     pub condition: String,
     pub title: String,
@@ -99,17 +97,27 @@ pub struct Page<M> {
     pub body: String,
 }
 
+/// `content/experiments/<group>/group.toml`.
 #[derive(Deserialize)]
-struct GroupsFile {
-    groups: Vec<ExperimentGroup>,
+struct GroupFile {
+    question: String,
+    hypothesis: String,
+}
+
+/// One experiment group: a folder holding `group.toml` and one Markdown file per experiment.
+pub struct GroupPages {
+    pub id: String,
+    pub question: String,
+    pub hypothesis: String,
+    /// In the order the experiments were run.
+    pub experiments: Vec<Page<ExperimentMeta>>,
 }
 
 pub struct Content {
     pub profile: ProfileFile,
     pub work: Vec<Page<ProjectMeta>>,
-    pub experiments: Vec<Page<ExperimentMeta>>,
-    /// In the order of `content/experiments/groups.toml`.
-    pub experiment_groups: Vec<ExperimentGroup>,
+    /// In folder-name order.
+    pub experiment_groups: Vec<GroupPages>,
     /// Every draft marker, as `file:line: value`.
     pub drafts: Vec<String>,
 }
@@ -155,41 +163,55 @@ pub fn load(root: &Path) -> Result<Content> {
             .then_with(|| a.meta.title.cmp(&b.meta.title))
     });
 
-    let mut experiments: Vec<Page<ExperimentMeta>> = pages(root, "content/experiments", &mut drafts)?;
-    let groups_text = std::fs::read_to_string(root.join("content/experiments/groups.toml"))
-        .context("reading content/experiments/groups.toml")?;
-    drafts.extend(markup::drafts_in("content/experiments/groups.toml", &groups_text));
-    let experiment_groups = toml::from_str::<GroupsFile>(&groups_text)
-        .context("parsing content/experiments/groups.toml")?
-        .groups;
-    let group_index = |id: &str| experiment_groups.iter().position(|g| g.id == id);
-    if let Some(e) = experiments.iter().find(|e| group_index(&e.meta.group).is_none()) {
-        bail!(
-            "content/experiments/{}.md: group `{}` is not in groups.toml",
-            e.slug,
-            e.meta.group
-        );
-    }
-    if let Some(g) = experiment_groups
-        .iter()
-        .find(|g| !experiments.iter().any(|e| e.meta.group == g.id))
-    {
-        bail!("content/experiments/groups.toml: group `{}` has no experiments", g.id);
-    }
-    // By group, then in the order the experiments were run.
-    experiments.sort_by(|a, b| {
-        group_index(&a.meta.group)
-            .cmp(&group_index(&b.meta.group))
-            .then_with(|| a.meta.id.cmp(&b.meta.id))
-    });
+    let experiment_groups = experiment_groups(root, &mut drafts)?;
 
     Ok(Content {
         profile,
         work,
-        experiments,
         experiment_groups,
         drafts,
     })
+}
+
+/// Every experiment lives in a group folder: `content/experiments/<group>/`, holding
+/// `group.toml` and one Markdown file per experiment. A loose experiment file is an error.
+fn experiment_groups(root: &Path, drafts: &mut Vec<String>) -> Result<Vec<GroupPages>> {
+    let mut folders = Vec::new();
+    for entry in std::fs::read_dir(root.join("content/experiments")).context("reading content/experiments")? {
+        let path = entry?.path();
+        let name = path.file_name().unwrap().to_string_lossy().to_string();
+        if path.is_dir() {
+            folders.push(name);
+        } else if name.ends_with(".md") {
+            bail!("content/experiments/{name}: an experiment must sit in a group folder, content/experiments/<group>/");
+        }
+    }
+    folders.sort();
+
+    let mut groups = Vec::new();
+    let mut ids = std::collections::HashSet::new();
+    for id in folders {
+        let dir = format!("content/experiments/{id}");
+        let text = std::fs::read_to_string(root.join(&dir).join("group.toml"))
+            .with_context(|| format!("reading {dir}/group.toml; every group folder needs one"))?;
+        drafts.extend(markup::drafts_in(&format!("{dir}/group.toml"), &text));
+        let meta: GroupFile = toml::from_str(&text).with_context(|| format!("parsing {dir}/group.toml"))?;
+        let mut experiments: Vec<Page<ExperimentMeta>> = pages(root, &dir, drafts)?;
+        if experiments.is_empty() {
+            bail!("{dir}: the group has no experiments");
+        }
+        if let Some(e) = experiments.iter().find(|e| !ids.insert(e.meta.id.clone())) {
+            bail!("{dir}/{}.md: experiment id `{}` is used twice", e.slug, e.meta.id);
+        }
+        experiments.sort_by(|a, b| a.meta.id.cmp(&b.meta.id));
+        groups.push(GroupPages {
+            id,
+            question: meta.question,
+            hypothesis: meta.hypothesis,
+            experiments,
+        });
+    }
+    Ok(groups)
 }
 
 fn pages<M: for<'de> Deserialize<'de>>(root: &Path, dir: &str, drafts: &mut Vec<String>) -> Result<Vec<Page<M>>> {

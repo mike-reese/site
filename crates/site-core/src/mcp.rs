@@ -177,10 +177,9 @@ async fn call_tool(name: &str, args: &Value, site: &Site, backend: &impl Backend
                 .experiment_groups
                 .iter()
                 .map(|g| {
-                    let experiments: Vec<Value> = site
+                    let experiments: Vec<Value> = g
                         .experiments
                         .iter()
-                        .filter(|e| e.group == g.id)
                         .map(|e| {
                             json!({"id": e.id, "condition": e.condition, "title": e.title, "date": e.date,
                                         "status": e.status, "summary": e.summary, "url": e.url})
@@ -193,27 +192,26 @@ async fn call_tool(name: &str, args: &Value, site: &Site, backend: &impl Backend
         }
         "get_experiment" => {
             let id = args["id"].as_str().unwrap_or_default().trim();
-            match site.experiments.iter().find(|e| e.id.eq_ignore_ascii_case(id)) {
-                Some(e) => tool_text(
+            match site.experiments().find(|(_, e)| e.id.eq_ignore_ascii_case(id)) {
+                Some((g, e)) => tool_text(
                     format!(
                         "# {}: {}\n\nQuestion: {}\nCondition: {} · Status: {} · {}\n\n{}",
                         e.id,
                         e.title,
-                        question(site, &e.group),
+                        g.question,
                         e.condition,
                         e.status,
                         e.date,
                         e.markdown.as_deref().unwrap_or(&e.summary)
                     ),
-                    json!({"id": e.id, "group": e.group, "question": question(site, &e.group), "condition": e.condition,
+                    json!({"id": e.id, "group": g.id, "question": g.question, "condition": e.condition,
                            "title": e.title, "date": e.date, "status": e.status, "summary": e.summary,
                            "url": e.url, "data_url": e.data_url, "markdown": e.markdown}),
                 ),
                 None => tool_error(format!(
                     "No experiment `{id}`. Known IDs: {}.",
-                    site.experiments
-                        .iter()
-                        .map(|e| e.id.as_str())
+                    site.experiments()
+                        .map(|(_, e)| e.id.as_str())
                         .collect::<Vec<_>>()
                         .join(", ")
                 )),
@@ -259,15 +257,6 @@ async fn call_tool(name: &str, args: &Value, site: &Site, backend: &impl Backend
         // Every tool in server.json has an arm above; a test enforces it.
         other => tool_error(format!("Tool `{other}` is listed but not implemented.")),
     }
-}
-
-/// The causal question of an experiment's group.
-fn question<'a>(site: &'a Site, group: &str) -> &'a str {
-    site.experiment_groups
-        .iter()
-        .find(|g| g.id == group)
-        .map(|g| g.question.as_str())
-        .unwrap_or_default()
 }
 
 fn tool_json(data: Value) -> Value {
@@ -342,23 +331,22 @@ mod tests {
                 markdown_url: "https://example.dev/work/compatibility-engine.md".into(),
                 markdown: "## Problem\n\nA Bloom filter answers membership.".into(),
             }],
-            experiments: vec![Experiment {
-                id: "E022".into(),
-                group: "G001".into(),
-                condition: "Retrieval · 400k-line codebase".into(),
-                title: "Design docs did not help".into(),
-                date: "2026-09-24".into(),
-                status: "not supported".into(),
-                summary: "Code only was cheapest.".into(),
-                url: Some("https://example.dev/experiments/e022/".into()),
-                markdown_url: None,
-                markdown: Some("## Question\n\nDoes a design tree help?".into()),
-                data_url: None,
-            }],
             experiment_groups: vec![crate::ExperimentGroup {
                 id: "G001".into(),
                 question: "Does algebra help?".into(),
                 hypothesis: "Proofs replace re-reading.".into(),
+                experiments: vec![Experiment {
+                    id: "E022".into(),
+                    condition: "Retrieval · 400k-line codebase".into(),
+                    title: "Design docs did not help".into(),
+                    date: "2026-09-24".into(),
+                    status: "not supported".into(),
+                    summary: "Code only was cheapest.".into(),
+                    url: Some("https://example.dev/experiments/e022/".into()),
+                    markdown_url: None,
+                    markdown: Some("## Question\n\nDoes a design tree help?".into()),
+                    data_url: None,
+                }],
             }],
             resume: json!({"basics": {"name": "Mike Reese"}}),
             files: Files {

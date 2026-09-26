@@ -90,13 +90,18 @@ fn docs(site: &Site) -> Vec<Doc<'_>> {
         summary: &w.summary,
         body: format!("{}\n{}\n{}", w.headline, w.stack.join(", "), w.markdown),
     }));
-    out.extend(site.experiments.iter().map(|e| Doc {
+    out.extend(site.experiments().map(|(g, e)| Doc {
         kind: "experiment",
         id: &e.id,
         title: &e.title,
         url: e.url.as_deref().unwrap_or(&site.url),
         summary: &e.summary,
-        body: e.markdown.clone().unwrap_or_default(),
+        body: format!(
+            "{}\n{}\n{}",
+            g.question,
+            e.condition,
+            e.markdown.clone().unwrap_or_default()
+        ),
     }));
     out
 }

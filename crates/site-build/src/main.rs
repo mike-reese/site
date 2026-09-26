@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 use minijinja::{Environment, Value as Jv, path_loader};
 use serde_json::{Value, json};
-use site_core::{Experiment, Files, Project, Site, server_spec};
+use site_core::{Experiment, ExperimentGroup, Files, Project, Site, server_spec};
 
 use crate::content::Content;
 
@@ -128,10 +128,7 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
                 "title": site.profile.name, "description": describe, "canonical": format!("{base}/"),
                 "markdown_url": format!("{base}/index.md"), "og_type": "profile",
                 "work": site.work,
-                "experiment_groups": site.experiment_groups.iter().map(|g| json!({
-                    "id": g.id, "question": g.question, "hypothesis": g.hypothesis,
-                    "experiments": site.experiments.iter().filter(|e| e.group == g.id).collect::<Vec<_>>(),
-                })).collect::<Vec<_>>(),
+                "experiment_groups": site.experiment_groups,
                 // Only tags that some project uses become filters; a row with none is dropped.
                 "work_filters": content.profile.work.filters.iter().filter_map(|row| {
                     let tags: Vec<&String> = row.tags.iter().filter(|t| site.work.iter().any(|w| w.tags.contains(t))).collect();
@@ -178,7 +175,7 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
         sitemap.push(w.url.clone());
     }
 
-    for (e, html) in site.experiments.iter().zip(&bodies.experiments) {
+    for ((g, e), html) in site.experiments().zip(&bodies.experiments) {
         let (Some(url), Some(html)) = (&e.url, html) else {
             continue;
         };
@@ -193,9 +190,9 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
                 "page.html",
                 page(json!({
                     "title": format!("{}: {}", e.id, e.title), "description": e.summary, "canonical": url,
-                    "markdown_url": e.markdown_url, "og_type": "article", "crumb": format!("Experiments / {} / {} · {}", e.group, e.id, e.date),
+                    "markdown_url": e.markdown_url, "og_type": "article", "crumb": format!("Experiments / {} / {} · {}", g.id, e.id, e.date),
                     "crumb_url": "/#experiments", "heading": e.title, "meta": format!("{} · Status: {}", e.condition, e.status), "body": html,
-                    "context": site.experiment_groups.iter().find(|g| g.id == e.group).map(|g| &g.question),
+                    "context": g.question,
                     "jsonld": outputs::jsonld(report),
                 })),
             )?,
@@ -294,61 +291,70 @@ fn assemble(root: &Path, content: &Content, base: &str) -> Result<(Site, Bodies)
         });
     }
 
-    let mut experiments = Vec::new();
+    let mut experiment_groups = Vec::new();
     let mut experiment_html = Vec::new();
-    for p in &content.experiments {
-        let m = &p.meta;
-        let key = m.id.to_lowercase();
-        let chart = m
-            .chart
-            .as_ref()
-            .map(|c| chart::load(root, c).map(|chart| (c, chart)))
-            .transpose()
-            .with_context(|| format!("charting {}", m.id))?;
-        let expand = |figure: bool| -> Result<String> {
-            let mut body = p.body.clone();
-            for marker in ["{{chart}}", "{{stage_table}}"] {
-                if body.contains(marker) && chart.is_none() {
-                    bail!(
-                        "content/experiments/{}.md uses {marker} but has no [chart] section",
-                        p.slug
-                    );
+    for g in &content.experiment_groups {
+        let mut experiments = Vec::new();
+        for p in &g.experiments {
+            let m = &p.meta;
+            let key = m.id.to_lowercase();
+            let chart = m
+                .chart
+                .as_ref()
+                .map(|c| chart::load(root, c).map(|chart| (c, chart)))
+                .transpose()
+                .with_context(|| format!("charting {}", m.id))?;
+            let expand = |figure: bool| -> Result<String> {
+                let mut body = p.body.clone();
+                for marker in ["{{chart}}", "{{stage_table}}"] {
+                    if body.contains(marker) && chart.is_none() {
+                        bail!(
+                            "content/experiments/{}/{}.md uses {marker} but has no [chart] section",
+                            g.id,
+                            p.slug
+                        );
+                    }
                 }
-            }
-            if let Some((spec, chart)) = &chart {
-                let drawn = if figure {
-                    chart::figure(spec, chart)
-                } else {
-                    chart::summary_table(spec, chart)
-                };
-                body = body
-                    .replace("{{chart}}", &drawn)
-                    .replace("{{stage_table}}", &chart::stage_table(chart));
-            }
-            Ok(body)
-        };
-        let page = m.page && !p.body.is_empty();
-        experiment_html.push(if page {
-            Some(markup::markdown_to_html(&expand(true)?))
-        } else {
-            None
-        });
-        experiments.push(Experiment {
-            id: m.id.clone(),
-            group: m.group.clone(),
-            condition: m.condition.clone(),
-            title: m.title.clone(),
-            date: m.date.clone(),
-            status: m.status.clone(),
-            summary: m.summary.clone(),
-            url: page.then(|| format!("{base}/experiments/{key}/")),
-            markdown_url: page.then(|| format!("{base}/experiments/{key}.md")),
-            markdown: if page {
-                Some(markup::absolutize(&expand(false)?, base))
+                if let Some((spec, chart)) = &chart {
+                    let drawn = if figure {
+                        chart::figure(spec, chart)
+                    } else {
+                        chart::summary_table(spec, chart)
+                    };
+                    body = body
+                        .replace("{{chart}}", &drawn)
+                        .replace("{{stage_table}}", &chart::stage_table(chart));
+                }
+                Ok(body)
+            };
+            let page = m.page && !p.body.is_empty();
+            experiment_html.push(if page {
+                Some(markup::markdown_to_html(&expand(true)?))
             } else {
                 None
-            },
-            data_url: m.chart.as_ref().map(|c| format!("{base}/{}", c.data)),
+            });
+            experiments.push(Experiment {
+                id: m.id.clone(),
+                condition: m.condition.clone(),
+                title: m.title.clone(),
+                date: m.date.clone(),
+                status: m.status.clone(),
+                summary: m.summary.clone(),
+                url: page.then(|| format!("{base}/experiments/{key}/")),
+                markdown_url: page.then(|| format!("{base}/experiments/{key}.md")),
+                markdown: if page {
+                    Some(markup::absolutize(&expand(false)?, base))
+                } else {
+                    None
+                },
+                data_url: m.chart.as_ref().map(|c| format!("{base}/{}", c.data)),
+            });
+        }
+        experiment_groups.push(ExperimentGroup {
+            id: g.id.clone(),
+            question: g.question.clone(),
+            hypothesis: g.hypothesis.clone(),
+            experiments,
         });
     }
 
@@ -356,8 +362,7 @@ fn assemble(root: &Path, content: &Content, base: &str) -> Result<(Site, Bodies)
         url: base.to_string(),
         profile: content.profile.profile.clone(),
         work,
-        experiments,
-        experiment_groups: content.experiment_groups.clone(),
+        experiment_groups,
         resume: Value::Null,
         files,
     };

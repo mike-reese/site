@@ -41,7 +41,7 @@ pub fn llms_txt(site: &Site, spec: &ServerSpec) -> String {
             "\n### {}: {}\n\nHypothesis: {}\n\n",
             g.id, g.question, g.hypothesis
         ));
-        for e in site.experiments.iter().filter(|e| e.group == g.id) {
+        for e in &g.experiments {
             match &e.markdown_url {
                 Some(url) => s.push_str(&format!(
                     "- [{}: {}]({}) ({}): {}\n",
@@ -112,7 +112,7 @@ pub fn llms_full(site: &Site, spec: &ServerSpec) -> String {
             w.markdown
         ));
     }
-    for e in &site.experiments {
+    for (_, e) in site.experiments() {
         let body = e.markdown.as_deref().unwrap_or(&e.summary);
         let url = e.url.as_deref().map(|u| format!("URL: {u}\n")).unwrap_or_default();
         s.push_str(&format!(

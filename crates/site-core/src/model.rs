@@ -7,9 +7,7 @@ pub struct Site {
     pub url: String,
     pub profile: Profile,
     pub work: Vec<Project>,
-    pub experiments: Vec<Experiment>,
-    /// Each group asks one causal question; its experiments test it under different conditions.
-    #[serde(default)]
+    /// Each group asks one causal question and holds the experiments that test it.
     pub experiment_groups: Vec<ExperimentGroup>,
     /// The résumé in JSON Resume format.
     pub resume: Value,
@@ -92,8 +90,6 @@ pub struct Project {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Experiment {
     pub id: String,
-    /// The id of the experiment group this belongs to.
-    pub group: String,
     /// What this experiment varies within its group, e.g. "Retrieval · 400k-line codebase".
     pub condition: String,
     /// The finding, stated as a sentence.
@@ -118,6 +114,17 @@ pub struct ExperimentGroup {
     /// The causal question the group tests.
     pub question: String,
     pub hypothesis: String,
+    /// The conditions the question was tested under, in the order they were run.
+    pub experiments: Vec<Experiment>,
+}
+
+impl Site {
+    /// Every experiment with the group that holds it.
+    pub fn experiments(&self) -> impl Iterator<Item = (&ExperimentGroup, &Experiment)> {
+        self.experiment_groups
+            .iter()
+            .flat_map(|g| g.experiments.iter().map(move |e| (g, e)))
+    }
 }
 
 /// `mcp/server.json`.
