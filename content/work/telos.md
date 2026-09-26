@@ -7,7 +7,7 @@ role = "Sole author"
 stack = ["Python", "Rust", "Dolt", "FastAPI", "Cytoscape.js", "MCP", "Claude Code hooks", "Codex hooks", "Docker"]
 summary = "A context and control layer for coding agents: hooks, MCP tools, a live observer dashboard and algebraic specs. Three prototypes."
 agentic = 0.8
-tags = ["Rust", "MCP", "Python", "Graph data structure"]
+tags = ["Containers", "Rust", "MCP", "Evals", "Python", "Graph data", "Frontend"]
 +++
 
 ## Problem

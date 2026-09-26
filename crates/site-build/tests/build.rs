@@ -248,7 +248,9 @@ fn selected_work_runs_from_agentic_to_deterministic() {
             .count(),
         1
     );
-    assert!(read(&out, "llms.txt").contains("(agentic 1.0 · Software factories · AWS, Python, Graph data structure)"));
+    assert!(
+        read(&out, "llms.txt").contains("(agentic 1.0 · Software factories · AWS, Containers, Python, Graph data)")
+    );
     // The next link follows the spectrum.
     assert!(
         read(&out, "work/telos/index.html")
@@ -261,7 +263,16 @@ fn selected_work_runs_from_agentic_to_deterministic() {
 fn projects_carry_infrastructure_tags_for_the_filters() {
     let (_dir, out) = built();
     let home = read(&out, "index.html");
-    for tag in ["aws", "rust", "mcp", "python", "graph-data-structure"] {
+    for tag in [
+        "aws",
+        "containers",
+        "rust",
+        "mcp",
+        "evals",
+        "python",
+        "graph-data",
+        "frontend",
+    ] {
         assert!(
             home.contains(&format!(r#"class="chip" data-tag="{tag}""#)),
             "no filter for {tag}"
@@ -270,11 +281,11 @@ fn projects_carry_infrastructure_tags_for_the_filters() {
     // Without JavaScript the filters stay hidden and every project shows.
     assert!(home.contains(r#"aria-label="Filter projects by infrastructure" hidden>"#));
     assert!(
-        home.contains(r#"data-tags="rust mcp python graph-data-structure""#),
+        home.contains(r#"data-tags="containers rust mcp evals python graph-data frontend""#),
         "Telos has the wrong tags"
     );
-    assert!(home.contains(r#"data-tags="""#), "the untagged storefront is missing");
-    assert!(read(&out, "llms.txt").contains("· AWS, Python, Graph data structure):"));
+    assert!(!home.contains(r#"data-tags="""#), "a project has no tags");
+    assert!(read(&out, "llms.txt").contains("· AWS, Containers, Python, Graph data):"));
     let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
     assert!(
         site.work.iter().any(|w| w.tags.len() > 1),
@@ -290,9 +301,18 @@ fn a_tag_outside_the_list_fails_the_build() {
         copy_tree(&repo().join(sub), &copy.join(sub));
     }
     let page = copy.join("content/work/telos.md");
-    let text = std::fs::read_to_string(&page)
+    let text: String = std::fs::read_to_string(&page)
         .unwrap()
-        .replace(r#"tags = ["Rust""#, r#"tags = ["Haskell""#);
+        .lines()
+        .map(|line| {
+            if line.starts_with("tags = [") {
+                line.replace(r#""Rust""#, r#""Haskell""#)
+            } else {
+                line.to_string()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
     std::fs::write(&page, text).unwrap();
     let result = run(&copy, &dir.path().join("dist"), false);
     assert!(!result.status.success());

@@ -106,6 +106,11 @@ pub fn load(root: &Path) -> Result<Content> {
             p.meta.agentic
         );
     }
+    for p in &mut work {
+        p.meta
+            .tags
+            .sort_by_key(|t| profile.work.tags.iter().position(|x| x == t));
+    }
     for p in &work {
         if let Some(t) = p.meta.tags.iter().find(|t| !profile.work.tags.contains(t)) {
             bail!(

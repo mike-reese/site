@@ -7,7 +7,7 @@ role = "[[confirm: role]]"
 stack = ["Shopify Liquid", "JavaScript modules", "IndexedDB", "Shopify metafields", "Checkout UI extensions", "React"]
 summary = "Let Attachments King shoppers filter every product by their machine, beyond what Shopify's collection pages allow, using a Bloom filter per product carried through to checkout."
 agentic = 0.0
-tags = []
+tags = ["Frontend"]
 +++
 
 ## Problem

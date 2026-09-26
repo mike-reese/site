@@ -7,7 +7,7 @@ role = "[[confirm: role]]"
 stack = ["MCP", "OpenAPI", "Python", "TypeScript", "AWS Lambda", "Cognito", "Stripe"]
 summary = "REST, MCP and CLI generated from one contract. 10 MCP tools and 11 resources; the build fails if the schemas drift."
 agentic = 0.3
-tags = ["MCP", "Python"]
+tags = ["AWS", "MCP", "Python"]
 +++
 
 ## Problem
