@@ -21,6 +21,13 @@ pub fn run(root: &Path, port: u16) -> Result<()> {
         url: Some(url.clone()),
         noindex: true,
     };
+    // Watch before the first build: a save made while the build, the migrations or wrangler
+    // start up is queued and rebuilt, not lost.
+    let (tx, rx) = channel();
+    let mut watcher = notify::recommended_watcher(tx)?;
+    for dir in WATCHED {
+        watcher.watch(&root.join(dir), RecursiveMode::Recursive)?;
+    }
     println!("{}", build(root, &out, &options)?);
 
     let worker = root.join("crates/site-worker");
@@ -47,11 +54,6 @@ pub fn run(root: &Path, port: u16) -> Result<()> {
         .spawn()
         .context("starting wrangler dev")?;
 
-    let (tx, rx) = channel();
-    let mut watcher = notify::recommended_watcher(tx)?;
-    for dir in WATCHED {
-        watcher.watch(&root.join(dir), RecursiveMode::Recursive)?;
-    }
     println!("serving {url}; rebuilding on changes to {}/", WATCHED.join("/, "));
 
     loop {
