@@ -109,7 +109,7 @@
   <h2>Experience</h2>
   <div class="rows">
   {% for r in profile.experience %}
-    <div class="row"><span class="k">{{ (r.start or "") | c }}{% if r.end %}–{{ r.end | c }}{% elif r.start %}–{% endif %}</span><span><b>{{ r.org }}</b> · {{ r.role | c }}<span class="d"> {{ r.summary | c }}</span></span></div>
+    <div class="row"><span class="k dates">{% if r.start %}<span>{{ r.start | c }}</span>{% endif %}{% if r.end %}<span>– {{ r.end | c }}</span>{% elif r.start %}<span>– present</span>{% endif %}</span><span><b>{{ r.org }}</b> · {{ r.role | c }}<span class="d"> {{ r.summary | c }}</span></span></div>
   {% endfor %}
   </div>
 </section>
