@@ -7,6 +7,9 @@ pub struct Site {
     pub url: String,
     pub profile: Profile,
     pub work: Vec<Project>,
+    /// The slug of the project Mike is focused on now, shown under Current work.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub current_work: Option<String>,
     /// Each group asks one causal question and holds the experiments that test it.
     pub experiment_groups: Vec<ExperimentGroup>,
     /// The résumé in JSON Resume format.
@@ -119,6 +122,12 @@ pub struct ExperimentGroup {
 }
 
 impl Site {
+    /// The project Mike is focused on now.
+    pub fn current_work(&self) -> Option<&Project> {
+        let slug = self.current_work.as_deref()?;
+        self.work.iter().find(|w| w.slug == slug)
+    }
+
     /// Every experiment with the group that holds it.
     pub fn experiments(&self) -> impl Iterator<Item = (&ExperimentGroup, &Experiment)> {
         self.experiment_groups

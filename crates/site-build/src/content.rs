@@ -17,6 +17,8 @@ pub struct ProfileFile {
 
 #[derive(Deserialize)]
 pub struct WorkMeta {
+    /// The slug of the project shown under Current work, if any.
+    pub current: Option<String>,
     /// The filter rows above Selected work, in display order.
     pub filters: Vec<FilterRow>,
 }
@@ -137,6 +139,11 @@ pub fn load(root: &Path) -> Result<Content> {
             p.slug,
             p.meta.agentic
         );
+    }
+    if let Some(slug) = &profile.work.current
+        && !work.iter().any(|p| &p.slug == slug)
+    {
+        bail!("content/profile.toml: `current = \"{slug}\"` under [work] names no file in content/work/");
     }
     let known = profile.work.tags();
     if let Some(t) = known

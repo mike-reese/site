@@ -128,6 +128,7 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
                 "title": site.profile.name, "description": describe, "canonical": format!("{base}/"),
                 "markdown_url": format!("{base}/index.md"), "og_type": "profile",
                 "work": site.work,
+                "current": site.current_work(),
                 "experiment_groups": site.experiment_groups,
                 // Only tags that some project uses become filters; a row with none is dropped.
                 "work_filters": content.profile.work.filters.iter().filter_map(|row| {
@@ -362,6 +363,7 @@ fn assemble(root: &Path, content: &Content, base: &str) -> Result<(Site, Bodies)
         url: base.to_string(),
         profile: content.profile.profile.clone(),
         work,
+        current_work: content.profile.work.current.clone(),
         experiment_groups,
         resume: Value::Null,
         files,

@@ -5,6 +5,10 @@
 [site]
 url = "[[confirm: https://mikereese.dev]]"
 
+# The project shown under Current work on the home page, by its file name in content/work/.
+[work]
+current = "telos"
+
 # The filters above Selected work, one row each, in the order shown.
 [[work.filters]]
 name = "Infra"

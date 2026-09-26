@@ -138,7 +138,10 @@ async fn dispatch(method: &str, params: &Value, backend: &impl Backend) -> Resul
 async fn call_tool(name: &str, args: &Value, site: &Site, backend: &impl Backend) -> Value {
     match name {
         "get_profile" => {
-            let data = json!({"url": site.url, "profile": site.profile, "files": site.files});
+            let current = site
+                .current_work()
+                .map(|w| json!({"slug": w.slug, "title": w.title, "headline": w.headline, "url": w.url}));
+            let data = json!({"url": site.url, "profile": site.profile, "current_work": current, "files": site.files});
             tool_json(data)
         }
         "get_resume" => tool_json(site.resume.clone()),
@@ -331,6 +334,7 @@ mod tests {
                 markdown_url: "https://example.dev/work/compatibility-engine.md".into(),
                 markdown: "## Problem\n\nA Bloom filter answers membership.".into(),
             }],
+            current_work: Some("compatibility-engine".into()),
             experiment_groups: vec![crate::ExperimentGroup {
                 id: "G001".into(),
                 question: "Does algebra help?".into(),
@@ -478,6 +482,14 @@ mod tests {
                 .unwrap()
                 .contains("mike@example.dev")
         );
+    }
+
+    #[test]
+    fn the_profile_names_the_current_work() {
+        let profile = tool(&memory(), "get_profile", json!({}));
+        let current = &profile["structuredContent"]["current_work"];
+        assert_eq!(current["slug"], "compatibility-engine");
+        assert_eq!(current["url"], "https://example.dev/work/compatibility-engine/");
     }
 
     #[test]

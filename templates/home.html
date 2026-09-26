@@ -11,6 +11,16 @@
   <p>{{ profile.about | c }}</p>
 </section>
 
+{% if current %}
+<section id="current">
+  <h2>Current work</h2>
+  <div class="current">
+    <span class="t"><a href="{{ current.url }}">{{ current.title }}</a><span class="when">{{ current.period }}</span></span>
+    <span class="d">{{ current.headline | c }}</span>
+  </div>
+</section>
+{% endif %}
+
 <section id="work">
   <h2>Selected work</h2>
   {% if work_filters %}

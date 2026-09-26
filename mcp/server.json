@@ -7,7 +7,7 @@
     {
       "name": "get_profile",
       "title": "Get profile",
-      "description": "Mike's profile: headline, about, contact, links, experience and skills. Start here.",
+      "description": "Mike's profile: headline, about, current work, contact, links, experience and skills. Start here.",
       "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
       "annotations": { "readOnlyHint": true, "openWorldHint": false }
     },

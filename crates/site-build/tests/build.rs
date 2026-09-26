@@ -297,6 +297,40 @@ fn projects_carry_infrastructure_tags_for_the_filters() {
 }
 
 #[test]
+fn current_work_sits_between_about_and_selected_work() {
+    let (_dir, out) = built();
+    let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
+    let current = site.current_work().expect("profile.toml names the current work");
+    let home = read(&out, "index.html").replace("&#x2f;", "/");
+    let at = |needle: &str| home.find(needle).unwrap_or_else(|| panic!("missing {needle}"));
+    assert!(at("<h2>About</h2>") < at("<h2>Current work</h2>"));
+    assert!(at("<h2>Current work</h2>") < at("<h2>Selected work</h2>"));
+    let section = &home[at("<h2>Current work</h2>")..at("<h2>Selected work</h2>")];
+    assert!(section.contains(&format!("href=\"{}\"", current.url)));
+    // Selected work still lists every project, the current one included.
+    assert!(home[at("<h2>Selected work</h2>")..].contains(&format!("href=\"{}\"", current.url)));
+
+    let llms = read(&out, "llms.txt");
+    let entry = format!("## Current work\n\n- [{}]({})", current.title, current.markdown_url);
+    assert!(llms.find(&entry).unwrap() < llms.find("## Selected work").unwrap());
+}
+
+#[test]
+fn a_current_work_that_names_no_project_fails_the_build() {
+    let dir = tempfile::tempdir().unwrap();
+    let copy = dir.path().join("site");
+    for sub in ["content", "templates", "static", "data"] {
+        copy_tree(&repo().join(sub), &copy.join(sub));
+    }
+    let profile = copy.join("content/profile.toml");
+    let text = std::fs::read_to_string(&profile).unwrap();
+    std::fs::write(&profile, text.replace(r#"current = "telos""#, r#"current = "nope""#)).unwrap();
+    let result = run(&copy, &dir.path().join("dist"), false);
+    assert!(!result.status.success());
+    assert!(String::from_utf8_lossy(&result.stderr).contains(r#"`current = "nope"` under [work] names no file"#));
+}
+
+#[test]
 fn a_tag_outside_the_list_fails_the_build() {
     let dir = tempfile::tempdir().unwrap();
     let copy = dir.path().join("site");

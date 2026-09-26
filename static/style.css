@@ -73,6 +73,10 @@ p { margin: 0 0 12px; }
 .rows { display: grid; gap: 10px; }
 .row { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; }
 
+/* Current work: the one project Mike is focused on now, set apart above Selected work. */
+.current { display: grid; gap: 2px; padding: 14px 18px; border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: 6px; background: var(--panel); }
+.current .t { font-size: 19px; }
+
 /* The spectrum beside Selected work: agentic at the top, deterministic at the bottom. */
 /* Filter rows above Selected work. Reset keeps its space so nothing shifts. */
 .filters { display: grid; gap: 10px; margin: 0 0 24px; }

@@ -17,6 +17,14 @@ pub fn llms_txt(site: &Site, spec: &ServerSpec) -> String {
         .collect();
     s.push_str(&format!("Contact: {} · {}\n\n", unmark(&p.email), links.join(" · ")));
 
+    if let Some(w) = site.current_work() {
+        s.push_str(&format!(
+            "## Current work\n\n- [{}]({}): {}\n\n",
+            w.title,
+            w.markdown_url,
+            unmark(&w.headline)
+        ));
+    }
     s.push_str("## Selected work\n\nOrdered from most agentic (1.0) to fully deterministic (0.0).\n\n");
     for w in &site.work {
         let group = w.group.as_deref().map(|g| format!(" · {g}")).unwrap_or_default();
