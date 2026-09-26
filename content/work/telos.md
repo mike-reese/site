@@ -1,6 +1,6 @@
 +++
 title = "Telos"
-headline = "A context and control layer for coding agents, in three prototypes"
+headline = "A context and application layer for declarative, long-running agentic work"
 org = "Independent research"
 period = "2026"
 role = "Sole author"
@@ -12,27 +12,31 @@ tags = ["Containers", "Rust", "Evals", "Python", "Graph data", "Frontend", "MCP"
 
 ## Problem
 
-Coding agents do local tasks well but lose track of why the larger system exists. Over long runs they drift, sprawl and regress.
+Coding agents can't compound tacit knowledge. They work within the bounds of a task, but generally without consideration for the purpose (telos) of that task as it aligns with a greater system. This manifests in 4 specific failure modes over time: Drift, Bloat, Sprawl, and Regressions -- each of which compound at machine speed in a fully agentic environment. 
 
 ## First principles
 
-- An agent needs the smallest slice of the system's truth that could change its next decision, not all of it.
-- A candidate change should run in an isolated copy of the whole system and be measured against declared objectives before it is kept. That works like a chess engine: propose moves, prune them with checks, keep the best measured one.
+- **'Truth' is stateful, and is separate from knowledge.** Humans know many things, not all of which are true. When humans make a decision, they pull from their relevant pieces of information in the current truth state in order to act -- this happens subconsciously. It's part of why you can work with someone for a long time and trust that saying 'Fix this bug' also carries all of the learned context around *how* to fix it the right way.
+
+- **Humans trend towards declarative, rather than imperative, communication as relationships build over time.** Also hardwired / learned behavior in our brain. You wouldn't patronize a senior engineer by telling him step-by-step what to do each time you gave him a task. At our most efficient, humans can communicate with a look or a glance. Declarative communication for agents requires the assembly of all of that learned context every time we communicate something.
+- **'Good' is subjective.** Take Coca Cola and Liquid Death - both CPG brands, both companies with the goal to increase sales. Liquid Death has an album on Spotify that is entirely about how bad of a drink Liquid Death is. Amazing idea for viral content - yet that would be a shocking decision for a brand like Coca Cola to make. 
+- **An agent needs perspective.** An agent obviously needs task-specific information. What they also need is the smallest slice of the system's truth and future direction that could change *how* it executes that task. This is critical for any declarative instruction. Without that context, you get pyrrhic victories, which are a net system loss.
+- **Any system is measurable.** For declarative work, a candidate change should run in an isolated copy of the whole system and be measured against declared objectives before it is kept. It combines the principles of a Manufacturing assembly line (a la The Goal) and a chess engine: search-based proposals, prune them with checks, keep the best measured one. Humans default to Plan -> Reduce -> Choose -> Execute. Agents, and compute, work best with Experiment -> Measure -> Promote.
 
 ## Approach
 
 - **Prototype 1** (about 66k lines): an installable package with five Dolt databases (knowledge graph, sessions, telemetry, work, state), Claude Code and Codex hooks, a Docker candidate controller, and a live Observer dashboard. A “state bundle” seals one git commit together with exact Dolt revisions, and each candidate runs on its own branch.
-- **Prototype 2** (Rust and Python): MCP tools replace most hooks, and context, action and effect checks run on every proposal. Each substrate gets an algebraic charter, for example State = K × D.
-- **Prototype 3**: a fresh Rust build in which no code starts until its contract is accepted.
+- **Prototype 2** (Rust and Python): MCP tools replace most hooks, and context, action and effect checks run on every proposal. Parity substrate mimics LLM training pass with a loss calculation, dependency trace, correction, and replay (forward pass) of affected ontology subgraph. Each substrate gets an algebraic charter, for example State = K × D.
+- **Prototype 3**: In progress. Validating ideas with Experiment Harness before instructing build. Current focus is derived truth state.
 
 ![The Telos Observer: which parts of the knowledge graph agents read, and how often](/static/img/telos-observer.jpg)
 
 ## Skills I taught myself
 
-- **Versioned databases** with Dolt (branch, merge, diff).
-- **Agent hooks and MCP tools** for Claude Code and Codex.
-- **Rust**, and algebraic specifications.
+- **Mass Prototyping** -- Fan-out distinct proposal implementations with bayesian confidence scores and measurable outcomes for promotion to the main system.
+- **Agent hooks and MCP tools** for Claude Code and Codex. Used to track efficiency, assert checks, and provide a measurable throughput metric to optimize. Byproduct of tracking agent sessions, turns, and tool use for given tasks is that we can create a dataset to post-train a model on. 
+- **LLM Training** -- Working through a course I created for myself with Jupyter Notebooks to learn the architecture and math of how LLMs are trained. Took the loss -> backpropagation concept and applied it to a parity substrate in an earlier prototype; if we extend the ontology and previous items need to be updated, we can trace the dependency graph to the earlier knowledge and operation state, make the change there, and "replay" aka do a forward corrective pass to change the data state so that it is in parity.
 
 ## Result
 
-Once the prompt hook offered agents a way to read Telos, the share of their reads that used it rose from 0.0 to 0.71. At scale, prototype 1 hit hard limits: 609 databases, 12.9 GB of Dolt memory, and hooks running past the 30-second limit. That is why prototype 2 moved from hooks to explicit tools. [[confirm: OK to publish these numbers]]
+Once the application layer enforced tool use for agents to read Telos, the share of their reads that used it rose from 0.0 to 0.71 for a given declarative prompt. Build still in progress to-date (09-2026), will publish more information as I continue to develop this.

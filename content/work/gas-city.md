@@ -1,11 +1,11 @@
 +++
 title = "Gas City on AWS"
-headline = "Running crews of coding agents as always-on infrastructure"
+headline = "Running crews of coding agents as always-on infrastructure in AWS"
 org = "Matchpoint Intelligence"
 period = "2026"
-role = "[[confirm: role]]"
+role = "Sole Developer"
 stack = ["Gas City", "Kubernetes (EKS)", "Karpenter", "AWS CDK", "Beads", "Dolt"]
-summary = "Forked and hosted the Gas City multi-agent runtime on AWS: one EKS cluster per environment, autoscaled with Karpenter, running about 12 agent crews, one per business domain. Custom agent packs and role definitions, rewrote Gas City, Dolt and Beads integrations to be kubernetes-native."
+summary = "Forked and hosted the Gas City multi-agent runtime on AWS: one EKS cluster per environment, autoscaled with Karpenter, running about 12 agent crews, one per business domain, communicating via EventBridge. Custom agent packs and role definitions, rewrote Gas City, Dolt and Beads integrations to be kubernetes-native."
 agentic = 1.0
 group = "Software factories"
 tags = ["AWS", "Containers", "Python", "Graph data", "Skills"]
@@ -13,13 +13,13 @@ tags = ["AWS", "Containers", "Python", "Graph data", "Skills"]
 
 ## Problem
 
-Coding agents on one machine stop when it sleeps, share one checkout, and do not scale past a handful of sessions. [[confirm: why you moved agent crews to the cloud]]
+Our infrastructure was IAC in AWS. In order for us to respond to the behavior of that infrastructure (orchestration runs, events, etc) we wanted our Software Factory in the cloud, rather than local, hooked directly into what was actually running.
 
 ## First principles
 
 - An agent crew is a workload like any other. It needs isolation, scheduling, autoscaling and durable state.
-- Work should sit in a queue the agents pull from, not in a person's terminal.
-- Each business domain gets its own crew and repositories, so crews do not compete for the same code. [[confirm: this reasoning]]
+- Agents need to be deployed as a layer on top of the infrastructure, not separate from it.
+- Each business domain needs its own specialized processes, which requires its own crew and repositories, and communicate via EventBridge to identify when a downstream error requires an upstream fix.
 
 ## Approach
 
@@ -40,4 +40,4 @@ Running it under load exposed bugs in the runtime itself, which I fixed upstream
 
 ## Result
 
-About 12 domain crews running on EKS, and fixes merged into Gas City. [[confirm: what the crews produced — work units or PRs]]
+About 12 domain crews running on EKS, and fixes merged into Gas City, and an entirely AWS-native software factory with git repos, code changes, and deploys hosted inside AWS itself.
