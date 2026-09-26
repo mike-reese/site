@@ -1,6 +1,6 @@
 +++
 title = "Loop Harness"
-headline = "Generator, evaluator and judge agents working through 465 work units"
+headline = "Loop-based software factory to refactor and standardize an entire codebase"
 org = "Matchpoint Intelligence"
 period = "2026"
 role = "Sole Developer"
@@ -37,7 +37,11 @@ It also has pause, stop and recover controls, and a web console. Extended furthe
 
 [![Telemetry and self-improvement: the sources of record feed collectors, a snapshot, the console and a shipper to AWS; open obligations spawn self-improvement agents, whose work orders go back into the ledger](/static/img/loop-harness-telemetry.png)](/static/img/loop-harness-telemetry.png)
 
-[![The Loop Harness console: every wave's progress read from the ledger, total token usage, and pause, resume and stop controls](/static/img/loop-harness-console.png)](/static/img/loop-harness-console.png)
+[![The Telos view's tripwires: each tripwire's hits, its true, false and unadjudicated dispositions, median time to clear, trend, and extinction status, where a tripwire that never fires is reviewed for deletion](/static/img/loop-harness-tripwires.png)](/static/img/loop-harness-tripwires.png)
+
+[![The Telos view's throughput: median 1.92 h and p90 11.67 h from dispatch to merge, against a pre-Telos baseline of 1.93 h and 69.91 h; a phase waterfall where generation is the widest bar; 81.1% first-pass yield; frontier starvation; and amendment latency](/static/img/loop-harness-throughput.png)](/static/img/loop-harness-throughput.png)
+
+[![The Telos view's recent wins: patterns minted by the standardization process, such as PAT-004 admission permit gate and PAT-025 evidence-command classification, alongside what-worked entries](/static/img/loop-harness-recent-wins.png)](/static/img/loop-harness-recent-wins.png)
 
 [![The console's self-improvement view: each miner's motions and last run, including 50 by the incident miner, 33 by the pattern miner and 11 by the efficiency miner](/static/img/loop-harness-miners.png)](/static/img/loop-harness-miners.png)
 
