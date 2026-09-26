@@ -37,14 +37,6 @@ It also has pause, stop and recover controls, and a web console. Extended furthe
 
 [![Telemetry and self-improvement: the sources of record feed collectors, a snapshot, the console and a shipper to AWS; open obligations spawn self-improvement agents, whose work orders go back into the ledger](/static/img/loop-harness-telemetry.png)](/static/img/loop-harness-telemetry.png)
 
-[![The Telos view's tripwires: each tripwire's hits, its true, false and unadjudicated dispositions, median time to clear, trend, and extinction status, where a tripwire that never fires is reviewed for deletion](/static/img/loop-harness-tripwires.png)](/static/img/loop-harness-tripwires.png)
-
-[![The Telos view's throughput: median 1.92 h and p90 11.67 h from dispatch to merge, against a pre-Telos baseline of 1.93 h and 69.91 h; a phase waterfall where generation is the widest bar; 81.1% first-pass yield; frontier starvation; and amendment latency](/static/img/loop-harness-throughput.png)](/static/img/loop-harness-throughput.png)
-
-[![The Telos view's recent wins: patterns minted by the standardization process, such as PAT-004 admission permit gate and PAT-025 evidence-command classification, alongside what-worked entries](/static/img/loop-harness-recent-wins.png)](/static/img/loop-harness-recent-wins.png)
-
-[![The console's self-improvement view: each miner's motions and last run, including 50 by the incident miner, 33 by the pattern miner and 11 by the efficiency miner](/static/img/loop-harness-miners.png)](/static/img/loop-harness-miners.png)
-
 ## Skills I taught myself
 
 - **Multi-agent orchestration** with Codex and Claude Code.
@@ -54,3 +46,15 @@ It also has pause, stop and recover controls, and a web console. Extended furthe
 ## Result
 
 A 55.9k-line engine with 152 test files, telemetry stores, and a command center. One run applied a 105-work-order amendment at a concurrency of 6. Max token burn was 2.0B tokens in one day, rotating through 14 Claude Accounts and 3 OpenAI Accounts.
+
+## Command center screenshots
+
+From the console's Telos view, as of 2026-08-08.
+
+[![The Telos view's tripwires: each tripwire's hits, its true, false and unadjudicated dispositions, median time to clear, trend, and extinction status, where a tripwire that never fires is reviewed for deletion](/static/img/loop-harness-tripwires.png)](/static/img/loop-harness-tripwires.png)
+
+[![The Telos view's throughput: median 1.92 h and p90 11.67 h from dispatch to merge, against a pre-Telos baseline of 1.93 h and 69.91 h; a phase waterfall where generation is the widest bar; 81.1% first-pass yield; frontier starvation; and amendment latency](/static/img/loop-harness-throughput.png)](/static/img/loop-harness-throughput.png)
+
+[![The Telos view's recent wins: patterns minted by the standardization process, such as PAT-004 admission permit gate and PAT-025 evidence-command classification, alongside what-worked entries](/static/img/loop-harness-recent-wins.png)](/static/img/loop-harness-recent-wins.png)
+
+[![The console's self-improvement view: each miner's motions and last run, including 50 by the incident miner, 33 by the pattern miner and 11 by the efficiency miner](/static/img/loop-harness-miners.png)](/static/img/loop-harness-miners.png)
