@@ -4,7 +4,7 @@
 const path = require("path");
 const { chromium } = require("playwright");
 
-const pages = ["harness-arms", "harness-mounts"];
+const pages = ["harness-arms", "harness-mounts", "loop-harness-work", "loop-harness-telemetry"];
 
 (async () => {
   const browser = await chromium.launch();

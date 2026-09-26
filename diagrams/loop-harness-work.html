@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loop Harness: one work unit through the loop</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=block">
+<link rel="stylesheet" href="diagram.css">
+<link rel="stylesheet" href="loop.css">
+</head>
+<body>
+<figure class="fig" style="margin: 0">
+  <div class="grid">
+    <div class="box code" id="campaign" style="grid-area: 1 / 1"><div class="title">Campaign</div><p>Work orders, waves and a dependency DAG, from specs in each repo</p></div>
+    <div class="box code" id="ledger" style="grid-area: 1 / 2"><div class="title">Ledger</div><p>SQLite: every work unit, run, event and owner answer</p></div>
+    <div class="box code" id="frontier" style="grid-area: 1 / 3"><div class="title">Frontier</div><p>A pure function of the ledger: no model decides what is eligible</p></div>
+    <div class="box code" id="dispatch" style="grid-area: 1 / 4"><div class="title">Dispatch</div><p>Up to the concurrency cap, one git worktree per unit</p></div>
+
+    <div class="box agent" id="generator" style="grid-area: 2 / 1"><div class="title">Generator</div><p>Writes the change</p><p class="n">GPT via Codex<br>1,313 runs</p></div>
+    <div class="box code" id="preflight" style="grid-area: 2 / 2"><div class="title">Preflight</div><p>Mechanical git checks; a failure rejects without spending an evaluator turn</p></div>
+    <div class="box agent" id="evaluator" style="grid-area: 2 / 3"><div class="title">Evaluator</div><p>Fresh session; runs the evidence</p><p class="n">Claude<br>821 runs</p></div>
+    <div class="box agent" id="judge" style="grid-area: 2 / 4"><div class="title">Stop-judge</div><p>Fresh session; the final verdict</p><p class="n">Claude<br>572 runs</p></div>
+
+    <div class="box code" id="retry" style="grid-area: 3 / 1"><div class="title">Retry</div><p>A reject goes back to the generator, capped per failure class</p></div>
+    <div class="box code" id="owner" style="grid-area: 3 / 2 / 4 / 4"><div class="title">Owner question</div><p>Prod, unknown or over-the-cap units ask one question. The answer is a binding decision, and the unit re-queues.</p><p class="n">1,155 asked, all answered</p></div>
+    <div class="box code" id="merge" style="grid-area: 3 / 4"><div class="title">Merge to Dev</div><p>Multi-repo saga, reverted in reverse on failure, then a Dev deploy</p><p class="n">465 merged</p></div>
+  </div>
+
+  <p class="caption"><span class="key agent"></span>agent <span class="key code"></span>deterministic code</p>
+  <p class="caption">Every outcome is written back to the ledger; pause, resume, stop and recover are one command away.</p>
+</figure>
+
+<script src="diagram.js"></script>
+<script>
+diagram(({ $, rect, arrow, fig }) => {
+  const mid = (r) => (r.left + r.right) / 2;
+  const midY = (r) => (r.top + r.bottom) / 2;
+  const label = (text, x, y) => {
+    const el = document.createElement("span");
+    el.className = "label tag";
+    el.textContent = text;
+    fig.append(el);
+    el.style.left = `${x}px`;
+    el.style.top = `${y - el.offsetHeight / 2}px`;
+  };
+
+  // Plan: campaign to dispatch, left to right.
+  const plan = ["#campaign", "#ledger", "#frontier", "#dispatch"].map($);
+  const check = ["#generator", "#preflight", "#evaluator", "#judge"].map($);
+  for (const row of [plan, check])
+    for (let i = 1; i < row.length; i++) {
+      const a = rect(row[i - 1]), b = rect(row[i]);
+      const y = midY(a);
+      arrow([[a.right, y], [b.left, y]], { ends: [row[i - 1], row[i]] });
+    }
+
+  // Dispatch hands each unit to a generator in its own worktree.
+  const d = rect($("#dispatch")), g = rect($("#generator"));
+  const gapY = (d.bottom + g.top) / 2;
+  arrow([[mid(d), d.bottom], [mid(d), gapY], [mid(g), gapY], [mid(g), g.top]], { ends: [$("#dispatch"), $("#generator")] });
+
+  // Land: a pass merges; a reject retries; past the cap, the owner is asked.
+  const j = rect($("#judge")), m = rect($("#merge")), r = rect($("#retry")), o = rect($("#owner"));
+  arrow([[mid(j), j.bottom], [mid(m), m.top]], { ends: [$("#judge"), $("#merge")] });
+  label("pass", mid(j) + 8, (j.bottom + m.top) / 2);
+  arrow([[mid(r), r.top], [mid(g), g.bottom]], { ends: [$("#retry"), $("#generator")] });
+  label("reject", mid(g) + 8, (g.bottom + r.top) / 2);
+  const ry = midY(r);
+  arrow([[r.right, ry], [o.left, ry]], { ends: [$("#retry"), $("#owner")] });
+});
+</script>
+</body>
+</html>
