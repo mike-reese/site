@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
-use site_core::Profile;
+use site_core::{ExperimentGroup, Profile};
 
 use crate::markup;
 
@@ -60,6 +60,10 @@ pub struct ProjectMeta {
 #[derive(Deserialize, Clone)]
 pub struct ExperimentMeta {
     pub id: String,
+    /// The id of a group in `content/experiments/groups.toml`.
+    pub group: String,
+    /// What this experiment varies within its group.
+    pub condition: String,
     pub title: String,
     pub date: String,
     pub status: String,
@@ -95,10 +99,17 @@ pub struct Page<M> {
     pub body: String,
 }
 
+#[derive(Deserialize)]
+struct GroupsFile {
+    groups: Vec<ExperimentGroup>,
+}
+
 pub struct Content {
     pub profile: ProfileFile,
     pub work: Vec<Page<ProjectMeta>>,
     pub experiments: Vec<Page<ExperimentMeta>>,
+    /// In the order of `content/experiments/groups.toml`.
+    pub experiment_groups: Vec<ExperimentGroup>,
     /// Every draft marker, as `file:line: value`.
     pub drafts: Vec<String>,
 }
@@ -145,18 +156,38 @@ pub fn load(root: &Path) -> Result<Content> {
     });
 
     let mut experiments: Vec<Page<ExperimentMeta>> = pages(root, "content/experiments", &mut drafts)?;
-    // Experiments with a full write-up first, then newest first.
+    let groups_text = std::fs::read_to_string(root.join("content/experiments/groups.toml"))
+        .context("reading content/experiments/groups.toml")?;
+    drafts.extend(markup::drafts_in("content/experiments/groups.toml", &groups_text));
+    let experiment_groups = toml::from_str::<GroupsFile>(&groups_text)
+        .context("parsing content/experiments/groups.toml")?
+        .groups;
+    let group_index = |id: &str| experiment_groups.iter().position(|g| g.id == id);
+    if let Some(e) = experiments.iter().find(|e| group_index(&e.meta.group).is_none()) {
+        bail!(
+            "content/experiments/{}.md: group `{}` is not in groups.toml",
+            e.slug,
+            e.meta.group
+        );
+    }
+    if let Some(g) = experiment_groups
+        .iter()
+        .find(|g| !experiments.iter().any(|e| e.meta.group == g.id))
+    {
+        bail!("content/experiments/groups.toml: group `{}` has no experiments", g.id);
+    }
+    // By group, then in the order the experiments were run.
     experiments.sort_by(|a, b| {
-        (b.meta.page && !b.body.is_empty())
-            .cmp(&(a.meta.page && !a.body.is_empty()))
-            .then_with(|| b.meta.date.cmp(&a.meta.date))
-            .then_with(|| b.meta.id.cmp(&a.meta.id))
+        group_index(&a.meta.group)
+            .cmp(&group_index(&b.meta.group))
+            .then_with(|| a.meta.id.cmp(&b.meta.id))
     });
 
     Ok(Content {
         profile,
         work,
         experiments,
+        experiment_groups,
         drafts,
     })
 }

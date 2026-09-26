@@ -8,6 +8,9 @@ pub struct Site {
     pub profile: Profile,
     pub work: Vec<Project>,
     pub experiments: Vec<Experiment>,
+    /// Each group asks one causal question; its experiments test it under different conditions.
+    #[serde(default)]
+    pub experiment_groups: Vec<ExperimentGroup>,
     /// The résumé in JSON Resume format.
     pub resume: Value,
     pub files: Files,
@@ -89,6 +92,10 @@ pub struct Project {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Experiment {
     pub id: String,
+    /// The id of the experiment group this belongs to.
+    pub group: String,
+    /// What this experiment varies within its group, e.g. "Retrieval · 400k-line codebase".
+    pub condition: String,
     /// The finding, stated as a sentence.
     pub title: String,
     pub date: String,
@@ -103,6 +110,14 @@ pub struct Experiment {
     /// The exported measurements behind the result.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub data_url: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ExperimentGroup {
+    pub id: String,
+    /// The causal question the group tests.
+    pub question: String,
+    pub hypothesis: String,
 }
 
 /// `mcp/server.json`.

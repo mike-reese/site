@@ -81,11 +81,14 @@
 
 <section id="experiments">
   <h2>Experiments</h2>
-  <div class="rows">
-  {% for e in experiments %}
-    <div class="row"><span class="k">{{ e.id }}</span><span>{% if e.url %}<a href="{{ e.url }}">{{ e.title }}</a>{% else %}{{ e.title }}{% endif %}<span class="d"> {{ e.summary }}</span></span></div>
-  {% endfor %}
+  {% for g in experiment_groups %}
+  <div class="rows exp-group">
+    <div class="row"><span class="k">{{ g.id }}</span><span><h3 class="question">{{ g.question }}</h3><span class="d">Hypothesis: {{ g.hypothesis }}</span></span></div>
+    {% for e in g.experiments %}
+    <div class="row"><span class="k">{{ e.id }}</span><span><span class="condition">{{ e.condition }}</span>{% if e.url %}<a href="{{ e.url }}">{{ e.title }}</a>{% else %}{{ e.title }}{% endif %}<span class="d">{{ e.summary }}</span></span></div>
+    {% endfor %}
   </div>
+  {% endfor %}
 </section>
 
 <section>

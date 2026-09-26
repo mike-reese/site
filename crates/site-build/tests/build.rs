@@ -352,3 +352,44 @@ fn filters_come_in_two_labeled_rows_and_a_tag_lives_in_one() {
     let result = run(&copy, &dir.path().join("dist"), false);
     assert!(String::from_utf8_lossy(&result.stderr).contains("tag `MCP` appears in more than one filter row"));
 }
+
+#[test]
+fn experiments_sit_under_their_causal_question() {
+    let (_dir, out) = built();
+    let home = read(&out, "index.html");
+    let at = |needle: &str| home.find(needle).unwrap_or_else(|| panic!("missing {needle}"));
+    let order = [
+        r#"<h3 class="question">Does describing a codebase in algebra"#,
+        ">E009-E010<",
+        ">E015-E017<",
+        ">E022<",
+        ">E024<",
+    ];
+    assert!(
+        order.windows(2).all(|p| at(p[0]) < at(p[1])),
+        "experiments are not grouped in run order"
+    );
+    assert!(home.contains(r#"<span class="condition">Generation · fresh codebase · multi step</span>"#));
+
+    let llms = read(&out, "llms.txt");
+    assert!(llms.contains("### G001: Does describing a codebase in algebra"));
+    assert!(llms.contains("Hypothesis: An algebraic description"));
+    let page = read(&out, "experiments/e022/index.html");
+    assert!(page.contains("Retrieval · 400k-line codebase · 5 single-step questions · Status: not supported"));
+    assert!(page.contains("Question: <a"));
+    let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
+    assert!(site.experiments.iter().all(|e| e.group == "G001"));
+
+    let dir = tempfile::tempdir().unwrap();
+    let copy = dir.path().join("site");
+    for sub in ["content", "templates", "static", "data"] {
+        copy_tree(&repo().join(sub), &copy.join(sub));
+    }
+    let entry = copy.join("content/experiments/E024.md");
+    let text = std::fs::read_to_string(&entry)
+        .unwrap()
+        .replace(r#"group = "G001""#, r#"group = "G999""#);
+    std::fs::write(&entry, text).unwrap();
+    let result = run(&copy, &dir.path().join("dist"), false);
+    assert!(String::from_utf8_lossy(&result.stderr).contains("group `G999` is not in groups.toml"));
+}

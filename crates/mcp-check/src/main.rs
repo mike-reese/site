@@ -77,11 +77,17 @@ async fn main() -> Result<()> {
     pass(&format!("list_work and get_project for all {} projects", slugs.len()));
 
     let experiments = ok(&peer, "list_experiments", json!({})).await?;
+    let listed = experiments["groups"]
+        .as_array()
+        .context("list_experiments has no groups")?;
     ensure!(
-        experiments["experiments"]
-            .as_array()
-            .is_some_and(|e| e.iter().any(|e| e["id"] == "E022")),
-        "E022 is not listed"
+        listed
+            .iter()
+            .any(|g| g["question"].as_str().is_some_and(|q| q.ends_with('?'))
+                && g["experiments"]
+                    .as_array()
+                    .is_some_and(|e| e.iter().any(|e| e["id"] == "E022"))),
+        "E022 is not listed under a question"
     );
     let e022 = ok(&peer, "get_experiment", json!({"id": "e022"})).await?;
     ensure!(

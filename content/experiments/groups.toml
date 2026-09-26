@@ -1,0 +1,6 @@
+# Experiment groups. Each asks one causal question; its experiments test it under different conditions.
+
+[[groups]]
+id = "G001"
+question = "Does describing a codebase in algebra, instead of prose, make coding agents better or cheaper?"
+hypothesis = "An algebraic description fixes each part's meaning once, so the agent reuses a proof instead of re-reading prose, and repeated reasoning falls."

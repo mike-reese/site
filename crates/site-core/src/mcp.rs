@@ -173,26 +173,40 @@ async fn call_tool(name: &str, args: &Value, site: &Site, backend: &impl Backend
             }
         }
         "list_experiments" => {
-            let experiments: Vec<Value> = site
-                .experiments
+            let groups: Vec<Value> = site
+                .experiment_groups
                 .iter()
-                .map(|e| json!({"id": e.id, "title": e.title, "date": e.date, "status": e.status, "summary": e.summary, "url": e.url}))
+                .map(|g| {
+                    let experiments: Vec<Value> = site
+                        .experiments
+                        .iter()
+                        .filter(|e| e.group == g.id)
+                        .map(|e| {
+                            json!({"id": e.id, "condition": e.condition, "title": e.title, "date": e.date,
+                                        "status": e.status, "summary": e.summary, "url": e.url})
+                        })
+                        .collect();
+                    json!({"id": g.id, "question": g.question, "hypothesis": g.hypothesis, "experiments": experiments})
+                })
                 .collect();
-            tool_json(json!({"experiments": experiments}))
+            tool_json(json!({"groups": groups}))
         }
         "get_experiment" => {
             let id = args["id"].as_str().unwrap_or_default().trim();
             match site.experiments.iter().find(|e| e.id.eq_ignore_ascii_case(id)) {
                 Some(e) => tool_text(
                     format!(
-                        "# {}: {}\n\nStatus: {} · {}\n\n{}",
+                        "# {}: {}\n\nQuestion: {}\nCondition: {} · Status: {} · {}\n\n{}",
                         e.id,
                         e.title,
+                        question(site, &e.group),
+                        e.condition,
                         e.status,
                         e.date,
                         e.markdown.as_deref().unwrap_or(&e.summary)
                     ),
-                    json!({"id": e.id, "title": e.title, "date": e.date, "status": e.status, "summary": e.summary,
+                    json!({"id": e.id, "group": e.group, "question": question(site, &e.group), "condition": e.condition,
+                           "title": e.title, "date": e.date, "status": e.status, "summary": e.summary,
                            "url": e.url, "data_url": e.data_url, "markdown": e.markdown}),
                 ),
                 None => tool_error(format!(
@@ -245,6 +259,15 @@ async fn call_tool(name: &str, args: &Value, site: &Site, backend: &impl Backend
         // Every tool in server.json has an arm above; a test enforces it.
         other => tool_error(format!("Tool `{other}` is listed but not implemented.")),
     }
+}
+
+/// The causal question of an experiment's group.
+fn question<'a>(site: &'a Site, group: &str) -> &'a str {
+    site.experiment_groups
+        .iter()
+        .find(|g| g.id == group)
+        .map(|g| g.question.as_str())
+        .unwrap_or_default()
 }
 
 fn tool_json(data: Value) -> Value {
@@ -321,6 +344,8 @@ mod tests {
             }],
             experiments: vec![Experiment {
                 id: "E022".into(),
+                group: "G001".into(),
+                condition: "Retrieval · 400k-line codebase".into(),
                 title: "Design docs did not help".into(),
                 date: "2026-09-24".into(),
                 status: "not supported".into(),
@@ -329,6 +354,11 @@ mod tests {
                 markdown_url: None,
                 markdown: Some("## Question\n\nDoes a design tree help?".into()),
                 data_url: None,
+            }],
+            experiment_groups: vec![crate::ExperimentGroup {
+                id: "G001".into(),
+                question: "Does algebra help?".into(),
+                hypothesis: "Proofs replace re-reading.".into(),
             }],
             resume: json!({"basics": {"name": "Mike Reese"}}),
             files: Files {

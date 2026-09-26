@@ -99,6 +99,12 @@ p { margin: 0 0 12px; }
 .spectrum .grouped { margin-left: 16px; }
 .spectrum .grouped::before { left: -42px; }
 .row .k { font: 13px/1.75 var(--mono); color: var(--faint); }
+/* Experiments: each group's question heads its rows; each row names its condition. */
+.exp-group + .exp-group { margin-top: 36px; }
+.exp-group { gap: 18px; }
+.exp-group .row:first-child { margin-bottom: 4px; }
+.question { font: 600 20px/1.25 var(--display); margin: 0 0 4px; text-wrap: balance; }
+.condition { display: block; font: 500 11px/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
 .agents p { font-family: var(--sans); font-size: 15px; color: var(--muted); }
 
 article { padding-top: 36px; }

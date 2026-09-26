@@ -33,11 +33,22 @@ pub fn llms_txt(site: &Site, spec: &ServerSpec) -> String {
             unmark(&w.summary)
         ));
     }
-    s.push_str("\n## Experiments\n\nEach title states the finding.\n\n");
-    for e in &site.experiments {
-        match &e.markdown_url {
-            Some(url) => s.push_str(&format!("- [{}: {}]({}): {}\n", e.id, e.title, url, e.summary)),
-            None => s.push_str(&format!("- {}: {}. {}\n", e.id, e.title, e.summary)),
+    s.push_str(
+        "\n## Experiments\n\nEach group asks one causal question. Each experiment's title states its finding.\n",
+    );
+    for g in &site.experiment_groups {
+        s.push_str(&format!(
+            "\n### {}: {}\n\nHypothesis: {}\n\n",
+            g.id, g.question, g.hypothesis
+        ));
+        for e in site.experiments.iter().filter(|e| e.group == g.id) {
+            match &e.markdown_url {
+                Some(url) => s.push_str(&format!(
+                    "- [{}: {}]({}) ({}): {}\n",
+                    e.id, e.title, url, e.condition, e.summary
+                )),
+                None => s.push_str(&format!("- {}: {} ({}). {}\n", e.id, e.title, e.condition, e.summary)),
+            }
         }
     }
     s.push_str("\n## Experience\n\n");
@@ -105,8 +116,8 @@ pub fn llms_full(site: &Site, spec: &ServerSpec) -> String {
         let body = e.markdown.as_deref().unwrap_or(&e.summary);
         let url = e.url.as_deref().map(|u| format!("URL: {u}\n")).unwrap_or_default();
         s.push_str(&format!(
-            "\n---\n\n# {}: {}\n\n{url}Status: {} · {}\n\n{}\n",
-            e.id, e.title, e.status, e.date, body
+            "\n---\n\n# {}: {}\n\n{url}Condition: {} · Status: {} · {}\n\n{}\n",
+            e.id, e.title, e.condition, e.status, e.date, body
         ));
     }
     s

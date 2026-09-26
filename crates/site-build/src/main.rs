@@ -127,7 +127,11 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
             page(json!({
                 "title": site.profile.name, "description": describe, "canonical": format!("{base}/"),
                 "markdown_url": format!("{base}/index.md"), "og_type": "profile",
-                "work": site.work, "experiments": site.experiments,
+                "work": site.work,
+                "experiment_groups": site.experiment_groups.iter().map(|g| json!({
+                    "id": g.id, "question": g.question, "hypothesis": g.hypothesis,
+                    "experiments": site.experiments.iter().filter(|e| e.group == g.id).collect::<Vec<_>>(),
+                })).collect::<Vec<_>>(),
                 // Only tags that some project uses become filters; a row with none is dropped.
                 "work_filters": content.profile.work.filters.iter().filter_map(|row| {
                     let tags: Vec<&String> = row.tags.iter().filter(|t| site.work.iter().any(|w| w.tags.contains(t))).collect();
@@ -189,8 +193,9 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
                 "page.html",
                 page(json!({
                     "title": format!("{}: {}", e.id, e.title), "description": e.summary, "canonical": url,
-                    "markdown_url": e.markdown_url, "og_type": "article", "crumb": format!("Experiments / {} · {}", e.id, e.date),
-                    "crumb_url": "/#experiments", "heading": e.title, "meta": format!("Status: {}", e.status), "body": html,
+                    "markdown_url": e.markdown_url, "og_type": "article", "crumb": format!("Experiments / {} / {} · {}", e.group, e.id, e.date),
+                    "crumb_url": "/#experiments", "heading": e.title, "meta": format!("{} · Status: {}", e.condition, e.status), "body": html,
+                    "context": site.experiment_groups.iter().find(|g| g.id == e.group).map(|g| &g.question),
                     "jsonld": outputs::jsonld(report),
                 })),
             )?,
@@ -330,6 +335,8 @@ fn assemble(root: &Path, content: &Content, base: &str) -> Result<(Site, Bodies)
         });
         experiments.push(Experiment {
             id: m.id.clone(),
+            group: m.group.clone(),
+            condition: m.condition.clone(),
             title: m.title.clone(),
             date: m.date.clone(),
             status: m.status.clone(),
@@ -350,6 +357,7 @@ fn assemble(root: &Path, content: &Content, base: &str) -> Result<(Site, Bodies)
         profile: content.profile.profile.clone(),
         work,
         experiments,
+        experiment_groups: content.experiment_groups.clone(),
         resume: Value::Null,
         files,
     };
