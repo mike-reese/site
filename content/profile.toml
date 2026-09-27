@@ -20,7 +20,7 @@ tags = ["MCP", "Hooks", "Skills", "Evals"]
 
 [profile]
 name = "Mike Reese"
-headline = "I like inventing things. I build agent systems, and the experiments that show whether they work."
+headline = "I like inventing things. I'm building agentic systems, and the experiments that show whether they work."
 about = """
 Founded 2 companies, innovated in the heavy equipment industry with a physics-based universal compatibility matching engine based on a graph structure, and currently trying to find the Rosetta Stone for the context layer of LLMs that unlocks purely declarative prompting for long-running tasks in an evolving system.
 
