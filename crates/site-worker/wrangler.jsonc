@@ -16,8 +16,7 @@
     {
       "binding": "DB",
       "database_name": "mike-reese-site",
-      // Replace with the id that `npx wrangler d1 create mike-reese-site` prints.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "ab61e0b8-d85c-4baf-93bc-39fc8dc76c60",
       "migrations_dir": "../../migrations"
     }
   ],
@@ -25,5 +24,10 @@
   "send_email": [{ "name": "EMAIL", "destination_address": "mike.reese1212@gmail.com" }],
   "vars": { "CONTACT_TO": "mike.reese1212@gmail.com" },
   "triggers": { "crons": ["*/5 * * * *"] },
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "mikereese.dev", "custom_domain": true },
+    { "pattern": "www.mikereese.dev", "custom_domain": true }
+  ],
   "observability": { "enabled": true }
 }

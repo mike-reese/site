@@ -3,7 +3,7 @@
 # to build while any remain.
 
 [site]
-url = "[[confirm: https://mikereese.dev]]"
+url = "https://mikereese.dev"
 
 # The project shown under Current work on the home page, by its file name in content/work/.
 [work]

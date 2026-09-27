@@ -396,18 +396,24 @@ fn a_condition_takes_its_result_from_the_data_not_the_page() {
 
 #[test]
 fn release_refuses_drafts_and_builds_once_they_are_confirmed() {
-    let dir = tempfile::tempdir().unwrap();
-    let refused = run(&repo(), &dir.path().join("dist"), true);
+    let (dir, copy) = copy_site();
+    let profile = copy.join("content/profile.toml");
+    let text = std::fs::read_to_string(&profile).unwrap();
+    std::fs::write(
+        &profile,
+        text.replace(
+            "url = \"https://mikereese.dev\"",
+            "url = \"[[confirm: https://mikereese.dev]]\"",
+        ),
+    )
+    .unwrap();
+    let refused = run(&copy, &dir.path().join("dist"), true);
     assert!(!refused.status.success());
     let stderr = String::from_utf8_lossy(&refused.stderr);
     assert!(stderr.contains("draft values still need confirming"), "{stderr}");
     assert!(stderr.contains("content/profile.toml:"), "{stderr}");
 
     // Confirm every draft by keeping the value inside its marker.
-    let copy = dir.path().join("site");
-    for sub in ["content", "templates", "static", "data"] {
-        copy_tree(&repo().join(sub), &copy.join(sub));
-    }
     for file in walk(&copy.join("content")) {
         let text = std::fs::read_to_string(&file).unwrap();
         std::fs::write(&file, confirm_all(&text)).unwrap();

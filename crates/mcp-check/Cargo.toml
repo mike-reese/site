@@ -8,6 +8,6 @@ description = "Connects to the site's MCP server with the official Rust MCP clie
 [dependencies]
 anyhow = "1"
 site-core = { path = "../site-core" }
-rmcp = { version = "3", features = ["client", "transport-streamable-http-client-reqwest"] }
+rmcp = { version = "3", features = ["client", "reqwest", "transport-streamable-http-client-reqwest"] }
 serde_json.workspace = true
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
