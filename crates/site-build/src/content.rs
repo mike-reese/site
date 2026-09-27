@@ -1,12 +1,13 @@
 //! Loads `content/`: the profile, one Markdown file per project and per experiment.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 use site_core::Profile;
 
-use crate::markup;
+use crate::{findings, markup};
 
 #[derive(Deserialize)]
 pub struct ProfileFile {
@@ -62,35 +63,25 @@ pub struct ProjectMeta {
 #[derive(Deserialize, Clone)]
 pub struct ExperimentMeta {
     pub id: String,
-    /// What this experiment varies within its group.
-    pub condition: String,
+    /// What this experiment varies within its group. Taken from the group's data when the
+    /// data has a condition with this id.
+    pub condition: Option<String>,
     pub title: String,
     pub date: String,
-    pub status: String,
+    /// Taken from the group's data when the data has a condition with this id.
+    pub status: Option<String>,
     pub summary: String,
+    /// What a docs form gave the agent in this condition, where it differs from the group's
+    /// `[forms]`, by form.
+    #[serde(default)]
+    pub given: BTreeMap<String, String>,
     /// False for experiments listed with a one-line summary but no page of their own.
     #[serde(default = "yes")]
     pub page: bool,
-    pub chart: Option<ChartSpec>,
 }
 
 fn yes() -> bool {
     true
-}
-
-/// Which run, metric and arms an experiment's chart draws from its exported data.
-#[derive(Deserialize, Clone)]
-pub struct ChartSpec {
-    pub data: String,
-    pub run: String,
-    pub score: String,
-    pub score_label: String,
-    #[serde(default)]
-    pub score_min: f64,
-    pub cost: String,
-    pub cost_label: String,
-    /// `[key, label]`; the first arm is the control.
-    pub arms: Vec<(String, String)>,
 }
 
 pub struct Page<M> {
@@ -104,13 +95,30 @@ pub struct Page<M> {
 struct GroupFile {
     question: String,
     hypothesis: String,
+    /// The group's finding, in words: the title of its page.
+    finding: Option<String>,
+    /// The group's exported findings, relative to the site root.
+    data: Option<String>,
+    /// Where the harness's code lives.
+    repository: Option<String>,
+    /// The arms: each docs form's label and what it gives the agent, and which the
+    /// hypothesis is about.
+    #[serde(flatten)]
+    arms: findings::Arms,
 }
 
-/// One experiment group: a folder holding `group.toml` and one Markdown file per experiment.
+/// One experiment group: a folder holding `group.toml`, an optional `group.md` (the group's
+/// own page), and one Markdown file per experiment.
 pub struct GroupPages {
     pub id: String,
     pub question: String,
     pub hypothesis: String,
+    pub finding: Option<String>,
+    pub data: Option<String>,
+    pub repository: Option<String>,
+    pub arms: findings::Arms,
+    /// The body of `group.md`, when the group has a page.
+    pub body: Option<String>,
     /// In the order the experiments were run.
     pub experiments: Vec<Page<ExperimentMeta>>,
 }
@@ -203,6 +211,14 @@ fn experiment_groups(root: &Path, drafts: &mut Vec<String>) -> Result<Vec<GroupP
             .with_context(|| format!("reading {dir}/group.toml; every group folder needs one"))?;
         drafts.extend(markup::drafts_in(&format!("{dir}/group.toml"), &text));
         let meta: GroupFile = toml::from_str(&text).with_context(|| format!("parsing {dir}/group.toml"))?;
+        let body = match std::fs::read_to_string(root.join(&dir).join(GROUP_PAGE)) {
+            Ok(text) => {
+                drafts.extend(markup::drafts_in(&format!("{dir}/{GROUP_PAGE}"), &text));
+                Some(text.trim().to_string())
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+            Err(e) => return Err(e).with_context(|| format!("reading {dir}/{GROUP_PAGE}")),
+        };
         let mut experiments: Vec<Page<ExperimentMeta>> = pages(root, &dir, drafts)?;
         if experiments.is_empty() {
             bail!("{dir}: the group has no experiments");
@@ -215,17 +231,26 @@ fn experiment_groups(root: &Path, drafts: &mut Vec<String>) -> Result<Vec<GroupP
             id,
             question: meta.question,
             hypothesis: meta.hypothesis,
+            finding: meta.finding,
+            data: meta.data,
+            repository: meta.repository,
+            arms: meta.arms,
+            body,
             experiments,
         });
     }
     Ok(groups)
 }
 
+/// A group's own page, beside `group.toml`. It is not an experiment.
+const GROUP_PAGE: &str = "group.md";
+
 fn pages<M: for<'de> Deserialize<'de>>(root: &Path, dir: &str, drafts: &mut Vec<String>) -> Result<Vec<Page<M>>> {
     let mut paths: Vec<PathBuf> = std::fs::read_dir(root.join(dir))
         .with_context(|| format!("reading {dir}"))?
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| p.extension().is_some_and(|x| x == "md"))
+        .filter(|p| p.file_name().is_some_and(|n| n != GROUP_PAGE))
         .collect();
     paths.sort();
     paths

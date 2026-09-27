@@ -13,7 +13,6 @@ anyhow = "1"
 minijinja = "2"
 notify = "8"
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
-rusqlite = { version = "0.40", features = ["bundled"] }
 toml = "1"
 
 [dev-dependencies]

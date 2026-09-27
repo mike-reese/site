@@ -94,7 +94,7 @@
   {% for g in experiment_groups %}
   <article class="exp-group" aria-labelledby="group-{{ g.id | slug }}">
     <p class="group-id">{{ g.id }}</p>
-    <h3 class="question" id="group-{{ g.id | slug }}">{{ g.question }}</h3>
+    <h3 class="question" id="group-{{ g.id | slug }}">{% if g.url %}<a href="{{ g.url }}">{{ g.question }}</a>{% else %}{{ g.question }}{% endif %}</h3>
     <p class="hypothesis">Hypothesis: {{ g.hypothesis }}</p>
     <ol class="exp-list">
     {% for e in g.experiments %}

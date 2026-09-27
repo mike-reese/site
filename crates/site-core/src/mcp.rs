@@ -188,7 +188,8 @@ async fn call_tool(name: &str, args: &Value, site: &Site, backend: &impl Backend
                                         "status": e.status, "summary": e.summary, "url": e.url})
                         })
                         .collect();
-                    json!({"id": g.id, "question": g.question, "hypothesis": g.hypothesis, "experiments": experiments})
+                    json!({"id": g.id, "question": g.question, "hypothesis": g.hypothesis, "url": g.url,
+                           "data_url": g.data_url, "experiments": experiments})
                 })
                 .collect();
             tool_json(json!({"groups": groups}))
@@ -339,6 +340,11 @@ mod tests {
                 id: "G001".into(),
                 question: "Does algebra help?".into(),
                 hypothesis: "Proofs replace re-reading.".into(),
+                finding: None,
+                url: None,
+                markdown_url: None,
+                markdown: None,
+                data_url: None,
                 experiments: vec![Experiment {
                     id: "E022".into(),
                     condition: "Retrieval · 400k-line codebase".into(),

@@ -1,3 +1,52 @@
 # One experiment group: a causal question, tested under the conditions of the experiments in this folder.
-question = "Does describing a codebase with logical algebra, instead of prose, make coding agents better, faster, or cheaper?"
+question = "Do algebraic design docs improve coding agents' quality, token use, or time against no supplied docs and prose docs?"
 hypothesis = "Describing a codebase algebraically instead of semantically reduces inference via proofs which reuse repeated reasoning."
+finding = "Algebraic design docs did not meet the +0.1 quality target in six tested conditions"
+# Written by the harness: notebooks/export_findings.py with notebooks/findings/G001.yaml.
+data = "data/experiments/G001.json"
+repository = "[[confirm: public repo link]]"
+
+# The kinds of arm the group page describes, in order, and the ones the hypothesis is about.
+# Pages set apart every arm that carries a hypothesis arm's label.
+arms = ["null_form", "semantic", "algebraic", "algebraic_solver"]
+hypothesis_arms = ["algebraic", "algebraic_solver"]
+
+# Each docs form an arm can be given: the label a reader sees, one per kind of arm in every
+# condition, and what the form gives the agent beyond what every arm gets. From the forms in
+# ag-prompt-validation-application's catalog.py and prepare.py. A condition page can replace a
+# form's `given` in its front matter, where that condition's form differed.
+[forms.null_form]
+label = "No docs"
+given = "No design method and no starting design. Before coding, it writes its own method, then its designs."
+
+[forms.semantic]
+label = "Prose docs"
+given = "A design method in prose, and four starting charters in prose that define the application's core concepts: checks, operations, the ontology and telemetry."
+
+[forms.algebraic]
+label = "Algebraic docs"
+given = "A design method in algebra (capability contracts, Hoare triples, laws and proofs), and the same four charters in algebra, each with a written proof."
+
+[forms.algebraic_solver]
+label = "Algebraic docs + z3"
+given = "Algebraic docs, with each charter and proof also as a z3 file, and z3 installed. It must check its algebra with z3 before writing code, and every proof must pass when a stage ends."
+
+[forms.semantic_finished]
+label = "Prose docs"
+given = "The prose method, and the existing application's finished design in prose in place of the starting charters."
+
+[forms.algebraic_solver_finished]
+label = "Algebraic docs + z3"
+given = "The algebraic method with z3 installed, and the existing application's finished design in algebra, with its z3 files, in place of the starting charters. Every proof must pass when a stage ends."
+
+[forms.retrieval_null]
+label = "No docs"
+given = "The code alone. No design records."
+
+[forms.retrieval_semantic]
+label = "Prose docs"
+given = "The application's finished design, in prose."
+
+[forms.retrieval_algebraic_solver]
+label = "Algebraic docs + z3"
+given = "The application's finished design in algebra, with its z3 proof files."

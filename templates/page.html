@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block main %}
-<article>
+<article{% if kind %} class="{{ kind }}"{% endif %}>
   <div class="crumbs"><a href="{{ crumb_url }}">{{ crumb }}</a></div>
   <h1>{{ heading | c }}</h1>
   <p class="meta">{{ meta }}{% if role %} · {{ role | c }}{% endif %}</p>
-  {% if context %}<p class="meta">Question: <a href="/#experiments">{{ context }}</a></p>{% endif %}
+  {% if context %}<p class="meta">Question: <a href="{{ context_url or "/#experiments" }}">{{ context }}</a></p>{% endif %}
   <div class="prose">
 {{ body | safe }}
   </div>

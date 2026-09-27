@@ -2,19 +2,18 @@
 //!
 //!     site-build build [--release] [--url URL] [--noindex] [--root DIR] [--out DIR]
 //!     site-build dev [--port PORT] [--root DIR]
-//!     site-build export-experiment ID --db PATH [--root DIR]
 //!
 //! `--release` refuses to build while any `[[confirm: ...]]` draft marker remains.
 //! `--url` replaces `site.url` from `content/profile.toml`, for local and preview builds.
 //! `--noindex` asks search engines not to index the build.
 
-mod chart;
 mod content;
 mod dev;
-mod export;
+mod findings;
 mod markup;
 mod outputs;
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
@@ -52,15 +51,8 @@ fn main() -> Result<()> {
                 .unwrap_or(8787);
             dev::run(&root, port)
         }
-        Some("export-experiment") => {
-            let id = args
-                .get(1)
-                .context("usage: site-build export-experiment ID --db PATH")?;
-            let db = flag("--db").context("--db PATH is required")?;
-            export::export(&root, &db, id)
-        }
         _ => bail!(
-            "usage: site-build build [--release] [--url URL] [--noindex] [--root DIR] [--out DIR]\n       site-build dev [--port PORT] [--root DIR]\n       site-build export-experiment ID --db PATH [--root DIR]"
+            "usage: site-build build [--release] [--url URL] [--noindex] [--root DIR] [--out DIR]\n       site-build dev [--port PORT] [--root DIR]"
         ),
     }
 }
@@ -176,14 +168,57 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
         sitemap.push(w.url.clone());
     }
 
+    for (g, html) in site.experiment_groups.iter().zip(&bodies.groups) {
+        let (Some(url), Some(html)) = (&g.url, html) else {
+            continue;
+        };
+        let key = g.id.to_lowercase();
+        // A group with a finding is titled by it, and its question follows.
+        let (heading, meta) = match &g.finding {
+            Some(f) => (f.as_str(), format!("Question: {}", g.question)),
+            None => (g.question.as_str(), format!("Hypothesis: {}", g.hypothesis)),
+        };
+        let mut report = json!({"@type": "Report", "name": format!("{}: {}", g.id, heading), "headline": heading,
+            "description": g.hypothesis, "url": url, "author": person});
+        if let Some(data) = &g.data_url {
+            report["isBasedOn"] = json!({"@type": "Dataset", "name": format!("{} findings", g.id), "contentUrl": data, "encodingFormat": "application/json"});
+        }
+        write(
+            &format!("experiments/{key}/index.html"),
+            &render(
+                "page.html",
+                page(json!({
+                    "title": format!("{}: {}", g.id, heading), "description": g.hypothesis, "canonical": url,
+                    "markdown_url": g.markdown_url, "og_type": "article", "crumb": format!("Experiments / {}", g.id),
+                    "crumb_url": "/#experiments", "heading": heading, "meta": meta, "kind": "experiment",
+                    "body": html, "jsonld": outputs::jsonld(report),
+                })),
+            )?,
+        )?;
+        write(
+            &format!("experiments/{key}.md"),
+            &format!(
+                "# {}: {heading}\n\n{meta}\n\n{}\n",
+                g.id,
+                g.markdown.as_deref().unwrap_or_default()
+            ),
+        )?;
+        sitemap.push(url.clone());
+    }
+
     for ((g, e), html) in site.experiments().zip(&bodies.experiments) {
         let (Some(url), Some(html)) = (&e.url, html) else {
             continue;
         };
+        let group_path = g
+            .url
+            .as_ref()
+            .map(|_| format!("/experiments/{}/", g.id.to_lowercase()))
+            .unwrap_or_else(|| "/#experiments".to_string());
         let mut report = json!({"@type": "Report", "name": format!("{}: {}", e.id, e.title), "headline": e.title,
             "description": e.summary, "datePublished": e.date, "url": url, "author": person});
         if let Some(data) = &e.data_url {
-            report["isBasedOn"] = json!({"@type": "Dataset", "name": format!("{} measurements", e.id), "contentUrl": data, "encodingFormat": "application/json"});
+            report["isBasedOn"] = json!({"@type": "Dataset", "name": format!("{} findings", g.id), "contentUrl": data, "encodingFormat": "application/json"});
         }
         write(
             &format!("experiments/{}/index.html", e.id.to_lowercase()),
@@ -192,8 +227,8 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
                 page(json!({
                     "title": format!("{}: {}", e.id, e.title), "description": e.summary, "canonical": url,
                     "markdown_url": e.markdown_url, "og_type": "article", "crumb": format!("Experiments / {} / {} · {}", g.id, e.id, e.date),
-                    "crumb_url": "/#experiments", "heading": e.title, "meta": format!("{} · Status: {}", e.condition, e.status), "body": html,
-                    "context": g.question,
+                    "crumb_url": group_path, "heading": e.title, "meta": format!("{} · Result: {}", e.condition, e.status), "body": html, "kind": "experiment",
+                    "context": g.question, "context_url": group_path,
                     "jsonld": outputs::jsonld(report),
                 })),
             )?,
@@ -201,9 +236,10 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
         write(
             &format!("experiments/{}.md", e.id.to_lowercase()),
             &format!(
-                "# {}: {}\n\nStatus: {} · {}\n\n{}\n",
+                "# {}: {}\n\nCondition: {} · Result: {} · {}\n\n{}\n",
                 e.id,
                 e.title,
+                e.condition,
                 e.status,
                 e.date,
                 e.markdown.as_deref().unwrap_or_default()
@@ -258,6 +294,7 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
 struct Bodies {
     work: Vec<String>,
     experiments: Vec<Option<String>>,
+    groups: Vec<Option<String>>,
 }
 
 /// Builds the `Site` that `data/site.json` and the MCP server share, plus each page's HTML body.
@@ -294,67 +331,110 @@ fn assemble(root: &Path, content: &Content, base: &str) -> Result<(Site, Bodies)
 
     let mut experiment_groups = Vec::new();
     let mut experiment_html = Vec::new();
+    let mut group_html = Vec::new();
     for g in &content.experiment_groups {
+        let dir = format!("content/experiments/{}", g.id);
+        let findings = g
+            .data
+            .as_ref()
+            .map(|path| findings::load(root, path, &g.arms, g.repository.as_deref()))
+            .transpose()
+            .with_context(|| format!("loading the findings of {}", g.id))?;
+        if let Some(f) = &findings
+            && let Some(c) = f
+                .data
+                .conditions
+                .iter()
+                .find(|c| !g.experiments.iter().any(|p| p.meta.id == c.id))
+        {
+            bail!("{}: condition {} has no file in {dir}/", f.path, c.id);
+        }
+        // Root-relative, for links between the group page and its conditions.
+        let paths: BTreeMap<String, String> = g
+            .experiments
+            .iter()
+            .filter(|p| p.meta.page && !p.body.is_empty())
+            .map(|p| (p.meta.id.clone(), format!("/experiments/{}/", p.meta.id.to_lowercase())))
+            .collect();
         let mut experiments = Vec::new();
         for p in &g.experiments {
             let m = &p.meta;
             let key = m.id.to_lowercase();
-            let chart = m
-                .chart
-                .as_ref()
-                .map(|c| chart::load(root, c).map(|chart| (c, chart)))
-                .transpose()
-                .with_context(|| format!("charting {}", m.id))?;
-            let expand = |figure: bool| -> Result<String> {
-                let mut body = p.body.clone();
-                for marker in ["{{chart}}", "{{stage_table}}"] {
-                    if body.contains(marker) && chart.is_none() {
-                        bail!(
-                            "content/experiments/{}/{}.md uses {marker} but has no [chart] section",
-                            g.id,
-                            p.slug
-                        );
+            let label = format!("{dir}/{}.md", p.slug);
+            let found = findings.as_ref().and_then(|f| f.condition(&m.id).map(|c| (f, c)));
+            let (condition, status, body) = match found {
+                Some((f, c)) => {
+                    if m.condition.is_some() || m.status.is_some() {
+                        bail!("{label}: `condition` and `status` come from {}; remove them", f.path);
                     }
+                    let html = f
+                        .condition_page(c, &p.body, &m.given, true)
+                        .with_context(|| label.clone())?;
+                    let md = f.condition_page(c, &p.body, &m.given, false)?;
+                    (
+                        c.label.clone(),
+                        findings::verdict(&c.verdict).to_lowercase(),
+                        (html, md),
+                    )
                 }
-                if let Some((spec, chart)) = &chart {
-                    let drawn = if figure {
-                        chart::figure(spec, chart)
-                    } else {
-                        chart::summary_table(spec, chart)
-                    };
-                    body = body
-                        .replace("{{chart}}", &drawn)
-                        .replace("{{stage_table}}", &chart::stage_table(chart));
+                None => {
+                    if p.body.contains("{{") {
+                        bail!("{label}: markers need a condition `{}` in the group's data", m.id);
+                    }
+                    let condition = m.condition.clone().with_context(|| {
+                        format!(
+                            "{label}: needs `condition`, or a condition `{}` in the group's data",
+                            m.id
+                        )
+                    })?;
+                    let status = m.status.clone().with_context(|| {
+                        format!("{label}: needs `status`, or a condition `{}` in the group's data", m.id)
+                    })?;
+                    (condition, status, (p.body.clone(), p.body.clone()))
                 }
-                Ok(body)
             };
             let page = m.page && !p.body.is_empty();
-            experiment_html.push(if page {
-                Some(markup::markdown_to_html(&expand(true)?))
-            } else {
-                None
-            });
+            let (html, md) = body;
+            experiment_html.push(page.then(|| markup::markdown_to_html(&html)));
             experiments.push(Experiment {
                 id: m.id.clone(),
-                condition: m.condition.clone(),
+                condition,
                 title: m.title.clone(),
                 date: m.date.clone(),
-                status: m.status.clone(),
+                status,
                 summary: m.summary.clone(),
                 url: page.then(|| format!("{base}/experiments/{key}/")),
                 markdown_url: page.then(|| format!("{base}/experiments/{key}.md")),
-                markdown: if page {
-                    Some(markup::absolutize(&expand(false)?, base))
-                } else {
-                    None
-                },
-                data_url: m.chart.as_ref().map(|c| format!("{base}/{}", c.data)),
+                markdown: page.then(|| markup::absolutize(&md, base)),
+                data_url: found.map(|(f, _)| format!("{base}/{}", f.path)),
             });
         }
+        let group_body = match (&g.body, &findings) {
+            (Some(body), Some(f)) => Some((
+                f.group_page(body, &g.hypothesis, &paths, true)
+                    .with_context(|| format!("{dir}/group.md"))?,
+                f.group_page(body, &g.hypothesis, &paths, false)?,
+            )),
+            (Some(body), None) if body.contains("{{") => {
+                bail!("{dir}/group.md: markers need `data` in group.toml")
+            }
+            (Some(body), None) => Some((body.clone(), body.clone())),
+            (None, _) => None,
+        };
+        let key = g.id.to_lowercase();
+        if experiments.iter().any(|e| e.id.to_lowercase() == key) {
+            bail!("{dir}: an experiment id matches the group id {}", g.id);
+        }
+        group_html.push(group_body.as_ref().map(|(html, _)| markup::markdown_to_html(html)));
         experiment_groups.push(ExperimentGroup {
             id: g.id.clone(),
             question: g.question.clone(),
             hypothesis: g.hypothesis.clone(),
+            finding: g.finding.clone(),
+            url: group_body.as_ref().map(|_| format!("{base}/experiments/{key}/")),
+            markdown_url: group_body.as_ref().map(|_| format!("{base}/experiments/{key}.md")),
+            markdown: group_body.map(|(_, md)| markup::absolutize(&md, base)),
+            data_url: findings.as_ref().map(|f| format!("{base}/{}", f.path)),
             experiments,
         });
     }
@@ -374,6 +454,7 @@ fn assemble(root: &Path, content: &Content, base: &str) -> Result<(Site, Bodies)
         Bodies {
             work: work_html,
             experiments: experiment_html,
+            groups: group_html,
         },
     ))
 }

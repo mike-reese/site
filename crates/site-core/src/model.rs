@@ -117,6 +117,19 @@ pub struct ExperimentGroup {
     /// The causal question the group tests.
     pub question: String,
     pub hypothesis: String,
+    /// The group's finding, in words: the title of its page.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub finding: Option<String>,
+    /// The group's own page: its result across conditions.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub markdown_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub markdown: Option<String>,
+    /// The exported findings behind every result in the group.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub data_url: Option<String>,
     /// The conditions the question was tested under, in the order they were run.
     pub experiments: Vec<Experiment>,
 }

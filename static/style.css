@@ -120,6 +120,7 @@ article { padding-top: 36px; }
 .crumbs a { color: var(--faint); text-decoration: none; }
 .meta { font: 14px/1.5 var(--sans); color: var(--muted); }
 .prose h2 { margin-top: 36px; }
+.prose h3 { font: 600 15px/1.3 var(--sans); margin: 24px 0 8px; }
 .prose ul, .prose ol { padding-left: 22px; }
 .prose li { margin-bottom: 4px; }
 .prose pre { font: 13px/1.55 var(--mono); background: var(--panel); border-radius: 8px; padding: 12px 14px; overflow-x: auto; }
@@ -144,6 +145,94 @@ article { padding-top: 36px; }
 .chart .a1 { fill: var(--arm-1); }
 .chart .a2 { fill: var(--arm-2); }
 .chart figcaption { font: 13px/1.5 var(--sans); color: var(--muted); margin-top: 6px; }
+.dot-plot .fig { padding: 16px 18px; overflow: visible; }
+.plot-axis, .plot-run { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; align-items: center; }
+.plot-axis { color: var(--faint); font: 11px/1.3 var(--mono); padding-bottom: 8px; }
+.plot-ticks { position: relative; height: 18px; }
+.plot-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.plot-condition { border-top: 1px solid var(--rule); padding: 16px 0 10px; }
+.plot-condition:first-of-type { padding-top: 12px; }
+.plot-condition h3 { margin: 0 0 10px; }
+.plot-rule { display: block; margin-top: 3px; color: var(--muted); font: 12px/1.35 var(--sans); }
+.plot-run { min-height: 48px; padding: 4px 0; }
+.plot-run + .plot-run { border-top: 1px solid color-mix(in oklab, var(--rule) 65%, transparent); }
+.plot-label { display: grid; gap: 2px; min-width: 0; font: 13px/1.25 var(--sans); }
+.plot-label strong { color: var(--accent); font-weight: 600; }
+.plot-label span { color: var(--faint); font: 11px/1.3 var(--mono); }
+.plot-run.comparison .plot-label strong { color: var(--muted); }
+.plot-track { position: relative; height: 34px; }
+.plot-success { position: absolute; top: 0; right: 0; bottom: 0; background: color-mix(in oklab, #439963 17%, transparent); border-left: 2px solid color-mix(in oklab, #439963 60%, transparent); }
+.plot-zero { position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px solid var(--muted); z-index: 1; }
+.plot-dot { position: absolute; width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--arm-2); border: 1px solid var(--ground); cursor: help; z-index: 2; }
+.plot-run.comparison .plot-dot { background: var(--arm-0); }
+.plot-dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; z-index: 1; }
+@media (max-width: 600px) {
+  .dot-plot .fig { padding: 12px; }
+  .plot-axis, .plot-run { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .plot-axis > span { margin-bottom: 6px; }
+  .plot-ticks { margin: 0 8px; }
+  .plot-run { padding: 8px 0; }
+  .plot-track { margin: 0 8px; }
+}
+.prose td code { white-space: nowrap; }
+
+/* Experiment arms: one card per arm. The arms a hypothesis is about carry the accent: a
+   bordered card, an accent name, and a marked row where they sit beside comparison arms. */
+.arms { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 8px 0 18px; }
+.arm { border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; font: 14px/1.45 var(--sans); }
+.arm p { margin: 0; color: var(--muted); }
+.arm .role { font: 500 11px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+.arm .name { font: 600 17px/1.25 var(--display); color: var(--ink); margin: 2px 0 6px; }
+.arm.hyp { border: 2px solid var(--accent); padding: 11px 13px; background: color-mix(in oklab, var(--accent) 5%, var(--ground)); }
+.arm.hyp .role { color: var(--accent); }
+
+/* Result tables: rows grouped under full-width headings; fixed column widths by kind, so
+   tables of one kind line up. */
+.tbl { overflow-x: auto; margin: 4px 0 14px; }
+.prose table.data { display: table; width: 100%; min-width: 560px; table-layout: fixed; margin: 0; }
+.data th, .data td { padding: 7px 10px; overflow-wrap: anywhere; vertical-align: top; }
+.data thead th { vertical-align: bottom; border-bottom: 1px solid var(--faint); }
+.data .num { text-align: right; }
+.data col.w-run { width: 236px; }
+.data col.w-arm { width: 168px; }
+.data col.w-met { width: 96px; }
+.data tr.group th { padding: 18px 10px 8px; font: 14px/1.45 var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink); border-bottom: 1px solid var(--rule); }
+.data tbody:first-of-type tr.group th { padding-top: 10px; }
+.data .gh { position: sticky; left: 10px; max-width: calc(100vw - 60px); }
+.data .cond { font-weight: 600; }
+.data .verdict { font-weight: 600; color: var(--muted); margin-left: 6px; }
+.data .clause { display: block; color: var(--muted); font-size: 13px; }
+.data .clause.no { color: var(--ink); }
+.data .clause.yes { color: var(--ink); }
+.data tbody + tbody tr:first-child th, .data tbody + tbody tr:first-child td { border-top: 1px solid var(--faint); }
+.data span.hyp { color: var(--accent); font-weight: 600; }
+.data tr.hyp td { background: color-mix(in oklab, var(--accent) 6%, var(--ground)); }
+.data tr.hyp td:first-child { box-shadow: inset 3px 0 var(--accent); }
+.data td.best, .data tr.hyp td.best { background: color-mix(in oklab, #439963 24%, var(--ground)); box-shadow: inset 0 0 0 1px color-mix(in oklab, #439963 45%, var(--ground)); font-weight: 600; }
+.prose span.hyp { font-weight: 600; white-space: nowrap; }
+
+@media (max-width: 560px) {
+  .summary-table { overflow: visible; }
+  .prose .summary-table table.data { display: block; min-width: 0; }
+  .summary-table colgroup, .summary-table thead { display: none; }
+  .summary-table tbody, .summary-table tr.group, .summary-table tr.group th { display: block; }
+  .summary-table tr:not(.group) { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .summary-table .data td { display: block; padding: 2px 8px; text-align: left; }
+  .summary-table .data td:first-child, .summary-table .data td:nth-child(2) { grid-column: 1 / -1; }
+  .summary-table .data td:first-child:empty { display: none; }
+  .summary-table .data td:first-child { color: var(--muted); font-size: 12px; }
+  .summary-table .data td:nth-child(n+3)::before { content: attr(data-label); display: block; color: var(--faint); font: 10px/1.3 var(--mono); text-transform: uppercase; }
+  .summary-table .data tr.hyp td:first-child { box-shadow: none; }
+  .summary-table .data tr.hyp { border-left: 3px solid var(--accent); padding-left: 5px; }
+  .summary-table .data tr.group th { padding: 20px 0 8px; }
+  .summary-table .data .gh { position: static; max-width: none; }
+}
+
+/* Experiment pages: the drill-down sections outrank their subsections. */
+.experiment .prose h2 { font: 600 19px/1.3 var(--display); letter-spacing: 0; text-transform: none; color: var(--ink); border-top: 1px solid var(--rule); padding-top: 16px; margin-top: 44px; }
+.experiment .prose h3 { font: 600 13px/1.3 var(--sans); color: var(--muted); margin: 22px 0 6px; }
+.experiment .prose .plot-condition h3 { font: 600 14px/1.35 var(--sans); color: var(--ink); margin: 0 0 10px; }
+
 
 mark.confirm { background: var(--draft-bg); color: var(--draft-ink); border: 1px dashed var(--draft-rule); border-radius: 4px; padding: 0 4px; }
 

@@ -44,7 +44,13 @@ Other commands:
 cargo test                                               # core and build tests
 cargo run -p site-build -- build --release               # lists every draft value still to confirm
 NODE_PATH=<dir with playwright> node diagrams/render.cjs # redraws the diagrams in static/img; refuses any that don't fit
-cargo run -p site-build -- export-experiment E022 --db ~/Work/Code/Personal/telos-experiment-harness/tracking.db
+```
+
+Experiment data comes from the harness, not from this repo. In `telos-experiment-harness`:
+
+```sh
+uv run --extra observer python notebooks/export_findings.py notebooks/findings/G001.yaml \
+    --out ~/Work/Code/Personal/site/data/experiments/G001.json
 ```
 
 `[[confirm: value]]` marks a draft value. Pages show it highlighted, and `build --release` refuses to run while any remain.

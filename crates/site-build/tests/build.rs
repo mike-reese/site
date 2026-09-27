@@ -62,12 +62,14 @@ fn writes_every_page_and_machine_readable_file() {
         "404.html",
         "robots.txt",
         "static/style.css",
-        "data/experiments/E022.json",
+        "data/experiments/G001.json",
+        "experiments/g001/index.html",
+        "experiments/g001.md",
     ] {
         assert!(out.join(path).exists(), "missing {path}");
     }
     let sitemap = read(&out, "sitemap.xml");
-    assert_eq!(sitemap.matches("<loc>").count(), 9);
+    assert_eq!(sitemap.matches("<loc>").count(), 15);
 }
 
 #[test]
@@ -104,28 +106,292 @@ fn resume_and_structured_data_are_valid() {
         (Some("https://schema.org"), Some("ProfilePage"))
     );
     assert_eq!(home["mainEntity"]["name"], "Mike Reese");
-    let report = jsonld(&read(&out, "experiments/e022/index.html"));
-    assert_eq!(report["@type"], "Report");
-    assert!(
-        report["isBasedOn"]["contentUrl"]
-            .as_str()
-            .unwrap()
-            .ends_with("/data/experiments/E022.json")
-    );
+    for page in ["experiments/e022-e023/index.html", "experiments/g001/index.html"] {
+        let report = jsonld(&read(&out, page));
+        assert_eq!(report["@type"], "Report");
+        assert!(
+            report["isBasedOn"]["contentUrl"]
+                .as_str()
+                .unwrap()
+                .ends_with("/data/experiments/G001.json"),
+            "{page} does not cite its data"
+        );
+    }
+}
+
+/// The group's exported findings, as the harness wrote them.
+fn findings() -> Value {
+    serde_json::from_str(&std::fs::read_to_string(repo().join("data/experiments/G001.json")).unwrap()).unwrap()
+}
+
+fn condition<'a>(data: &'a Value, id: &str) -> &'a Value {
+    data["conditions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["id"] == id)
+        .unwrap()
+}
+
+fn signed(v: f64) -> String {
+    let r = (v * 100.0).round() / 100.0;
+    if r == 0.0 {
+        "0.00".into()
+    } else if r > 0.0 {
+        format!("+{r:.2}")
+    } else {
+        format!("−{:.2}", -r)
+    }
 }
 
 #[test]
 fn experiment_numbers_come_from_the_exported_data() {
     let (_dir, out) = built();
-    let html = read(&out, "experiments/e022/index.html");
-    assert!(html.contains("<svg"));
-    for value in ["93.4", "90.6", "89.2", "1.23M", "1.56M", "+26%", "+22%"] {
-        assert!(html.contains(value), "chart is missing {value}");
+    let data = findings();
+    for c in data["conditions"].as_array().unwrap() {
+        let id = c["id"].as_str().unwrap();
+        let md = read(&out, &format!("experiments/{}.md", id.to_lowercase()));
+        assert!(!md.contains("{{"), "{id}: an unexpanded marker is left");
+        let verdict = if c["verdict"] == "supported" {
+            "Supported"
+        } else {
+            "Not supported"
+        };
+        assert!(md.contains("## Results at a glance"), "{id}: the comparison is missing");
+        assert!(
+            md.contains(&format!("## Stage evidence\n\n**{verdict}.**")),
+            "{id}: the verdict is not the data's"
+        );
+        if id == "E009-E010" {
+            let threshold = c["decision_rule"]["supported_if_difference_at_least"].as_f64().unwrap();
+            assert!(
+                md.contains(&format!("The target is {threshold:+} or greater")),
+                "{id}: the measured quality target is missing"
+            );
+        } else {
+            assert!(
+                md.contains(c["card"]["prediction"].as_str().unwrap()),
+                "{id}: the card's prediction is missing"
+            );
+        }
+        let control = c["arms"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|a| a["control"] == true)
+            .unwrap()["name"]
+            .clone();
+        for run in c["runs"].as_array().unwrap() {
+            assert!(
+                md.contains(run["run_id"].as_str().unwrap()),
+                "{id}: a counted run is missing"
+            );
+            let total = run["totals"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|t| t["arm"] == control)
+                .unwrap();
+            let tokens = total["build_tokens"]["value"].as_f64().unwrap();
+            let tokens = if tokens >= 1e6 {
+                format!("{:.2}M", tokens / 1e6)
+            } else {
+                format!("{:.0}k", tokens / 1e3)
+            };
+            assert!(md.contains(&tokens), "{id}: the control's tokens {tokens} are missing");
+            let arm = c["hypothesis_arms"][0].as_str().unwrap();
+            for stage in run["stages"].as_array().unwrap() {
+                let contrast = &stage["contrasts"][arm];
+                if let Some(d) = contrast["difference"]
+                    .as_f64()
+                    .filter(|_| contrast["verdict"] != "invalid")
+                {
+                    assert!(
+                        md.contains(&signed(d)),
+                        "{id}: stage difference {} is missing",
+                        signed(d)
+                    );
+                }
+            }
+        }
     }
-    let md = read(&out, "experiments/e022.md");
-    assert!(md.contains("| Prose tree | 90.6 | 1.56M (+26%) |"));
-    assert!(md.contains("| 3 · operation | 100 | 89 | 96 |"));
-    assert!(!md.contains("{{"), "an unexpanded marker is left in the Markdown");
+    let html = read(&out, "experiments/g001/index.html");
+    let scored: usize = data["conditions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| {
+            c["runs"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|run| {
+                    run["stages"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|stage| {
+                            stage["contrasts"]
+                                .as_object()
+                                .unwrap()
+                                .values()
+                                .filter(|contrast| {
+                                    contrast["difference"].is_number() && contrast["verdict"] != "invalid"
+                                })
+                                .count()
+                        })
+                        .sum::<usize>()
+                })
+                .sum::<usize>()
+        })
+        .sum();
+    assert_eq!(
+        html.matches("class=\"plot-dot\"").count(),
+        scored,
+        "one dot per scored stage of each arm"
+    );
+    let plot = html
+        .split("<figure class=\"chart dot-plot\">")
+        .nth(1)
+        .unwrap()
+        .split("</figure>")
+        .next()
+        .unwrap();
+    assert_eq!(
+        plot.matches("class=\"plot-success\"").count(),
+        plot.matches("class=\"plot-run").count(),
+        "each plotted run needs its condition's shaded quality region"
+    );
+    for c in data["conditions"].as_array().unwrap() {
+        for run in c["runs"].as_array().unwrap() {
+            let model = run["builder"]["model_id"].as_str().unwrap();
+            let effort = run["builder"]["reasoning_effort"].as_str().unwrap();
+            assert!(
+                plot.contains(&format!("{model} · {effort}")),
+                "plot omits model effort for {model}"
+            );
+        }
+    }
+}
+
+#[test]
+fn every_counted_run_is_on_its_condition_page() {
+    let (_dir, out) = built();
+    let data = findings();
+    for c in data["conditions"].as_array().unwrap() {
+        let page = read(
+            &out,
+            &format!("experiments/{}.md", c["id"].as_str().unwrap().to_lowercase()),
+        );
+        for run in c["runs"].as_array().unwrap() {
+            assert!(
+                page.contains(run["run_id"].as_str().unwrap()),
+                "{} is missing",
+                run["run_id"]
+            );
+        }
+    }
+    let e022 = &condition(&data, "E022-E023")["runs"][0]["run_id"];
+    assert!(read(&out, "experiments/e022-e023.md").contains(e022.as_str().unwrap()));
+}
+
+#[test]
+fn rust_conversion_pages_show_the_preceding_stages_recorded_python_complexity() {
+    let (_dir, out) = built();
+    let data = findings();
+    for c in data["conditions"].as_array().unwrap() {
+        if c["stages"].as_array().unwrap().last().unwrap() != "rust-conversion" {
+            continue;
+        }
+        let id = c["id"].as_str().unwrap().to_lowercase();
+        let page = read(&out, &format!("experiments/{id}.md"));
+        let overview = page.split("## What changed in this condition").next().unwrap();
+        for run in c["runs"].as_array().unwrap() {
+            let stages = run["stages"].as_array().unwrap();
+            let previous = &stages[stages.len() - 2];
+            for arm in c["arms"].as_array().unwrap() {
+                let name = arm["name"].as_str().unwrap();
+                let cc = previous["arms"][name]["measurements"]["environment.complexity_mean"]["value"]
+                    .as_f64()
+                    .unwrap();
+                assert!(
+                    overview.contains(&format!("{cc:.2}")),
+                    "{id}: missing pre-Rust CC for {name}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn every_arm_is_described_and_the_hypothesis_arms_are_set_apart() {
+    let (_dir, out) = built();
+    let data = findings();
+    for c in data["conditions"].as_array().unwrap() {
+        let id = c["id"].as_str().unwrap().to_lowercase();
+        let html = read(&out, &format!("experiments/{id}/index.html"));
+        let arms = c["arms"].as_array().unwrap();
+        let cards = html.matches("<div class=\"arm\">").count() + html.matches("<div class=\"arm hyp\">").count();
+        assert_eq!(cards, arms.len(), "{id}: one card per arm");
+        // Only the algebra arms are hypothesis arms; Prose docs is always a comparison.
+        let algebra = arms
+            .iter()
+            .filter(|a| a["form"].as_str().is_some_and(|f| f.contains("algebraic")))
+            .count();
+        assert_eq!(
+            html.matches("<div class=\"arm hyp\">").count(),
+            algebra,
+            "{id}: one bordered card per algebra arm"
+        );
+        assert!(html.contains("<span class=\"hyp\">"), "{id}: no table row is set apart");
+    }
+    // A condition's own line for a form replaces the group's.
+    let first = read(&out, "experiments/e009-e010.md");
+    assert!(first.contains("**Prose docs**: A design method in prose. No starting charters."));
+    let group = read(&out, "experiments/g001/index.html");
+    assert_eq!(
+        group.matches("<div class=\"arm hyp\">").count(),
+        2,
+        "the group page marks the two algebra arms"
+    );
+    // Where a condition's runs differ in builder model, its rows name each model.
+    let md = read(&out, "experiments/g001.md");
+    for model in [
+        "gpt-6-sol · medium",
+        "gpt-6-luna · xhigh",
+        "gpt-6-astra · xhigh",
+        "gpt-6-luna · medium",
+    ] {
+        assert!(md.contains(&format!("| {model} · ")), "no group row names {model}");
+    }
+}
+
+/// A copy of the site's inputs, to break one thing in.
+fn copy_site() -> (tempfile::TempDir, PathBuf) {
+    let dir = tempfile::tempdir().unwrap();
+    let copy = dir.path().join("site");
+    for sub in ["content", "templates", "static", "data"] {
+        copy_tree(&repo().join(sub), &copy.join(sub));
+    }
+    (dir, copy)
+}
+
+#[test]
+fn a_condition_takes_its_result_from_the_data_not_the_page() {
+    let (dir, copy) = copy_site();
+    let path = copy.join("content/experiments/G001/E024.md");
+    let text = std::fs::read_to_string(&path).unwrap();
+    std::fs::write(&path, text.replacen("+++\n", "+++\nstatus = \"supported\"\n", 1)).unwrap();
+    let typed = run(&copy, &dir.path().join("dist"), false);
+    assert!(String::from_utf8_lossy(&typed.stderr).contains("come from data/experiments/G001.json"));
+
+    std::fs::write(&path, text.replace("{{totals}}", "{{total}}")).unwrap();
+    let typo = run(&copy, &dir.path().join("dist"), false);
+    assert!(String::from_utf8_lossy(&typo.stderr).contains("unknown marker {{total}}"));
+
+    std::fs::remove_file(&path).unwrap();
+    let missing = run(&copy, &dir.path().join("dist"), false);
+    assert!(String::from_utf8_lossy(&missing.stderr).contains("condition E024 has no file"));
 }
 
 #[test]
@@ -390,11 +656,11 @@ fn filters_come_in_two_labeled_rows_and_a_tag_lives_in_one() {
 #[test]
 fn experiments_are_nested_in_their_group() {
     let (_dir, out) = built();
-    let home = read(&out, "index.html");
+    let home = read(&out, "index.html").replace("&#x2f;", "/");
     let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
     let group = &site.experiment_groups[0];
     let heading = format!(
-        r#"<h3 class="question" id="group-g001">{}"#,
+        r#"<h3 class="question" id="group-g001"><a href="https://mikereese.dev/experiments/g001/">{}"#,
         group.question.replace('\'', "&#x27;")
     );
     let at = |needle: &str| home.find(needle).unwrap_or_else(|| panic!("missing {needle}"));
@@ -406,7 +672,7 @@ fn experiments_are_nested_in_their_group() {
         ">E015-E017<",
         ">E018-E025<",
         ">E020-E026<",
-        ">E022<",
+        ">E022-E023<",
         ">E024<",
         "</ol>",
         "</article>",
@@ -415,26 +681,23 @@ fn experiments_are_nested_in_their_group() {
         order.windows(2).all(|p| at(p[0]) < at(p[1])),
         "experiments are not nested in run order"
     );
-    assert!(home.contains("Generation · fresh codebase · 7 declarative steps · z3-checked algebra"));
-    assert!(home.contains("Generation · fresh codebase · 5 imperative steps · z3-checked algebra"));
+    assert!(home.contains("Generation · fresh codebase · 7 declarative stages · z3-checked algebra"));
+    assert!(home.contains("Generation · fresh codebase · 5 imperative stages · z3-checked algebra"));
 
     assert_eq!(site.experiment_groups.len(), 1);
     assert_eq!(site.experiment_groups[0].experiments.len(), 6);
     let llms = read(&out, "llms.txt");
     assert!(llms.contains(&format!("### G001: {}", group.question)));
     assert!(llms.contains(&format!("Hypothesis: {}", group.hypothesis)));
-    let page = read(&out, "experiments/e022/index.html").replace("&#x2f;", "/");
-    assert!(page.contains("5 single-step questions · z3-checked algebra · Status: not supported"));
-    assert!(page.contains("Experiments / G001 / E022"));
+    let page = read(&out, "experiments/e022-e023/index.html").replace("&#x2f;", "/");
+    assert!(page.contains("5 questions · z3-checked algebra · Result: not supported"));
+    assert!(page.contains("Experiments / G001 / E022-E023"));
+    assert!(page.contains(r#"<a href="/experiments/g001/">Experiments / G001"#));
 }
 
 #[test]
 fn an_experiment_outside_a_group_folder_fails_the_build() {
-    let dir = tempfile::tempdir().unwrap();
-    let copy = dir.path().join("site");
-    for sub in ["content", "templates", "static", "data"] {
-        copy_tree(&repo().join(sub), &copy.join(sub));
-    }
+    let (dir, copy) = copy_site();
     let experiments = copy.join("content/experiments");
     std::fs::rename(experiments.join("G001/E024.md"), experiments.join("E024.md")).unwrap();
     let loose = run(&copy, &dir.path().join("dist"), false);

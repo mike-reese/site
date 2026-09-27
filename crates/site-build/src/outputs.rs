@@ -49,6 +49,9 @@ pub fn llms_txt(site: &Site, spec: &ServerSpec) -> String {
             "\n### {}: {}\n\nHypothesis: {}\n\n",
             g.id, g.question, g.hypothesis
         ));
+        if let Some(url) = &g.markdown_url {
+            s.push_str(&format!("- [{}: the result across conditions]({url})\n", g.id));
+        }
         for e in &g.experiments {
             match &e.markdown_url {
                 Some(url) => s.push_str(&format!(
