@@ -86,13 +86,13 @@ async fn main() -> Result<()> {
             .any(|g| g["question"].as_str().is_some_and(|q| q.ends_with('?'))
                 && g["experiments"]
                     .as_array()
-                    .is_some_and(|e| e.iter().any(|e| e["id"] == "E022"))),
-        "E022 is not listed under a question"
+                    .is_some_and(|e| e.iter().any(|e| e["id"] == "E022-E023"))),
+        "E022-E023 is not listed under a question"
     );
-    let e022 = ok(&peer, "get_experiment", json!({"id": "e022"})).await?;
+    let e022 = ok(&peer, "get_experiment", json!({"id": "e022-e023"})).await?;
     ensure!(
-        e022["markdown"].as_str().is_some_and(|m| m.contains("93.4")),
-        "E022 lacks its result"
+        e022["markdown"].as_str().is_some_and(|m| m.contains("## Details")),
+        "E022-E023 lacks its details"
     );
     pass("list_experiments and get_experiment");
 

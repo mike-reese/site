@@ -20,6 +20,8 @@ Within a run, each arm got the same task and prompts in its own workspace. The c
 
 The conditions change task length, prompt style, starting code, available design material, or builder model. They are separate scoped comparisons, not a sequence that isolates one factor between every row. Select a condition above for its stage results and run records.
 
+<span id="what-quality-means"></span>
+
 ## What quality means
 
 A separate judge read each arm's code and rated seven qualities. The weighted score runs from 0 to 1. The rule for build conditions required an algebra arm to beat No docs by at least **0.1 at every scored stage of every counted run**. Retrieval now uses the same +0.1 quality target, recalculated after the runs; it also requires token and time savings. Retrieval used a different rubric, so its quality scores should not be pooled with build scores.

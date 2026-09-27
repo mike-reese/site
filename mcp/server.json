@@ -50,7 +50,7 @@
       "description": "One experiment in Markdown: question, setup, the rule set before the data, result, limits. Includes the numbers behind the result when they are published.",
       "inputSchema": {
         "type": "object",
-        "properties": { "id": { "type": "string", "description": "Experiment ID from list_experiments, e.g. E022." } },
+        "properties": { "id": { "type": "string", "description": "Experiment ID from list_experiments, e.g. E022-E023." } },
         "required": ["id"],
         "additionalProperties": false
       },

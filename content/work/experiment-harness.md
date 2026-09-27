@@ -44,8 +44,6 @@ tags = ["Containers", "Evals", "Python", "Skills"]
 
 ## Result
 
-21 experiments and 27 runs so far, grouped by causal question. No positive result for algebraic specs yet, and the nulls are published: see [Experiments](/#experiments) and [E022](/experiments/e022/).
+21 experiments and 27 runs so far, grouped by causal question. No positive result for algebraic specs yet, and the nulls are published: see [Experiments](/#experiments) and [E022](/experiments/e022-e023/).
 
 [![The observer's ledger for group G001: the configuration that differs between arms, and each experiment's scores and verdict](/static/img/harness-ledger.jpg)](/static/img/harness-ledger.jpg)
-
-Repository: [github.com/mike-reese/telos-experiment-harness](https://github.com/mike-reese/telos-experiment-harness) [[confirm: public]]

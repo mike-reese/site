@@ -3,7 +3,7 @@
   --ground: #FCFCFA;
   --ink: #16181C;
   --muted: #5C6370;
-  --faint: #7D8490;
+  --faint: #646B76;
   --rule: #E2E4E7;
   --panel: #F2F3F1;
   --accent: #2346C8;
@@ -48,6 +48,7 @@ a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset:
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 code { font-family: var(--mono); font-size: .85em; overflow-wrap: anywhere; }
 img { max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; }
+.prose img[src="/static/img/telos-observer.jpg"] { width: 100%; }
 
 .wrap { max-width: 960px; margin: 0 auto; padding-inline: 20px; padding-block: 28px 40px; }
 .nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 20px; font-family: var(--sans); }
@@ -188,7 +189,7 @@ article { padding-top: 36px; }
 
 /* Result tables: rows grouped under full-width headings; fixed column widths by kind, so
    tables of one kind line up. */
-.tbl { overflow-x: auto; margin: 4px 0 14px; }
+.tbl { overflow-x: auto; contain: layout; margin: 4px 0 14px; }
 .prose table.data { display: table; width: 100%; min-width: 560px; table-layout: fixed; margin: 0; }
 .data th, .data td { padding: 7px 10px; overflow-wrap: anywhere; vertical-align: top; }
 .data thead th { vertical-align: bottom; border-bottom: 1px solid var(--faint); }
