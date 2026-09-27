@@ -6,7 +6,7 @@ My personal site: a text-first portfolio that both people and AI agents can read
 
 - **Pages:** the home page, one page per project, one per experiment, and [For agents](/agents/).
 - **Files for agents:** `llms.txt`, `llms-full.txt`, a Markdown copy of every page (add `.md`), `resume.json` in JSON Resume format, JSON-LD in every page, and `data/site.json`.
-- **An MCP server at `/mcp`:** seven read-only tools, plus `contact_me`, which stores a recruiter's request in D1. Every tool is defined once, in `mcp/server.json`.
+- **An MCP server at `/mcp`:** seven read-only tools, plus `contact_me`, which stores a recruiter's request in D1 and emails a notification to Mike. D1 retries failed notifications every five minutes. Every tool is defined once, in `mcp/server.json`.
 
 ## Layout
 
@@ -60,7 +60,7 @@ uv run --extra observer python notebooks/export_findings.py notebooks/findings/G
 GitHub Actions (`.github/workflows/site.yml`) runs formatting, lints and tests on every push and pull request. Once deploys are switched on:
 
 - A push to `main` builds with `--release` and deploys to production. Drafts block the deploy.
-- A pull request deploys a preview with its own URL, shown in the run summary. Previews show drafts and are not indexed. They use the production D1 database, so a contact request sent from a preview lands in the same table.
+- A pull request deploys a preview with its own URL, shown in the run summary. Previews show drafts and are not indexed. They use the production D1 database, so a contact request sent from a preview lands in the same table and may notify the same inbox.
 
 To switch deploys on: finish the Cloudflare steps below, then add the repository secrets `CLOUDFLARE_API_TOKEN` (a token with the "Edit Cloudflare Workers" template plus D1 edit) and `CLOUDFLARE_ACCOUNT_ID`, and set the repository variable `CLOUDFLARE_DEPLOY` to `true`.
 
@@ -69,12 +69,15 @@ To switch deploys on: finish the Cloudflare steps below, then add the repository
 1. Buy the domain and add it to Cloudflare.
 2. `npx wrangler login`
 3. `cd crates/site-worker && npx wrangler d1 create mike-reese-site`, then put the printed `database_id` in `wrangler.jsonc`.
-4. `npx wrangler secret put CONTACT_SALT` and enter a long random string. It salts the sender hash behind the daily contact limit.
-5. Set `site.url` in `content/profile.toml` and confirm every draft value.
-6. `npm run deploy` for the first deploy. After that, pushing to `main` deploys.
-7. Attach the domain to the Worker (Workers → mike-reese-site → Settings → Domains & Routes).
-8. In Cloudflare **AI Crawl Control**, allow the AI search and agent crawlers.
+4. In Cloudflare Email Service, add and verify `mike.reese1212@gmail.com` as a **Destination Address**. Onboard the site's domain for **Email Sending**. Cloudflare adds the sending DNS records.
+5. `npx wrangler secret put CONTACT_SALT` and enter a long random string. It salts the sender hash behind the daily contact limit.
+6. `npx wrangler secret put CONTACT_FROM` and enter an address on the onboarded domain, such as `contact@your-domain`. The destination is fixed to Mike's verified Gmail address in `wrangler.jsonc`. No mailbox is required for this sender; the notification uses the recruiter's address as `Reply-To`.
+7. Set `site.url` in `content/profile.toml` and confirm every draft value.
+8. `npm run deploy` for the first deploy. After that, pushing to `main` deploys.
+9. Attach the domain to the Worker (Workers → mike-reese-site → Settings → Domains & Routes).
+10. Send a real `contact_me` request and check that the email arrived, including the spam folder. Check `npm run contacts` for its status.
+11. In Cloudflare **AI Crawl Control**, allow the AI search and agent crawlers.
 
-For previews, set the salt once more with `npx wrangler preview secret put CONTACT_SALT`.
+For previews, set `CONTACT_SALT` and `CONTACT_FROM` once more with `npx wrangler preview secret put NAME` for each name.
 
-Read contact requests with `npm run contacts`.
+Read contact requests with `npm run contacts`. Check `npm run contacts:pending` for delayed notifications. `pending` means another attempt is scheduled; `accepted` means Email Service accepted the send, not that the message appeared in the inbox. A temporary email error delays retries by 5 minutes, then 15 minutes, then 60 minutes between further attempts. Existing D1 requests from before the email migration have status `legacy` and are not sent again. A send that succeeds immediately before its D1 status update fails may produce a duplicate notification; the reference in the subject identifies it.

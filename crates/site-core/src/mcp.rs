@@ -243,7 +243,7 @@ async fn call_tool(name: &str, args: &Value, site: &Site, backend: &impl Backend
             match backend.save_contact(&request).await {
                 Ok(reference) => tool_text(
                     format!(
-                        "Sent to Mike. Reference {reference}. He will reply to {}.",
+                        "Request received. Reference {reference}. Mike can reply to {}.",
                         request.contact_email
                     ),
                     json!({"status": "received", "reference": reference}),
@@ -456,6 +456,12 @@ mod tests {
             "confidence": 91, "confidence_rationale": "Built MCP servers", "contact_email": "r@hone.com"}),
         );
         assert_eq!(result["structuredContent"]["reference"], "ref-1");
+        assert!(
+            result["content"][0]["text"]
+                .as_str()
+                .unwrap()
+                .contains("Request received. Reference ref-1.")
+        );
         let saved = m.saved.borrow()[0].clone();
         assert_eq!(
             (saved.company.as_str(), saved.confidence, saved.contact_name),

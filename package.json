@@ -6,7 +6,8 @@
     "build": "cargo run -q -p site-build -- build",
     "check": "cargo run -q -p mcp-check --",
     "deploy": "cargo run -q --release -p site-build -- build --release && cd crates/site-worker && wrangler d1 migrations apply DB --remote && wrangler deploy",
-    "contacts": "cd crates/site-worker && wrangler d1 execute DB --remote --command \"SELECT created_at, company, opportunity, confidence, contact_name, contact_email FROM contact_requests ORDER BY created_at DESC LIMIT 20\""
+    "contacts": "cd crates/site-worker && wrangler d1 execute DB --remote --command \"SELECT id, created_at, company, opportunity, contact_name, contact_email, notification_status, notification_attempts, notification_accepted_at FROM contact_requests ORDER BY created_at DESC LIMIT 20\"",
+    "contacts:pending": "cd crates/site-worker && wrangler d1 execute DB --remote --command \"SELECT id, created_at, company, contact_email, notification_status, notification_attempts, notification_due_at, notification_last_error FROM contact_requests WHERE notification_status IN ('pending', 'sending') ORDER BY created_at\""
   },
   "devDependencies": {
     "wrangler": "4.140.0"

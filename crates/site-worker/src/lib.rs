@@ -10,8 +10,17 @@ use site_core::mcp::{self, Backend};
 use worker::wasm_bindgen::JsValue;
 use worker::*;
 
+mod contact_delivery;
+
 /// Contact requests allowed per sender address in any 24 hours.
 const DAILY_CONTACT_LIMIT: u32 = 5;
+
+#[event(scheduled)]
+async fn scheduled(_event: ScheduledEvent, env: Env, _ctx: ScheduleContext) {
+    if let Err(error) = contact_delivery::retry_due(&env).await {
+        console_error!("contact notification retry failed: {error}");
+    }
+}
 
 #[event(fetch)]
 async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
@@ -128,8 +137,9 @@ impl Backend for WorkerBackend {
         let id: Option<String> = db
             .prepare(
                 "INSERT INTO contact_requests (id, created_at, company, opportunity, reason, confidence, confidence_rationale, \
-                 contact_email, contact_name, user_agent, ip_hash) \
-                 VALUES (lower(hex(randomblob(8))), strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9) \
+                 contact_email, contact_name, user_agent, ip_hash, notification_status, notification_due_at) \
+                 VALUES (lower(hex(randomblob(8))), strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, \
+                 'pending', strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) \
                  RETURNING id",
             )
             .bind(&[
@@ -147,6 +157,13 @@ impl Backend for WorkerBackend {
             .first(Some("id"))
             .await
             .map_err(failed)?;
-        id.ok_or_else(|| ContactError::Unavailable("the insert returned no id".into()))
+        let id = id.ok_or_else(|| ContactError::Unavailable("the insert returned no id".into()))?;
+        // The database commit is the receipt. Email errors remain visible in D1 and
+        // the scheduled handler retries them; they do not turn a saved request into
+        // a failed MCP call that could cause an agent to submit it again.
+        if let Err(error) = contact_delivery::deliver(&self.env, &id).await {
+            console_error!("contact notification {id} failed: {error}");
+        }
+        Ok(id)
     }
 }

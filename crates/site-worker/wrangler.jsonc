@@ -21,5 +21,9 @@
       "migrations_dir": "../../migrations"
     }
   ],
+  // This binding may send only to Mike's verified inbox.
+  "send_email": [{ "name": "EMAIL", "destination_address": "mike.reese1212@gmail.com" }],
+  "vars": { "CONTACT_TO": "mike.reese1212@gmail.com" },
+  "triggers": { "crons": ["*/5 * * * *"] },
   "observability": { "enabled": true }
 }

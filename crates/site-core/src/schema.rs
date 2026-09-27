@@ -83,7 +83,7 @@ fn looks_like_email(s: &str) -> bool {
         && domain.contains('.')
         && !domain.starts_with('.')
         && !domain.ends_with('.')
-        && !s.chars().any(char::is_whitespace)
+        && !s.chars().any(|c| c.is_whitespace() || c.is_control())
 }
 
 fn list_or_none(names: &[&str]) -> String {
@@ -116,6 +116,16 @@ mod tests {
     #[test]
     fn accepts_a_complete_request() {
         assert_eq!(validate(&contact_schema(), &valid()), Ok(()));
+    }
+
+    #[test]
+    fn rejects_control_characters_in_reply_address() {
+        let mut request = valid();
+        request["contact_email"] = "recruiter@example.com\u{0000}".into();
+        assert_eq!(
+            validate(&contact_schema(), &request),
+            Err("`contact_email` must be an email address".into())
+        );
     }
 
     #[test]
