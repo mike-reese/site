@@ -25,9 +25,21 @@
   "vars": { "CONTACT_TO": "mike.reese1212@gmail.com" },
   "triggers": { "crons": ["*/5 * * * *"] },
   "workers_dev": false,
+  "preview_urls": true,
   "routes": [
     { "pattern": "mikereese.dev", "custom_domain": true },
     { "pattern": "www.mikereese.dev", "custom_domain": true }
   ],
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "mike-reese-site-preview",
+        "database_id": "a146dd1f-9788-4447-a9e1-ef9c07b7972a"
+      }
+    ],
+    "send_email": [{ "name": "EMAIL", "destination_address": "mike.reese1212@gmail.com" }],
+    "vars": { "CONTACT_TO": "mike.reese1212@gmail.com" }
+  },
   "observability": { "enabled": true }
 }

@@ -1,0 +1,10 @@
+{
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mike-reese-site-preview",
+      "database_id": "a146dd1f-9788-4447-a9e1-ef9c07b7972a",
+      "migrations_dir": "../../migrations"
+    }
+  ]
+}
