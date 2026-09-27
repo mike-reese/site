@@ -60,9 +60,9 @@ uv run --extra observer python notebooks/export_findings.py notebooks/findings/G
 GitHub Actions (`.github/workflows/site.yml`) runs formatting, lints and tests on every push and pull request. Once deploys are switched on:
 
 - A push to `main` builds with `--release` and deploys to production. Drafts block the deploy.
-- A pull request deploys a preview with its own URL, shown in the run summary. Previews show drafts and are not indexed. They use the production D1 database, so a contact request sent from a preview lands in the same table and may notify the same inbox.
+- A pull request from this repository deploys a preview with its own URL, shown in the run summary. Previews show drafts and are not indexed. They use a separate D1 database. A preview contact request may still notify Mike's inbox.
 
-To switch deploys on: finish the Cloudflare steps below, then add the repository secrets `CLOUDFLARE_API_TOKEN` (a token with the "Edit Cloudflare Workers" template plus D1 edit) and `CLOUDFLARE_ACCOUNT_ID`, and set the repository variable `CLOUDFLARE_DEPLOY` to `true`.
+To switch deploys on: finish the Cloudflare steps below, then add the repository secrets `CLOUDFLARE_API_TOKEN` (a token with the "Edit Cloudflare Workers" template plus D1 edit) and `CLOUDFLARE_ACCOUNT_ID`, and set the repository variable `CLOUDFLARE_DEPLOY` to `true`. Pull requests from forks run checks but do not deploy previews because GitHub does not provide repository secrets to those runs.
 
 ## Deploy to Cloudflare
 
@@ -78,6 +78,6 @@ To switch deploys on: finish the Cloudflare steps below, then add the repository
 10. Send a real `contact_me` request and check that the email arrived, including the spam folder. Check `npm run contacts` for its status.
 11. In Cloudflare **AI Crawl Control**, allow the AI search and agent crawlers.
 
-For previews, set `CONTACT_SALT` and `CONTACT_FROM` once more with `npx wrangler preview secret put NAME` for each name.
+For previews, create `mike-reese-site-preview` in D1 and put its ID in both `wrangler.jsonc` and `wrangler.preview-migrations.jsonc`. Apply its schema with `npx wrangler d1 migrations apply DB --remote --config wrangler.preview-migrations.jsonc`. Set `CONTACT_SALT` and `CONTACT_FROM` in the Previews Base with `npx wrangler preview base-config secret put NAME` for each name. New previews inherit these secrets; existing previews need their own update. Preview deployments use the separate database and the same verified email destination.
 
 Read contact requests with `npm run contacts`. Check `npm run contacts:pending` for delayed notifications. `pending` means another attempt is scheduled; `accepted` means Email Service accepted the send, not that the message appeared in the inbox. A temporary email error delays retries by 5 minutes, then 15 minutes, then 60 minutes between further attempts. Existing D1 requests from before the email migration have status `legacy` and are not sent again. A send that succeeds immediately before its D1 status update fails may produce a duplicate notification; the reference in the subject identifies it.
