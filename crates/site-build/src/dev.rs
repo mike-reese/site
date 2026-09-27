@@ -15,7 +15,7 @@ const WATCHED: [&str; 5] = ["content", "templates", "static", "data", "mcp"];
 
 pub fn run(root: &Path, port: u16) -> Result<()> {
     let url = format!("http://localhost:{port}");
-    let out = root.join("dist");
+    let out = root.join("dist-dev");
     let options = Options {
         release: false,
         url: Some(url.clone()),
@@ -49,7 +49,16 @@ pub fn run(root: &Path, port: u16) -> Result<()> {
     }
 
     let mut server = Command::new("npx")
-        .args(["wrangler", "dev", "--port", &port.to_string(), "--ip", "127.0.0.1"])
+        .args([
+            "wrangler",
+            "dev",
+            "--port",
+            &port.to_string(),
+            "--ip",
+            "127.0.0.1",
+            "--assets",
+        ])
+        .arg(out.canonicalize()?)
         .current_dir(&worker)
         .spawn()
         .context("starting wrangler dev")?;
