@@ -1246,19 +1246,17 @@ impl Group {
                         let a = run.totals.iter().find(|t| t.arm == arm.name);
                         let b = run.totals.iter().find(|t| t.arm == control);
                         if let (Some(a), Some(b)) = (a, b) {
-                            if a.build_tokens.stages == b.build_tokens.stages {
-                                if let (Some(x), Some(y)) = (a.build_tokens.value, b.build_tokens.value) {
-                                    if y != 0.0 {
-                                        tokens.push(x / y - 1.0);
-                                    }
-                                }
+                            if a.build_tokens.stages == b.build_tokens.stages
+                                && let (Some(x), Some(y)) = (a.build_tokens.value, b.build_tokens.value)
+                                && y != 0.0
+                            {
+                                tokens.push(x / y - 1.0);
                             }
-                            if a.build_s.stages == b.build_s.stages {
-                                if let (Some(x), Some(y)) = (a.build_s.value, b.build_s.value) {
-                                    if y != 0.0 {
-                                        time.push(x / y - 1.0);
-                                    }
-                                }
+                            if a.build_s.stages == b.build_s.stages
+                                && let (Some(x), Some(y)) = (a.build_s.value, b.build_s.value)
+                                && y != 0.0
+                            {
+                                time.push(x / y - 1.0);
                             }
                         }
                         if let (Some(x), Some(y)) = (measured_cc(c, run, &arm.name), measured_cc(c, run, control)) {
@@ -1686,9 +1684,7 @@ impl Table {
                         .iter()
                         .enumerate()
                         .map(|(i, v)| {
-                            if self.wins.contains(&(group, row, i)) {
-                                format!("**{v}**")
-                            } else if i == self.arm && r.hyp {
+                            if self.wins.contains(&(group, row, i)) || (i == self.arm && r.hyp) {
                                 format!("**{v}**")
                             } else {
                                 v.clone()
