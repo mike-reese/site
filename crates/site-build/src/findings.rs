@@ -6,9 +6,9 @@
 //! and a bordered row in every table.
 //!
 //! A page names what it shows with markers. A condition page: `{{arms}}`, `{{setup}}`,
-//! `{{result}}`, `{{spread}}`, `{{totals}}`, `{{rule}}`, `{{z3}}`, `{{runs}}`, `{{reproduce}}`.
+//! `{{result}}`, `{{spread}}`, `{{totals}}`, `{{rule}}`, `{{z3}}`, `{{runs}}`, `{{source_data}}`.
 //! The group page: `{{hypothesis}}`, `{{arms}}`, `{{figure}}`, `{{effects}}`, `{{spread}}`,
-//! `{{totals}}`, `{{conditions}}`, `{{reproduce}}`. Any other `{{...}}` fails the build.
+//! `{{totals}}`, `{{conditions}}`, `{{data_methods}}`. Any other `{{...}}` fails the build.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -115,9 +115,6 @@ pub struct Run {
     pub status: String,
     pub builder: Builder,
     pub judge: Vec<String>,
-    pub seed: Option<i64>,
-    pub system: Repo,
-    pub environment: Repo,
     pub arms: Vec<String>,
     pub stages: Vec<Stage>,
     pub totals: Vec<Total>,
@@ -128,12 +125,6 @@ pub struct Builder {
     pub agent_harness: Option<String>,
     pub model_id: Option<String>,
     pub reasoning_effort: Option<String>,
-}
-
-#[derive(Deserialize)]
-pub struct Repo {
-    pub repository: Option<String>,
-    pub commit: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -251,11 +242,9 @@ pub struct Group {
     /// The data file, relative to the site root, like `data/experiments/G001.json`.
     pub path: String,
     pub arms: Arms,
-    /// Where the harness's code lives, for a reader who wants to rerun it.
-    pub repository: Option<String>,
 }
 
-pub fn load(root: &Path, path: &str, arms: &Arms, repository: Option<&str>) -> Result<Group> {
+pub fn load(root: &Path, path: &str, arms: &Arms) -> Result<Group> {
     let text = std::fs::read_to_string(root.join(path)).with_context(|| format!("reading {path}"))?;
     let data: Findings = serde_json::from_str(&text).with_context(|| format!("parsing {path}"))?;
     for c in &data.conditions {
@@ -281,7 +270,6 @@ pub fn load(root: &Path, path: &str, arms: &Arms, repository: Option<&str>) -> R
         data,
         path: path.to_string(),
         arms: arms.clone(),
-        repository: repository.map(str::to_string),
     })
 }
 
@@ -355,7 +343,7 @@ impl Group {
             .replace("{{measurement}}", &self.measurement(c))
             .replace("{{z3}}", &self.z3(c, html))
             .replace("{{runs}}", &self.runs(c))
-            .replace("{{reproduce}}", &self.reproduce(Some(c)));
+            .replace("{{source_data}}", &self.source_data(c));
         unknown_markers(&out, &c.id)?;
         Ok(out)
     }
@@ -376,7 +364,7 @@ impl Group {
             .replace("{{spread}}", &self.pooled_spread())
             .replace("{{totals}}", &self.group_totals(urls, html))
             .replace("{{conditions}}", &self.conditions(urls))
-            .replace("{{reproduce}}", &self.reproduce(None));
+            .replace("{{data_methods}}", &self.data_methods());
         unknown_markers(&out, &self.data.group)?;
         Ok(out)
     }
@@ -999,37 +987,23 @@ impl Group {
         )
     }
 
-    fn reproduce(&self, c: Option<&Condition>) -> String {
-        let which = c.map(|c| format!(", under condition `{}`", c.id)).unwrap_or_default();
+    fn source_data(&self, c: &Condition) -> String {
         let file = self.path.rsplit('/').next().unwrap_or(&self.path);
-        let inputs = c
-            .map(|c| {
-                let one = |values: Vec<String>| -> String {
-                    let mut v = values;
-                    v.dedup();
-                    v.join(" / ")
-                };
-                let seeds = one(c
-                    .runs
-                    .iter()
-                    .map(|r| r.seed.map(|s| s.to_string()).unwrap_or_else(|| "none".into()))
-                    .collect());
-                format!(
-                    " The application under build: {}. The grader: {}. Seed {seeds}.",
-                    one(c.runs.iter().map(|r| repo(&r.system)).collect()),
-                    one(c.runs.iter().map(|r| repo(&r.environment)).collect()),
-                )
-            })
-            .unwrap_or_default();
         format!(
-            "The numbers on this page are in [{file}](/{}){which}. The harness wrote it from its tracking store, at commit `{}`:\n\n    uv run --extra observer python notebooks/export_findings.py {} --out {file}\n\nThe spec file lists each condition's runs, the runs left out and why, and the checks. Each finished run retains its manifest snapshot in its artifact root; current manifests may differ.{inputs}{}\n",
+            "[View condition `{}` in {file}](/{}). The run IDs above identify the counted runs. See [Data and methods](/experiments/{}/#data-and-methods) for the export method and limits.\n",
+            c.id,
             self.path,
-            short(&self.data.source.harness_commit),
+            self.data.group.to_lowercase(),
+        )
+    }
+
+    fn data_methods(&self) -> String {
+        let file = self.path.rsplit('/').next().unwrap_or(&self.path);
+        format!(
+            "[{file}](/{}), exported from the harness tracking store by `notebooks/export_findings.py` using `{}` at harness commit `{}`, supplies the results on these pages. It identifies counted and excluded runs, their checks, and per-run application and grader commits and seeds.\n\nThe exported data supports inspection of these comparisons. The full run artifacts, harness, and dependent repositories are currently private, so readers cannot rerun the experiment from this page alone.\n",
+            self.path,
             self.data.source.spec,
-            self.repository
-                .as_deref()
-                .map(|r| format!(" The harness: {r}."))
-                .unwrap_or_default()
+            short(&self.data.source.harness_commit),
         )
     }
 
@@ -1822,14 +1796,6 @@ fn model(b: &Builder) -> String {
         (Some(m), None) => m.clone(),
         _ => "unknown model".to_string(),
     }
-}
-
-fn repo(r: &Repo) -> String {
-    format!(
-        "`{}` at `{}`",
-        r.repository.as_deref().unwrap_or("unknown"),
-        r.commit.as_deref().map(short).unwrap_or("unknown")
-    )
 }
 
 fn short(commit: &str) -> &str {

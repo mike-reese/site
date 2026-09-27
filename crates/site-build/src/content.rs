@@ -99,8 +99,6 @@ struct GroupFile {
     finding: Option<String>,
     /// The group's exported findings, relative to the site root.
     data: Option<String>,
-    /// Where the harness's code lives.
-    repository: Option<String>,
     /// The arms: each docs form's label and what it gives the agent, and which the
     /// hypothesis is about.
     #[serde(flatten)]
@@ -115,7 +113,6 @@ pub struct GroupPages {
     pub hypothesis: String,
     pub finding: Option<String>,
     pub data: Option<String>,
-    pub repository: Option<String>,
     pub arms: findings::Arms,
     /// The body of `group.md`, when the group has a page.
     pub body: Option<String>,
@@ -233,7 +230,6 @@ fn experiment_groups(root: &Path, drafts: &mut Vec<String>) -> Result<Vec<GroupP
             hypothesis: meta.hypothesis,
             finding: meta.finding,
             data: meta.data,
-            repository: meta.repository,
             arms: meta.arms,
             body,
             experiments,

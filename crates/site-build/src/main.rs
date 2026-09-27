@@ -337,7 +337,7 @@ fn assemble(root: &Path, content: &Content, base: &str) -> Result<(Site, Bodies)
         let findings = g
             .data
             .as_ref()
-            .map(|path| findings::load(root, path, &g.arms, g.repository.as_deref()))
+            .map(|path| findings::load(root, path, &g.arms))
             .transpose()
             .with_context(|| format!("loading the findings of {}", g.id))?;
         if let Some(f) = &findings

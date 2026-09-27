@@ -51,4 +51,8 @@ Each quality is rated 0–4 by defects the judge can point to; 4 means none foun
 
 The calculation is arm score - control (no documentation) at each scored stage, on one zero line. All conditions now use a +0.1 quality target. Retrieval's target was chosen after its runs; its original rule allowed a 0.1 correctness loss. The condition pages hold stage checks, failure details, and run IDs. The [Telos project](/work/telos/) explains the larger idea behind algebraic charters.
 
-{{reproduce}}
+<span id="data-and-methods"></span>
+
+## Data and methods
+
+{{data_methods}}

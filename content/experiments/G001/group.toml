@@ -4,7 +4,6 @@ hypothesis = "Describing a codebase algebraically instead of semantically reduce
 finding = "Algebraic design docs did not meet the +0.1 quality target in six tested conditions"
 # Written by the harness: notebooks/export_findings.py with notebooks/findings/G001.yaml.
 data = "data/experiments/G001.json"
-repository = "[[confirm: public repo link]]"
 
 # The kinds of arm the group page describes, in order, and the ones the hypothesis is about.
 # Pages set apart every arm that carries a hypothesis arm's label.
