@@ -550,7 +550,7 @@ impl Group {
         } else {
             ""
         };
-        s.push_str(&table.render(html));
+        s.push_str(&table.render_detail(html));
         s.push_str(&format!(
             "\nEach cell is {what} at that stage. ✓ marks a stage that meets that part of the rule; Met counts them, of the stages with a value.{failed}\n"
         ));
@@ -605,7 +605,7 @@ impl Group {
         format!(
             "**{}.** {hypothesis} needed a quality gain of at least {target} over No docs in each run.\n\n{}\nQuality Δ is arm score minus No docs score in the same run. A positive value favors the named arm; a negative value favors No docs.\n",
             verdict(&c.verdict),
-            table.render(html)
+            table.render_detail(html)
         )
     }
 
@@ -757,7 +757,7 @@ impl Group {
         }
         format!(
             "{}\n{} Tokens and time are each run's builder totals over every stage it worked. Brackets compare with {label}. Highlighted values mark the highest quality score and lowest recorded tokens, time, and Python CC within each run; ties share the highlight. This does not mean the success rule passed.{}\n",
-            table.render(html),
+            table.render_detail(html),
             if c.stages.len() == 1 {
                 "Each score is from the run's one scored stage."
             } else {
@@ -894,7 +894,7 @@ impl Group {
         };
         format!(
             "{}\nAfter each stage, the system runs z3 on the proof goals in the design's z3 files and counts those it proves, disproves or leaves undecided. The counts are from the last stage that has them; — means none were recorded. The last column counts stages in which the agent itself ran z3.{disproved}\n",
-            table.render(html)
+            table.render_detail(html)
         )
     }
 
@@ -1633,6 +1633,21 @@ impl Table {
             arm,
             groups: Vec::new(),
             wins: BTreeSet::new(),
+        }
+    }
+
+    /// Use the same labeled mobile rows as the group's summary table on condition pages.
+    fn render_detail(&self, html: bool) -> String {
+        let rendered = self.render(html);
+        if html {
+            let class = if self.arm == 0 {
+                "tbl detail-table arm-first"
+            } else {
+                "tbl detail-table"
+            };
+            rendered.replacen("<div class=\"tbl\">", &format!("<div class=\"{class}\">"), 1)
+        } else {
+            rendered
         }
     }
 
