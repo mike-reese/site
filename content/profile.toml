@@ -20,9 +20,9 @@ tags = ["MCP", "Hooks", "Skills", "Evals"]
 
 [profile]
 name = "Mike Reese"
-headline = "Technical Partnerships & Growth at Subconscious. I build custom GTM infrastructure, agentic systems, and the experiments that prove whether they work."
+headline = "Technical Partnerships & Growth at Subconscious. I build custom GTM infrastructure, agentic systems, and business units from zero."
 about = """
-I joined Subconscious in Technical Partnerships & Growth to build the GTM business unit and a custom Rust, SQLite, HTML, and Three.js CRM stack from zero on $0 budget.
+I joined Subconscious in Technical Partnerships & Growth to build the GTM business unit from zero on $0 budget. In under three weeks, while running ~168 outbound touches/week solo, I shipped a sub-millisecond Rust, SQLite, HTML, and Three.js CRM (63.8k lines of Rust, 25 TLA+ models, 0.005 ms p95 lookups), audited 50 competing providers, and built a Theory of Constraints operating plan and automated Friday WBR targeting $1M ARR.
 
 Before Subconscious, I founded two companies, invented a physics-based universal heavy-equipment compatibility engine on a 25M-node graph, and built Telos and its controlled experiment harness to test context systems for long-running coding agents.
 
@@ -42,7 +42,7 @@ url = "https://www.linkedin.com/in/mike-reese-4b2129188/"
 org = "Subconscious"
 role = "Technical Partnerships & Growth"
 start = "2026-11"
-summary = "Building the GTM business unit from zero independently on $0 budget. Replaced a stale Notion CRM with a custom Rust, SQLite, HTML, and Three.js CRM stack, automated Weekly Business Review reporting for leadership, and a Theory of Constraints operating process targeting $1M ARR for Subconscious.dev."
+summary = "Built the GTM business unit from zero independently on $0 budget while executing ~168 solo outbound touches/week. Went from idea to v0.01 Rust + Three.js CRM in 48 hours (63.8k LOC Rust, 25 TLA+ models, 0.005 ms p95 lookups in 12 active build days), audited 50 providers, automated Friday WBR leadership reporting, and built the Theory of Constraints scaling plan targeting $1M ARR for Subconscious.dev."
 
 [[profile.experience]]
 org = "Telos"
