@@ -22,7 +22,7 @@ tags = ["MCP", "Hooks", "Skills", "Evals"]
 name = "Mike Reese"
 headline = "Technical Partnerships & Growth at Subconscious. I build custom GTM infrastructure, agentic systems, and business units from zero."
 about = """
-I joined Subconscious in Technical Partnerships & Growth to build the GTM business unit from zero on $0 budget. In under three weeks, while running ~168 outbound touches/week solo, I shipped a sub-millisecond Rust, SQLite, HTML, and Three.js CRM (63.8k lines of Rust, 25 TLA+ models, 0.005 ms p95 lookups), audited 50 competing providers, and built a Theory of Constraints operating plan and automated Friday WBR targeting $1M ARR.
+I joined Subconscious in Technical Partnerships & Growth to build the GTM business unit from zero on $0 software budget. While running ~168 outbound touches/week solo, I built the entire stack in-house in Rust, SQLite WAL, TypeScript, Preact, SVG, and Three.js (80.6k lines of Rust, 27 TLA+ models, 116 formal binding tests, 0.005 ms p95 lookups), shipped a 47-metric Medallion OLAP and 28-slide automated WBR engine, stood up autonomous multi-campaign outbound automation with self-healing Gmail batch sync, audited 50 competing providers, and wrote the Theory of Constraints operating plan targeting $1M ARR.
 
 Before Subconscious, I founded two companies, invented a physics-based universal heavy-equipment compatibility engine on a 25M-node graph, and built Telos and its controlled experiment harness to test context systems for long-running coding agents.
 
@@ -42,7 +42,13 @@ url = "https://www.linkedin.com/in/mike-reese-4b2129188/"
 org = "Subconscious"
 role = "Technical Partnerships & Growth"
 start = "2026-11"
-summary = "Built the GTM business unit from zero independently on $0 budget while executing ~168 solo outbound touches/week. Went from idea to v0.01 Rust + Three.js CRM in 48 hours (63.8k LOC Rust, 25 TLA+ models, 0.005 ms p95 lookups in 12 active build days), audited 50 providers, automated Friday WBR leadership reporting, and built the Theory of Constraints scaling plan targeting $1M ARR for Subconscious.dev."
+summary = "Built the GTM business unit and its full software stack from zero on $0 SaaS budget while executing ~168 solo outbound touches/week toward $1M ARR for Subconscious.dev."
+highlights = [
+  "In-house GTM Command Center. Went from idea to v0.01 Rust + Three.js CRM in 48 hours and scaled it to 2,854 commits, 80.6k lines of Rust, 12.7k lines of TypeScript and CSS, 79 SQL migrations, 27 TLA+ models, 116 formal binding tests, 0.005 ms p95 lookups, and a multi-workspace SPA shell (CRM, Analytics, WBR, Operations, Campaigns) over one typed HTTP JSON API and local Kev-4B model.",
+  "Autonomous multi-campaign outbound automation and self-healing sync. Shipped first-class SQLite campaigns, versioned verified templates, a unified daily queue, a weekday pre-warmed CLI lever (gtm-outbound-prep) that fans out parallel research agents into deterministic QA and Grokbot in-thread sending, bulk Gmail HTTP Batch API with incremental skip (142 s down to 0.42 s warm sync, 339x faster), fail-closed capture guards, and automatic root-cause incident escalation via native agent slings.",
+  "Automated WBR and Medallion OLAP analytics. Built a 10-stage funnel model with 47 locked metrics, a custom Working Backwards SVG chart engine with zero third-party chart libraries, wired Analytics and WBR Command Center workspaces, and a deterministic 28-slide WBR HTML and PDF exporter rebuilt directly from append-only logs.",
+  "Theory of Constraints operating plan and market audit. Audited 50 competing providers, ran live daily outreach across email, LinkedIn, and X while building, and iterated the 53-slide operating plan across 47 revisions.",
+]
 
 [[profile.experience]]
 org = "Telos"

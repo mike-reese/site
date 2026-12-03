@@ -70,6 +70,9 @@ fn docs(site: &Site) -> Vec<Doc<'_>> {
     let mut profile_body = format!("{}\n{}\n", p.headline, p.about);
     for r in &p.experience {
         profile_body.push_str(&format!("{} {} {}\n", r.org, r.role, r.summary));
+        for h in &r.highlights {
+            profile_body.push_str(&format!("{h}\n"));
+        }
     }
     for s in &p.skills {
         profile_body.push_str(&format!("{}: {}\n", s.name, s.keywords.join(", ")));

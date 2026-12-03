@@ -107,6 +107,8 @@ p { margin: 0 0 12px; }
 .row .k { font: 13px/1.75 var(--mono); color: var(--faint); }
 /* Experience dates: the start, then the end on its own line. */
 .dates span { display: block; white-space: nowrap; }
+.highlights { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font: 14px/1.55 var(--sans); }
+.highlights li + li { margin-top: 4px; }
 /* Experiments: each group states its causal question; its experiments sit nested inside it. */
 .exp-group + .exp-group { margin-top: 40px; }
 .group-id { margin: 0 0 4px; font: 500 12px/1.2 var(--mono); letter-spacing: .04em; color: var(--faint); }

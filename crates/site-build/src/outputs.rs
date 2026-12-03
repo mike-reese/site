@@ -76,6 +76,9 @@ pub fn llms_txt(site: &Site, spec: &ServerSpec) -> String {
             when,
             r.summary
         ));
+        for h in &r.highlights {
+            s.push_str(&format!("  - {}\n", unmark(h)));
+        }
     }
     s.push('\n');
     s.push_str(&mcp_section(site, spec));
@@ -159,13 +162,19 @@ pub fn resume(site: &Site) -> Value {
             "location": p.location.as_deref().map(|l| json!({"city": unmark(l)})),
             "profiles": profiles,
         },
-        "work": p.experience.iter().map(|r| json!({
-            "name": r.org,
-            "position": unmark(&r.role),
-            "startDate": r.start.as_deref().map(unmark),
-            "endDate": r.end.as_deref().map(unmark),
-            "summary": r.summary,
-        })).collect::<Vec<_>>(),
+        "work": p.experience.iter().map(|r| {
+            let mut item = json!({
+                "name": r.org,
+                "position": unmark(&r.role),
+                "startDate": r.start.as_deref().map(unmark),
+                "endDate": r.end.as_deref().map(unmark),
+                "summary": r.summary,
+            });
+            if !r.highlights.is_empty() {
+                item["highlights"] = json!(r.highlights.iter().map(|h| unmark(h)).collect::<Vec<_>>());
+            }
+            item
+        }).collect::<Vec<_>>(),
         "projects": site.work.iter().map(|w| json!({
             "name": w.title,
             "description": unmark(&w.summary),

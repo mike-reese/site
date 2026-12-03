@@ -3,7 +3,7 @@
 <section class="hero">
   <h1>{{ profile.name }}</h1>
   <p class="lede">{{ profile.headline | c }}</p>
-  <p class="links"><a href="mailto:{{ profile.email | u }}">{{ profile.email | c }}</a>{% for l in profile.links %}<a href="{{ l.url | u }}">{{ l.label }}</a>{% endfor %}<a href="/resume.json">Résumé (JSON)</a></p>
+  <p class="links"><a href="mailto:{{ profile.email | u }}">{{ profile.email | c }}</a>{% for l in profile.links %}<a href="{{ l.url | u }}">{{ l.label }}</a>{% endfor %}<a href="/static/resume/Mike_Reese_Context_Research_Resume.pdf">Résumé (PDF)</a><a href="/static/resume/Mike_Reese_Context_Research_Resume.docx">Résumé (Word)</a><a href="/resume.json">Résumé (JSON)</a></p>
 </section>
 
 <section>
@@ -109,7 +109,7 @@
   <h2>Experience</h2>
   <div class="rows">
   {% for r in profile.experience %}
-    <div class="row"><span class="k dates">{% if r.start %}<span>{{ r.start | c }}</span>{% endif %}{% if r.end %}<span>– {{ r.end | c }}</span>{% elif r.start %}<span>– present</span>{% endif %}</span><span><b>{{ r.org }}</b> · {{ r.role | c }}<span class="d"> {{ r.summary | c }}</span></span></div>
+    <div class="row"><span class="k dates">{% if r.start %}<span>{{ r.start | c }}</span>{% endif %}{% if r.end %}<span>– {{ r.end | c }}</span>{% elif r.start %}<span>– present</span>{% endif %}</span><span><b>{{ r.org }}</b> · {{ r.role | c }}<span class="d"> {{ r.summary | c }}</span>{% if r.highlights %}<ul class="highlights">{% for h in r.highlights %}<li>{{ h | c }}</li>{% endfor %}</ul>{% endif %}</span></div>
   {% endfor %}
   </div>
 </section>
