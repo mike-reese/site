@@ -12,6 +12,8 @@ tags = ["Rust", "Frontend", "Skills"]
 
 ![Subconscious](/static/img/subconscious-logo.png)
 
+[![Subconscious GTM Flywheel from the Weekly Business Review. Growth sits at the center; proof creates informed buyers, calls and product usage surface objections and results, and those results strengthen proof. Growth and proof lower the acquisition cost structure to fund wider reach.](/static/img/subconscious-gtm-flywheel.png)](/static/img/subconscious-gtm-flywheel.png)
+
 ## Problem
 
 When I joined [Subconscious](https://subconscious.dev) in Technical Partnerships & Growth, GTM lived in a Notion table with no activity tracking, stale manually updated records, and no stage-by-stage visibility. Leadership could not inspect pipeline health, outbound pace, or mid-funnel drop-offs without pulling founders out of product and engineering.
