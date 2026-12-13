@@ -5,7 +5,7 @@ org = "Subconscious"
 period = "2026–present"
 role = "Technical Partnerships & Growth"
 stack = ["Rust", "SQLite (WAL)", "HTML", "TypeScript", "Three.js", "Preact", "SVG", "Kev-4B (llama.cpp)", "TLA+"]
-summary = "Active project at Subconscious.dev. Built and operated the GTM business unit from zero on $0 SaaS budget. Scaled solo outreach from 179 manual touches in week one to 445 acquisition outbound touches reaching 362 unique individuals across 363 companies in week five (214% of solo quota; 1,191 total outbound touches across 463 people and 405 companies since Nov 10), while curating 1,967 accounts, 5,062 contacts, 56 VoC observations, 182 research signals, and 59 content assets under single-mailbox and manual-social access limits. Built the supporting 7-workspace Rust + Three.js Command Center in-house (3,481 commits, 490.8k Rust LOC, 65.2k TS/CSS LOC, 65 TLA+ models, 470 formal binding tests, 144-metric Medallion OLAP, 56-slide WBR engine)."
+summary = "Active project at Subconscious.dev. Built and operated the GTM business unit from zero on $0 SaaS budget. Scaled solo outreach week over week from 179 manual touches in week one to 375 outbound touches in 7.0 human hours in week four (53.6 touches/human-hour) and 477 outbound touches in 3.64 human hours in week five (131 touches/human-hour; 445 acquisition touches reaching 362 people across 363 companies, 214% of solo quota), scaled published posts from 7 to 23/week, and closed the operational feedback loop with formally verified Weekly Capacity Cards (45.04 human hours + 239.2 parallel agent hours, 141 projects/tasks shipped in week five) under single-mailbox and manual-social access limits. Built the supporting 7-workspace Rust + Three.js Command Center in-house (3,481 commits, 490.8k Rust LOC, 65.2k TS/CSS LOC, 65 TLA+ models, 470 formal binding tests, 144-metric Medallion OLAP, 56-slide WBR engine)."
 agentic = 0.7
 tags = ["Rust", "Frontend", "Skills"]
 +++
@@ -30,22 +30,43 @@ Building a GTM business unit from zero on $0 software budget requires executing 
 
 ## Approach
 
-### GTM execution inputs on $0 SaaS budget and current access limits
+### Week-over-week GTM outreach scale-up, productivity, and current access limits
 
-Every tool, workflow, and metric exists to multiply controllable GTM inputs without paid SaaS spend (zero HubSpot, Apollo, Clay, Sales Navigator, sequencer, or paid enrichment subscriptions). Since joining Subconscious on November 10, 2026, I have executed daily solo outreach while building the automation that lifted weekly reach past the two-person team plan (400 touches/week) on a single mailbox:
+Every tool, workflow, and metric exists to multiply controllable GTM inputs without paid SaaS spend (zero HubSpot, Apollo, Clay, Sales Navigator, sequencer, or paid enrichment subscriptions). Since joining Subconscious on November 10, 2026, I have tracked every week's outreach, content output, human hours, and parallel agent hours mechanically from append-only logs. After a two-week core build sprint (Weeks 2 and 3), launching automated outbound prep and detached sending lifted weekly reach past the two-person team touch plan (400/week) on a single Gmail mailbox while cutting human outbound time nearly in half:
 
-| Period | Acquisition outbound touches | Total 1:1 GTM touches | Unique people reached | Unique companies contacted | Solo weekly quota pacing | Operating mode |
-|---|---:|---:|---:|---:|---:|---|
-| Week 1 (Nov 10 to 14) | 179 | 179 | 121 | 90 | 90% | Manual solo outreach across LinkedIn, email, and X during v0.01 build |
-| Week 4 (Nov 30 to Dec 6) | 335 | 414 | 235 | 237 | 167% | Automated outbound prep and detached Gmail sender go-live (237 net-new companies) |
-| Week 5 (Dec 7 to 12) | 445 | 513 | 362 | 363 | 214% | Outbound Autopilot, staggered full-day pacing, and Workbench (exceeded 400/wk team target solo) |
-| Trailing 14 days (Nov 30 to Dec 13) | 780 | 927 | 379 (Dec MTD) | 381 (Dec MTD) | 193% (Dec MTD) | 746 email touches + 34 LinkedIn touches; 385 contacts/companies sent via campaigns |
-| Cumulative (Nov 10 to Dec 12) | 1,191 logged outbound | 1,388 total logged | 463 | 405 | Continuous | 795 email, 291 LinkedIn, 66 Slack, 39 X outbound touches |
+| Week | Outbound touches (Card / WBR acq.) | Total 1:1 GTM touches | Unique people / companies | Outbound human hrs (touches/hr) | Published posts (X + LI) | Projects / tasks shipped | Human hrs + parallel agent hrs | Operating phase |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Week 1 (Nov 10 to 14) | 179 logged manual | 179 | 121 / 90 | Manual (~3 min/touch) | 7 (5 X, 2 LI) | v0.01 CRM | Pre-telemetry | Manual LinkedIn (162), email (4), X (3), social (10) during v0.01 build |
+| Week 2 (Nov 16 to 21) | 44 logged | 44 | 12 / 10 | Core build sprint | 4 (2 X, 2 LI) | Core CRM | 1.3h + 5.4h | 7-stage ingestion router, connectors, local Kev-4B model |
+| Week 3 (Nov 23 to 27) | 15 logged | 15 | 1 / 1 | Strategy sprint | 6 (4 X, 2 LI) | Plan + TLA+ | 8.4h + 48.9h | 50-provider audit, 53-slide operating plan (47 rev.), 25 TLA+ models |
+| Week 4 (Nov 30 to Dec 6) | 375 card / 335 acq. (188% card / 167% WBR) | 414 | 235 / 237 | 7.0h (53.6/hr) | 15 (12 X, 3 LI) | 30 | 47.4h + 120.9h | Automated outbound prep + detached Gmail sender go-live (`118.4%` card, `+23.6h` bonus) |
+| Week 5 (Dec 7 to 13, 91.8% elapsed) | 477 card / 445 acq. (239% card / 214% WBR) | 513 | 362 / 363 | 3.64h (131.0/hr) | 23 (18 X, 5 LI) | 141 | 45.0h + 239.2h | Outbound Autopilot, staggered pacing, Workbench (`112.6%` card, `+26.4h` bonus, exceeded 400/wk team target solo) |
+| Cumulative (Nov 10 to Dec 13) | 1,191 logged outbound (780 trailing 14d acq.) | 1,388 logged (927 trailing 14d) | 463 / 405 (379 / 381 Dec MTD) | 2.4x wk/wk hourly rate | 59 net-new published | 242 done items | 4,366 wk-5 focus sessions | 795 email, 291 LinkedIn, 66 Slack, 39 X outbound touches |
 
-Alongside direct outreach, my productive GTM inputs and reusable assets on $0 software spend include:
+Note on measurement boundaries: the Weekly Capacity Card counts all outbound touches owned by Mike on a 200/week solo target (375 in Week 4, 477 in Week 5), while WBR acquisition outbound (`sales_outbound_touches`, 335 in Week 4, 445 in Week 5) filters strictly to pre-evaluation acquisition touches and `gtm_total_touches` (414 in Week 4, 513 in Week 5) includes all 1:1 GTM conversations.
+
+### Weekly Capacity Cards and the operational feedback loop
+
+To stop build work from crowding out outreach (as happened in Weeks 2 and 3) or outreach volume from masking an under-fed content or closing stage, I built **Weekly Capacity Cards** (`WeeklyWorkloadCard.cfg`, `ops.workload_snapshot`) directly into the Operations workspace. Every week runs on a fixed 40.0-hour solo capacity baseline split into four MECE buckets with append-only SCD Type 2 targets (`weekly_workload_target`, so target edits never rewrite past weeks):
+
+| Bucket | Scope | Weekly hours target | Weekly output target | Week 4 actual | Week 5 actual (91.8% elapsed) |
+|---|---|---:|---:|---:|---:|
+| **Y** | Content & Webinar | 7.5h | 2 banked / 2 published | 0.03h / 15 social posts | 0.0h / 23 published assets (`1,150%`) |
+| **X** | Outbound & Sourcing | 7.5h | 200 outbound touches | 7.0h / 375 touches (`53.6/hr`, `187.5%`) | 3.64h / 477 touches (`131.0/hr`, `238.5%`) |
+| **W** | Inbound & Closing | 12.25h | 20 discovery/sales calls | 4.01h | 2.3h |
+| **Z** | Build & Weekly Review | 12.75h | 2 projects/tasks shipped | 36.34h / 30 shipped (`1,500%`) | 39.1h / 141 shipped (`7,050%`) |
+
+How the cards close the feedback loop every week:
+
+1. **Zero self-reporting.** Human hours roll up automatically from workstation focus and session telemetry (`actor_effort_session`: 3,225 sessions in Week 4, 4,366 sessions in Week 5) alongside parallel agent runtime (`120.9h` across 358 agent sessions in Week 4, rising to `239.2h` across 713 agent sessions in Week 5). Output counters roll up mechanically from append-only CRM touches, published content assets, attended calls, and verified task completions.
+2. **Real-time monotonic pacing bands (`WeeklyWorkloadCard.tla`).** As the Pacific week elapses (`Mon 00:00` to `next Mon 00:00`), every bucket and output evaluates into deterministic states: `behind_pace` when trailing expected pace by more than 25% of target, `watch` above 10%, otherwise `on_track`, `completed`, or `overachieved` (recording bonus hours above target).
+3. **Immutable Monday freeze.** At Monday rollover (`ops.workload_rollover`), the closed week freezes with a SHA-256 `provenance_hash` so historical cards cannot drift.
+4. **Hours-vs-outputs diagnosis.** Putting hours next to outputs every week separates real automation gains from busywork. Between Week 4 and Week 5, Bucket X human time dropped from `7.0h` to `3.64h` while outbound touches rose `+27%` (from 375 to 477), proving `+144%` higher touches per human hour (`53.6/hr` to `131.0/hr`). At the same time, `behind_pace` flags on Bucket Y hours and Bucket W calls immediately surface which non-automated constraint needs focus next week, feeding straight into the Operating Map wing queue and Monday WBR.
+
+Alongside direct outreach and capacity telemetry, my curated GTM assets on $0 software spend include:
 
 - **Structured CRM and campaign inventory.** 1,967 accounts and 5,062 contacts researched and maintained in local SQLite WAL, with 3 active multi-step outbound campaigns (486 enrolled members, 780 campaign touches sent).
-- **Voice of the Customer and market research.** 56 structured Voice of the Customer observations coded across 12 themes, 182 harvested content research signals, 59 content assets in Marketing Studio, a 50-provider offer and friction audit, and a 53-slide Theory of Constraints operating plan iterated across 47 revisions.
+- **Voice of the Customer and market research.** 56 structured Voice of the Customer observations coded across 12 themes, 182 harvested content research signals, 59 published content assets across X and LinkedIn, a 50-provider offer and friction audit, and a 53-slide Theory of Constraints operating plan iterated across 47 revisions.
 - **Automated leadership governance.** 113 of 144 validated OLAP metrics running live from append-only logs into a frozen 56-slide, 7-section weekly business review deck (81 charts).
 
 **What access is still limited.** Reaching 362 unique people in a single week happened under real operational constraints that cap volume and full-funnel visibility today:
@@ -182,7 +203,7 @@ The business unit executes this Theory of Constraints operating process and cust
 
 ## Result
 
-In under five weeks from joining Subconscious on $0 SaaS budget, I built and operated the GTM business unit solo while scaling outreach from 179 manual touches in week one to 445 acquisition outbound touches (513 total 1:1 GTM touches) reaching 362 unique individuals across 363 companies in week five (214% of solo weekly quota, exceeding the 400/week two-person team touch plan on a single Gmail mailbox). Across the full window since November 10, I logged 1,191 outbound touches reaching 463 unique people across 405 companies, curated 1,967 accounts and 5,062 contacts, coded 56 Voice of the Customer observations, harvested 182 research signals, built 59 content assets, audited 50 competing providers, and iterated a 53-slide operating plan across 47 revisions, all without paid CRM, sequencer, or enrichment tools and while social APIs, external web and product telemetry (31 of 144 metrics), and hosted multi-user access remain limited. Starting from a 48-hour v0.01 Rust + Three.js CRM, the supporting stack now spans 3,481 commits, 490.8k lines of Rust (including the 70.9k-line pure-Rust `gtm-checks` verifier) with 0.005 ms p95 lookups, 65.2k lines of TypeScript and CSS, 168 SQL migrations, 65 TLA+ models, 470 formal binding tests, a 7-workspace Command Center (Operations, CRM, Signals, Outbound, Marketing Studio, Analytics, and WBR), a 144-metric Medallion OLAP pipeline (113 live) with a frozen 56-slide automated WBR exporter (81 charts), an 8-stage Content Engine, detached outbound autopilot with 339x faster warm Gmail batch sync and >100x faster two-way Notion delta sync, isolated self-hosted CI, and autonomous multi-seat incident recovery.
+In under five weeks from joining Subconscious on $0 SaaS budget, I built and operated the GTM business unit solo while scaling outreach week over week from 179 manual touches in week one to 375 outbound touches in 7.0 human hours in week four (`53.6` touches/human-hour) and 477 outbound touches in 3.64 human hours in week five (`131.0` touches/human-hour; 445 acquisition touches and 513 total 1:1 GTM touches reaching 362 unique individuals across 363 companies, 214% of solo weekly quota, exceeding the 400/week two-person team touch plan on a single Gmail mailbox). Over the same five weeks, published social posts scaled from 7 to 23/week (59 cumulative), Weekly Capacity Cards closed the operational feedback loop across four MECE buckets (45.04 tracked human hours paired with 239.2 parallel agent hours shipping 141 projects and tasks in week five), and I logged 1,191 outbound touches reaching 463 unique people across 405 companies while curating 1,967 accounts, 5,062 contacts, 56 Voice of the Customer observations, 182 research signals, a 50-provider audit, and a 53-slide operating plan (47 revisions), all with zero paid CRM, sequencer, or enrichment tools and while social APIs, external web and product telemetry (31 of 144 metrics), and hosted multi-user access remain limited. Starting from a 48-hour v0.01 Rust + Three.js CRM, the supporting stack now spans 3,481 commits, 490.8k lines of Rust (including the 70.9k-line pure-Rust `gtm-checks` verifier) with 0.005 ms p95 lookups, 65.2k lines of TypeScript and CSS, 168 SQL migrations, 65 TLA+ models, 470 formal binding tests, a 7-workspace Command Center (Operations, CRM, Signals, Outbound, Marketing Studio, Analytics, and WBR), a 144-metric Medallion OLAP pipeline (113 live) with a frozen 56-slide automated WBR exporter (81 charts), an 8-stage Content Engine, detached outbound autopilot with 339x faster warm Gmail batch sync and >100x faster two-way Notion delta sync, isolated self-hosted CI, and autonomous multi-seat incident recovery.
 
 ## Planned command center and operating slides
 
