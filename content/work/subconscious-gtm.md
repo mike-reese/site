@@ -5,7 +5,7 @@ org = "Subconscious"
 period = "2026–present"
 role = "Technical Partnerships & Growth"
 stack = ["Rust", "SQLite (WAL)", "HTML", "TypeScript", "Three.js", "Preact", "SVG", "Kev-4B (llama.cpp)", "TLA+"]
-summary = "Active project at Subconscious.dev. Built the GTM business unit and its full software stack in-house on $0 SaaS budget while running ~168 solo outbound touches/week. Shipped 3,481 commits, 490.8k lines of Rust, 65.2k lines of TypeScript and CSS, 168 SQL migrations, 65 TLA+ models, 470 formal binding tests, 0.005 ms p95 lookups, a 7-workspace Command Center (Operations, CRM, Signals, Outbound, Marketing, Analytics, WBR), a 144-metric Medallion OLAP and 56-slide pure-Rust WBR engine, Marketing Studio, Signals attribution, detached outbound autopilot, pure-Rust gtm-checks, and autonomous multi-seat incident recovery."
+summary = "Active project at Subconscious.dev. Built and operated the GTM business unit from zero on $0 SaaS budget. Scaled solo outreach from 179 manual touches in week one to 445 acquisition outbound touches reaching 362 unique individuals across 363 companies in week five (214% of solo quota; 1,191 total outbound touches across 463 people and 405 companies since Nov 10), while curating 1,967 accounts, 5,062 contacts, 56 VoC observations, 182 research signals, and 59 content assets under single-mailbox and manual-social access limits. Built the supporting 7-workspace Rust + Three.js Command Center in-house (3,481 commits, 490.8k Rust LOC, 65.2k TS/CSS LOC, 65 TLA+ models, 470 formal binding tests, 144-metric Medallion OLAP, 56-slide WBR engine)."
 agentic = 0.7
 tags = ["Rust", "Frontend", "Skills"]
 +++
@@ -30,6 +30,31 @@ Building a GTM business unit from zero on $0 software budget requires executing 
 
 ## Approach
 
+### GTM execution inputs on $0 SaaS budget and current access limits
+
+Every tool, workflow, and metric exists to multiply controllable GTM inputs without paid SaaS spend (zero HubSpot, Apollo, Clay, Sales Navigator, sequencer, or paid enrichment subscriptions). Since joining Subconscious on November 10, 2026, I have executed daily solo outreach while building the automation that lifted weekly reach past the two-person team plan (400 touches/week) on a single mailbox:
+
+| Period | Acquisition outbound touches | Total 1:1 GTM touches | Unique people reached | Unique companies contacted | Solo weekly quota pacing | Operating mode |
+|---|---:|---:|---:|---:|---:|---|
+| Week 1 (Nov 10 to 14) | 179 | 179 | 121 | 90 | 90% | Manual solo outreach across LinkedIn, email, and X during v0.01 build |
+| Week 4 (Nov 30 to Dec 6) | 335 | 414 | 235 | 237 | 167% | Automated outbound prep and detached Gmail sender go-live (237 net-new companies) |
+| Week 5 (Dec 7 to 12) | 445 | 513 | 362 | 363 | 214% | Outbound Autopilot, staggered full-day pacing, and Workbench (exceeded 400/wk team target solo) |
+| Trailing 14 days (Nov 30 to Dec 13) | 780 | 927 | 379 (Dec MTD) | 381 (Dec MTD) | 193% (Dec MTD) | 746 email touches + 34 LinkedIn touches; 385 contacts/companies sent via campaigns |
+| Cumulative (Nov 10 to Dec 12) | 1,191 logged outbound | 1,388 total logged | 463 | 405 | Continuous | 795 email, 291 LinkedIn, 66 Slack, 39 X outbound touches |
+
+Alongside direct outreach, my productive GTM inputs and reusable assets on $0 software spend include:
+
+- **Structured CRM and campaign inventory.** 1,967 accounts and 5,062 contacts researched and maintained in local SQLite WAL, with 3 active multi-step outbound campaigns (486 enrolled members, 780 campaign touches sent).
+- **Voice of the Customer and market research.** 56 structured Voice of the Customer observations coded across 12 themes, 182 harvested content research signals, 59 content assets in Marketing Studio, a 50-provider offer and friction audit, and a 53-slide Theory of Constraints operating plan iterated across 47 revisions.
+- **Automated leadership governance.** 113 of 144 validated OLAP metrics running live from append-only logs into a frozen 56-slide, 7-section weekly business review deck (81 charts).
+
+**What access is still limited.** Reaching 362 unique people in a single week happened under real operational constraints that cap volume and full-funnel visibility today:
+
+- **Single-mailbox sending cap and zero paid tools.** Automated email runs through one Google Workspace Gmail account under Google's per-mailbox pacing limits, with zero paid sending domains, lead databases, or third-party enrichment APIs.
+- **Manual social capture and unprovisioned publishing APIs.** LinkedIn and X still have no live inbound or DM API access; capture depends on manual archive exports dropped into the ingest folder, and social outreach is sent manually through the workbench (34 of 780 trailing-14d acquisition touches). Native publishing adapters for LinkedIn, X, YouTube, Resend, and owned-web blog Git PRs are implemented in code, but OAuth and Git credentials are not yet provisioned (0 credentialed publishing accounts live; X API audit pending).
+- **External web, product-usage, and billing telemetry not yet connected.** 31 of 144 OLAP metrics remain in `Awaiting Telemetry Instrumentation` because website pageviews and form events (`subconscious.dev`, 0 web events ingested), platform API usage logs, billing feeds, and paid ad channels are not yet wired into the CRM.
+- **Single-workstation hosting and no softphone yet.** The Command Center runs locally on one Linux workstation rather than hosted multi-user cloud infrastructure, so multi-rep Google Workspace SSO and an embedded WebRTC softphone remain ahead.
+
 ### Execution velocity, outreach while building, and CRM latency
 
 From Day 1 at Subconscious (November 10, 2026), I ran live outbound outreach alongside the engineering build and GTM strategy instead of waiting for finished tools:
@@ -38,7 +63,7 @@ From Day 1 at Subconscious (November 10, 2026), I ran live outbound outreach alo
 |---|---|---|
 | Initial CRM + Three.js UI (`v0.01`) | Backend, Notion stored-base sync, Axum HTTP + SSE server, TS codegen, 3D WebGL funnel (204 commits) | 48 hours (Nov 11 to 12) |
 | Core CRM, 7-stage router, and TLA+ cutover | 2,825 commits, 70 SQL migrations, 25 TLA+ models, 97 formal binding tests, 6 connector families | 12 active build days (Nov 11 to 24) |
-| Live outbound while building | ~168 solo outbound touches/week across email, LinkedIn, and X (84% of 200/wk solo target) | Continuous during build |
+| Live outbound while building | Ramped from 179 manual touches (Week 1) to 335 (Week 4) and 445 acquisition touches reaching 362 people / 363 companies in Week 5 (214% of solo quota; 1,191 outbound touches across 463 people / 405 companies cumulative) | Continuous during build |
 | Market audit & operating system | 50-provider offer/friction audit, Operating Playbook, Infra Build Spec, 26-project Ops Plan | 10 days (Nov 18 to 28) |
 | Operating deck & live WBR deck | 53-slide deck across 47 saved revisions (13-gate automated terminology linter) + 8-slide WBR deck across 8 revisions | 4 days (Nov 24 to 28) |
 | 10-stage funnel, Command Center, OLAP WBR, and autonomous outbound | 2,854 total commits, 80.6k lines of Rust, 12.7k lines of TS/CSS, 79 migrations, 27 TLA+ models, 116 formal binding tests, 47 locked OLAP metrics, 28-slide automated WBR exporter, multi-campaign outbound prep + bulk Gmail batch sync | 3 days (Dec 1 to 3) |
@@ -136,16 +161,16 @@ This log is strictly additive. Each shipped milestone appends a dated entry belo
 | 2026-12-11 | Replaced all Python verification scripts with the pure-Rust `gtm-checks` crate (70.9k LOC), shipped the `ImpactPlan` smart verification router, serialized local landing queue, per-crate Rust test cache, 10x analytics-charts speedup, and UTC timestamp SQL migrations (`YYYYMMDDHHMMSS`); promoted top-level `/outbound` Command Center workspace; completed Content Engine Spine A/B overhaul (`ContentTopic.cfg`, `AsyncJobManager`, 1-to-N LLM slicer, Single-Gate-2 publish bridge, `MetricsPollAdapter`); built the live 3D Factory view inside Operations projecting CRM stages, wing processes, handoffs, repair drones, and Git evidence; wired ranked GitHub engager and watched company-news signal capture across CRM, Outbound, and Content; launched the isolated offline Codex recovery broker with remote-free Git mirrors; and shipped direct provider quota polling (`QuotaProviderAdapter`), `CalendarAvailabilityAdapter` Today Timeline, `EffortAttributionAdapter` post-commit task auto-close, unified Human Friction marts, and zero-shift layout stability across all workspaces. |
 | 2026-12-12 to 2026-12-13 | Shipped the top-level `/signals` workspace with Morning Review, versioned decision gates (`SignalRouting.cfg`, `SignalDelivery.cfg`), durable workspace handoffs, and 11 Signals performance attribution charts; expanded autonomous multi-seat incident recovery across attested Codex and Claude model-only brokers with 11 recovery TLA+ models, independent repair validation, automatic `main` landing, Recovery Digest, and Morning Updates; added live Build-and-Run Factory evidence tracing with cached query plans and single partial-index wing summaries; and shipped isolated CI Cargo target leasing, verified build reuse, runtime-dispatched SHA-256 cache verification, and health-bounded shadow publication (3,481 commits, 490.8k Rust LOC, 65.2k TS/CSS LOC, 168 migrations, 65 TLA+ models, 470 formal binding tests, 144 OLAP metrics, 56-slide WBR deck). |
 
-### Outreach ramp and GTM Command Center roadmap ($1M ARR target)
+### Outreach ramp and GTM Command Center roadmap
 
-Starting from ~168 solo outbound touches/week across email, LinkedIn, and X during the initial build, the operating plan ramps to **200 touches/week per person** (**400 touches/week** team capacity at 3 min/touch) and **40 live discovery calls/week** (at 30 min/call) across a two-person unit, while expanding the CRM into a hosted, single-window **GTM Command Center** uniting four workspaces (Operations, Marketing, CRM, and Analytics) behind one typed HTTP JSON API:
+Starting from 179 manual solo outbound touches in week one and scaling to 445 acquisition outbound touches (513 total 1:1 GTM touches, 362 unique people reached across 363 companies) in week five on one Gmail mailbox, the operating plan removes the remaining access bottlenecks while expanding the CRM into a hosted, single-window **GTM Command Center** behind one typed HTTP JSON API:
 
-1. **Hosted multi-user Command Center and phone.** Google Workspace SSO, multi-rep sync, and an embedded Twilio WebRTC softphone with automated transcripts unified alongside Google Meet.
-2. **Pre-CRM web analytics and offer capture.** Google Analytics 4 across the Identity Wall and web-to-CRM form capture routing qualified inbound buyers directly into the pipeline.
-3. **Content engine and media bank.** Cloudflare R2 storage for 1:1 sales cards, proof assets, weekly technical webinars, and a closed buyer objection loop turning recurring call objections into weekly content.
-4. **Enrichment, unit economics, and parity-gated scale.** Integrated lead enrichment, billing and GPU COGS joins tracking `LTGP:CAC > 3:1` across a four-dimension breakdown (segment, company size, use case, and channel), and agent workflows gated strictly on matching human output parity.
+1. **Hosted multi-user Command Center and phone.** Google Workspace SSO, multi-rep sync, and an embedded Twilio WebRTC softphone with automated transcripts unified alongside Google Meet and OBS call ingest.
+2. **Pre-CRM web analytics and offer capture.** Website event telemetry and web-to-CRM form capture routing qualified inbound buyers directly into the pipeline to unlock the 31 metrics currently awaiting telemetry instrumentation.
+3. **Provisioned social publishing and Cloudflare R2 media bank.** Provisioning OAuth credentials for LinkedIn, X, YouTube, and Resend plus R2 storage for 1:1 sales cards, proof assets, and weekly technical webinars connected to the shipped Marketing Studio engine.
+4. **Product usage, unit economics, and parity-gated scale.** Joining platform usage and unit economics across a four-dimension breakdown (segment, company size, use case, and channel), and gating every automated workflow strictly on matching human output parity.
 
-The business unit executes this Theory of Constraints operating process and custom stack toward **$1M ARR for Subconscious.dev**.
+The business unit executes this Theory of Constraints operating process and custom stack for Subconscious.dev.
 
 ## Skills I taught myself
 
@@ -157,7 +182,7 @@ The business unit executes this Theory of Constraints operating process and cust
 
 ## Result
 
-In under five weeks from joining Subconscious on $0 SaaS budget, I built the GTM business unit and its full software stack in-house while running ~168 solo outbound touches/week. Starting from a 48-hour v0.01 Rust + Three.js CRM, the system now spans 3,481 commits, 490.8k lines of Rust (including the 70.9k-line pure-Rust `gtm-checks` verifier) with 0.005 ms p95 lookups, 65.2k lines of TypeScript and CSS, 168 SQL migrations, 65 TLA+ models, 470 formal binding tests, a 7-workspace Command Center (Operations, CRM, Signals, Outbound, Marketing Studio, Analytics, and WBR) with a Fork-and-Converge 3D funnel, live 3D Factory view, Mega-Complex Operating Map, and drag-and-drop WBR `LayoutBuilder`, a 144-metric Medallion OLAP pipeline with a pure-Rust SVG/HTML chart engine, frozen 56-slide automated WBR exporter (81 charts), and row-level Voice of the Customer marts, plus an 8-stage Content Engine with native social publishing and Remotion rendering, detached outbound autopilot with 339x faster warm Gmail batch sync and >100x faster two-way Notion delta sync, isolated self-hosted CI, and autonomous multi-seat incident recovery. The build is active now, ramping outbound to 400 touches/week and 40 discovery calls/week toward $1M ARR for Subconscious.dev.
+In under five weeks from joining Subconscious on $0 SaaS budget, I built and operated the GTM business unit solo while scaling outreach from 179 manual touches in week one to 445 acquisition outbound touches (513 total 1:1 GTM touches) reaching 362 unique individuals across 363 companies in week five (214% of solo weekly quota, exceeding the 400/week two-person team touch plan on a single Gmail mailbox). Across the full window since November 10, I logged 1,191 outbound touches reaching 463 unique people across 405 companies, curated 1,967 accounts and 5,062 contacts, coded 56 Voice of the Customer observations, harvested 182 research signals, built 59 content assets, audited 50 competing providers, and iterated a 53-slide operating plan across 47 revisions, all without paid CRM, sequencer, or enrichment tools and while social APIs, external web and product telemetry (31 of 144 metrics), and hosted multi-user access remain limited. Starting from a 48-hour v0.01 Rust + Three.js CRM, the supporting stack now spans 3,481 commits, 490.8k lines of Rust (including the 70.9k-line pure-Rust `gtm-checks` verifier) with 0.005 ms p95 lookups, 65.2k lines of TypeScript and CSS, 168 SQL migrations, 65 TLA+ models, 470 formal binding tests, a 7-workspace Command Center (Operations, CRM, Signals, Outbound, Marketing Studio, Analytics, and WBR), a 144-metric Medallion OLAP pipeline (113 live) with a frozen 56-slide automated WBR exporter (81 charts), an 8-stage Content Engine, detached outbound autopilot with 339x faster warm Gmail batch sync and >100x faster two-way Notion delta sync, isolated self-hosted CI, and autonomous multi-seat incident recovery.
 
 ## Planned command center and operating slides
 
