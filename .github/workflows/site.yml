@@ -4,17 +4,100 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "Runner target (auto uses vars.CI_RUNNER_MODE)"
+        required: false
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - self-hosted
+          - ubuntu-latest
 
 concurrency:
   group: site-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
 
 jobs:
-  test:
+  test-local:
+    name: Local CI (isolated self-hosted)
+    if: >-
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) &&
+      ((github.event_name == 'workflow_dispatch' && inputs.runner == 'self-hosted') ||
+       ((github.event_name != 'workflow_dispatch' || inputs.runner == 'auto') &&
+        vars.CI_RUNNER_MODE != 'cloud' &&
+        vars.CI_RUNNER_MODE != 'cloud-compact' &&
+        vars.CI_RUNNER_MODE != 'local-only'))
+    runs-on: [self-hosted, linux, omarchy, site]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ensure wasm32 target is installed
+        run: rustup target add wasm32-unknown-unknown
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --exclude site-worker --all-targets -- -D warnings
+      - run: cargo clippy -p site-worker --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo test
+
+  deploy-local:
+    name: Local deploy (isolated self-hosted)
+    needs: test-local
+    # Forked pull requests cannot use repository secrets.
+    if: vars.CLOUDFLARE_DEPLOY == 'true' && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: [self-hosted, linux, omarchy, site]
+    timeout-minutes: 20
+    environment: ${{ github.event_name == 'push' && 'production' || 'preview' }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ensure wasm32 target is installed
+        run: rustup target add wasm32-unknown-unknown
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: cargo install worker-build --version 0.8.6 --locked
+
+      # Production refuses to build while any draft value remains.
+      - name: Build the site for production
+        if: github.event_name == 'push'
+        run: cargo run --release -p site-build -- build --release
+      - name: Deploy to production
+        if: github.event_name == 'push'
+        working-directory: crates/site-worker
+        run: |
+          npx wrangler d1 migrations apply DB --remote
+          npx wrangler deploy
+
+      # A pull request gets its own preview URL. Drafts stay visible and search engines are told to stay away.
+      - name: Build the site for a preview
+        if: github.event_name == 'pull_request'
+        run: cargo run --release -p site-build -- build --noindex
+      - name: Deploy a preview
+        if: github.event_name == 'pull_request'
+        working-directory: crates/site-worker
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          npx wrangler d1 migrations apply DB --remote --config wrangler.preview-migrations.jsonc
+          npx wrangler preview --name "pr-$PR_NUMBER" --message "$PR_TITLE" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  test-cloud:
+    name: Cloud CI fallback (ubuntu-latest)
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.runner == 'ubuntu-latest') ||
+      ((github.event_name != 'workflow_dispatch' || inputs.runner == 'auto') &&
+       (vars.CI_RUNNER_MODE == 'cloud-compact' || vars.CI_RUNNER_MODE == 'cloud'))
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
@@ -27,11 +110,13 @@ jobs:
       - run: cargo clippy -p site-worker --target wasm32-unknown-unknown -- -D warnings
       - run: cargo test
 
-  deploy:
-    needs: test
+  deploy-cloud:
+    name: Cloud deploy fallback (ubuntu-latest)
+    needs: test-cloud
     # Forked pull requests cannot use repository secrets.
-    if: vars.CLOUDFLARE_DEPLOY == 'true' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: vars.CLOUDFLARE_DEPLOY == 'true' && (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment: ${{ github.event_name == 'push' && 'production' || 'preview' }}
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
