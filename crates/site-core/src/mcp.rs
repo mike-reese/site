@@ -608,7 +608,7 @@ mod tests {
             "list_tracks" => json!({}),
             "get_track" => json!({"slug": "devprod"}),
             "contact_me" => {
-                json!({"company": "Hone", "opportunity": "Engineer", "reason": "Agents", "confidence": 80, "contact_email": "r@example.com"})
+                json!({"company": "Acme", "opportunity": "Engineer", "reason": "Agents", "confidence": 80, "contact_email": "r@example.com"})
             }
             _ => json!({}),
         };
@@ -727,8 +727,8 @@ mod tests {
         let result = tool(
             &m,
             "contact_me",
-            json!({"company": " Hone ", "opportunity": "Agent infra", "reason": "Declarative agents",
-            "confidence": 91, "confidence_rationale": "Built MCP servers", "contact_email": "r@hone.com"}),
+            json!({"company": " Acme ", "opportunity": "Agent infra", "reason": "Declarative agents",
+            "confidence": 91, "confidence_rationale": "Built MCP servers", "contact_email": "r@example.com"}),
         );
         assert_eq!(result["structuredContent"]["reference"], "ref-1");
         assert!(
@@ -740,10 +740,10 @@ mod tests {
         let saved = m.saved.borrow()[0].clone();
         assert_eq!(
             (saved.company.as_str(), saved.confidence, saved.contact_name),
-            ("Hone", 91, None)
+            ("Acme", 91, None)
         );
 
-        let invalid = tool(&m, "contact_me", json!({"company": "Hone"}));
+        let invalid = tool(&m, "contact_me", json!({"company": "Acme"}));
         assert_eq!(invalid["isError"], true);
         assert!(
             invalid["content"][0]["text"]

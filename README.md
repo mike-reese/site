@@ -1,83 +1,83 @@
-# site
+# mikereese.dev
 
-My personal site: a text-first portfolio that both people and AI agents can read. The build tool and the server are Rust; Node is used only for Cloudflare's deploy CLI.
+My personal portfolio site, built in Rust for both people and AI agents. Node is used only for Cloudflare's `wrangler` CLI.
 
 ## What it serves
 
-- **Pages:** the home page, one page per project, one per experiment, one per self-study track, and [For agents](/agents/).
-- **Files for agents:** `llms.txt`, `llms-full.txt`, a Markdown copy of every page (add `.md`), `resume.json` in JSON Resume format, JSON-LD in every page, and `data/site.json`.
-- **An MCP server at `/mcp`:** nine read-only tools, plus `contact_me`, which stores a recruiter's request in D1 and emails a notification to Mike. D1 retries failed notifications every five minutes. Every tool is defined once, in `mcp/server.json`.
+- **Horology OS interface:** An interactive systems schematic paired with a Midnight-Cobalt proof inspector, a linear Editorial View (`L`), and a keyboard command palette (`Cmd+K` / `Ctrl+K`), built with upright Newsreader, Schibsted Grotesk, and Azeret Mono typography.
+- **Role-track doors (`/tracks/*`):** Five audience-routed entry pages (`agents`, `fde`, `devprod`, `gtm`, `devrel`) generated from `content/tracks/*.toml`. Each page lists verified proof points, candid honest gaps, three lead projects, interactive demos, and a Markdown dossier (`/tracks/<slug>.md`).
+- **Interactive browser demos (`/demos/*`):** Zero-sign-in deterministic tools you can run in 60 seconds:
+  - `/demos/inference/`: CS-4 vs GB300 calculated roofline explorer paired with measured RTX 5060 Ti TensorRT-LLM trace replays.
+  - `/demos/eval-lab/`: Interactive G001 coding-agent evaluation lab with threshold sliders, aggregation toggles, and a p-hacking simulator against the measured replicate noise floor (`pooled_sd = 0.0301`).
+  - `/demos/merge-train/`: Rust-WASM `O(log B)` speculative merge-train bisection, `LocalCi.tla` mutation counterexamples, and live Ed25519 receipt tamper checks.
+  - `/work/storefront-fitment-filter/#bloom-demo`: In-browser Bloom filter fitment probe over 5,000+ equipment configurations.
+- **Executable MCP server at `/mcp`:** Sixteen typed JSON-RPC 2.0 tools defined once in `mcp/server.json` and executed in a Cloudflare Worker compiled to WebAssembly. Fifteen tools are read-only, including four live Rust-WASM proof tools (`verify_ci_receipt`, `simulate_merge_train`, `query_eval_evidence`, `assess_role_fit`) and two track tools (`list_tracks`, `get_track`). `contact_me` stores recruiter messages in D1 and emails Mike, retrying failed sends automatically.
+- **Machine-readable exports:** `llms.txt`, `llms-full.txt`, a `.md` copy of every page, `resume.json` in JSON Resume v1.0.0 format, Schema.org JSON-LD in every HTML page, and `data/site.json`.
+- **One-command Docker proof container (`docker/local-ci-proof/`):** Runs real `everystate` model checking on `LocalCi.tla` (11 safety invariants catching 17 of 17 injected mutations) and strict Ed25519 deploy receipt verification with 1-byte tamper rejection.
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
-| `content/` | `profile.toml`, one Markdown file per project (`work/`), one folder per experiment group (`experiments/<group>/`, with `group.toml` and one file per experiment), and one Markdown file per self-study track (`self-study/`) |
-| `data/experiments/` | Numbers exported from the experiment harness. Charts and tables are drawn from these. |
-| `mcp/server.json` | The MCP server's name, instructions and tool schemas |
-| `templates/`, `static/` | HTML templates and the stylesheet |
-| `migrations/` | The D1 schema for contact requests |
-| `crates/site-core` | Types, the MCP protocol, search and argument validation, shared by the build and the Worker |
-| `crates/site-build` | Builds `dist/`; also exports an experiment from `tracking.db` |
-| `crates/site-worker` | The Cloudflare Worker (WebAssembly): serves `dist/` and answers `/mcp` |
-| `crates/mcp-check` | Connects with the official Rust MCP client and checks every tool |
+| `content/` | `profile.toml`, project write-ups (`work/`), experiment groups (`experiments/<group>/`), self-study notes (`self-study/`), and role-track definitions (`tracks/*.toml`) |
+| `demos/` | Standalone browser demos copied into `dist/demos/` (`inference/`, `eval-lab/`, `merge-train/`) |
+| `docker/local-ci-proof/` | Self-contained Docker image for `verify-all`, `verify-tla`, and `verify-receipt` checks |
+| `data/experiments/` | Exported experiment measurements (`G001.json`) that drive charts, tables, `/demos/eval-lab/`, and `query_eval_evidence` |
+| `mcp/server.json` | Single source of truth for the 16 MCP tool schemas and server instructions |
+| `templates/`, `static/` | MiniJinja HTML templates (`base.html`, `home.html`, `page.html`, `track.html`, `agents.html`), Horology OS tokens, and styles |
+| `migrations/` | Cloudflare D1 schema for `contact_me` requests |
+| `crates/site-core` | Shared types, MCP JSON-RPC handler, argument validation, search, and pure-Rust proof logic (native and `wasm32-unknown-unknown`) |
+| `crates/site-build` | Static site generator that validates content and writes `dist/` |
+| `crates/site-worker` | Cloudflare Worker (WebAssembly) serving `dist/` and `/mcp` |
+| `crates/merge-train-wasm` | WebAssembly module powering the browser merge-train and Ed25519 demo |
+| `crates/mcp-check` | End-to-end verifier using the official Rust MCP client |
 
-## Work on it
+## Local development
 
 ```sh
-npm install        # once: Cloudflare's wrangler CLI
-npm run dev        # http://localhost:8787, rebuilt on every save
+npm install        # once: installs Cloudflare wrangler
+npm run dev        # http://localhost:8787, rebuilds on save
 ```
 
-`npm run dev` builds into `dist-dev/` with localhost links, runs the Worker with a local D1 database, and rebuilds the site whenever a file in `content/`, `templates/`, `static/`, `data/` or `mcp/` changes. Production builds use `dist/`, so they do not change the pages served by the dev server. Refresh the browser to see a change. A newly added file, such as a new image, is served only after restarting `npm run dev`: wrangler indexes the files when it starts. Rust changes to the Worker rebuild on their own; after changing `site-build` itself, restart `npm run dev`.
+`npm run dev` builds into `dist-dev/` with localhost URLs, runs the Worker against a local D1 database, and rebuilds when files in `content/`, `templates/`, `static/`, `data/`, or `mcp/` change. Production builds write to `dist/`.
 
-Try the MCP server the way a recruiter's agent would:
+Connect an MCP client to your local server:
 
 ```sh
 claude mcp add --transport http mike-reese-local http://localhost:8787/mcp
-npm run check -- http://localhost:8787/mcp --contact     # every tool, with the official Rust MCP client
+npm run check -- http://localhost:8787/mcp --contact
 ```
 
-Other commands:
+Run the local verification suite:
 
 ```sh
-cargo test                                               # core and build tests
-cargo run -p site-build -- build --release               # lists every draft value still to confirm
-NODE_PATH=<dir with playwright> node diagrams/render.cjs # redraws the diagrams in static/img; refuses any that don't fit
+cargo fmt --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test
+cargo build -p site-worker --target wasm32-unknown-unknown
+cargo build -p merge-train-wasm --target wasm32-unknown-unknown --release
+cargo run -p site-build -- build --release
 ```
 
-Experiment data comes from the harness, not from this repo. In `telos-experiment-harness`:
+Run the standalone `local-ci-proof` container:
 
 ```sh
-uv run --extra observer python notebooks/export_findings.py notebooks/findings/G001.yaml \
-    --out ~/Work/Code/Personal/site/data/experiments/G001.json
+docker build -t local-ci-proof docker/local-ci-proof
+docker run --rm local-ci-proof verify-all
 ```
 
-`[[confirm: value]]` marks a draft value. Pages show it highlighted, and `build --release` refuses to run while any remain.
+`[[confirm: value]]` marks any unconfirmed draft value. Drafts render highlighted in dev builds, and `build --release` fails while any remain.
 
-## Ship it
+## Continuous integration
 
-GitHub Actions (`.github/workflows/site.yml`) runs formatting, lints and tests on pushes to main, pull requests within this repository and manual runs. When deployment is enabled, the event selects the environment.
-
-- A push to `main` builds with `--release` and deploys to production. Drafts block the deploy.
-- A pull request from this repository deploys a preview with its own URL, shown in the run summary. Previews show drafts and are not indexed. They use a separate D1 database. A preview contact request may still notify Mike's inbox.
-
-To switch deploys on: finish the Cloudflare steps below, then add the repository secrets `CLOUDFLARE_API_TOKEN` (a token with the "Edit Cloudflare Workers" template plus D1 edit) and `CLOUDFLARE_ACCOUNT_ID`, and set the repository variable `CLOUDFLARE_DEPLOY` to `true`. Forks cannot run jobs on the workstation. Manual runs only run checks.
+`.github/workflows/ci.yml` runs on pushes to `main`, pull requests, and manual dispatches on `ubuntu-latest`. It checks formatting (`cargo fmt --check`), Clippy (`cargo clippy --workspace --all-targets -- -D warnings`), native tests (`cargo test`), both WebAssembly builds (`site-worker` and `merge-train-wasm`), and a full release site build (`cargo run -p site-build -- build --release`). It needs no repository secrets, so forks run the same checks.
 
 ## Deploy to Cloudflare
 
-1. Buy the domain and add it to Cloudflare.
-2. `npx wrangler login`
-3. `cd crates/site-worker && npx wrangler d1 create mike-reese-site`, then put the printed `database_id` in `wrangler.jsonc`.
-4. In Cloudflare Email Service, add and verify `mike.reese1212@gmail.com` as a **Destination Address**. Onboard the site's domain for **Email Sending**. Cloudflare adds the sending DNS records.
-5. `npx wrangler secret put CONTACT_SALT` and enter a long random string. It salts the sender hash behind the daily contact limit.
-6. `npx wrangler secret put CONTACT_FROM` and enter an address on the onboarded domain, such as `contact@your-domain`. The destination is fixed to Mike's verified Gmail address in `wrangler.jsonc`. No mailbox is required for this sender; the notification uses the recruiter's address as `Reply-To`.
-7. Set `site.url` in `content/profile.toml` and confirm every draft value.
-8. `npm run deploy` for the first deploy. After that, pushing to `main` deploys.
-9. Attach the domain to the Worker (Workers → mike-reese-site → Settings → Domains & Routes).
-10. Send a real `contact_me` request and check that the email arrived, including the spam folder. Check `npm run contacts` for its status.
-11. In Cloudflare **AI Crawl Control**, allow the AI search and agent crawlers.
-
-For previews, create `mike-reese-site-preview` in D1 and put its ID in both `wrangler.jsonc` and `wrangler.preview-migrations.jsonc`. Apply its schema with `npx wrangler d1 migrations apply DB --remote --config wrangler.preview-migrations.jsonc`. Set `CONTACT_SALT` and `CONTACT_FROM` in the Previews Base with `npx wrangler preview base-config secret put NAME` for each name. New previews inherit these secrets; existing previews need their own update. Preview deployments use the separate database and the same verified email destination.
-
-Read contact requests with `npm run contacts`. Check `npm run contacts:pending` for delayed notifications. `pending` means another attempt is scheduled; `accepted` means Email Service accepted the send, not that the message appeared in the inbox. A temporary email error delays retries by 5 minutes, then 15 minutes, then 60 minutes between further attempts. Existing D1 requests from before the email migration have status `legacy` and are not sent again. A send that succeeds immediately before its D1 status update fails may produce a duplicate notification; the reference in the subject identifies it.
+1. Add the domain in Cloudflare and sign in with `npx wrangler login`.
+2. Create the D1 database (`cd crates/site-worker && npx wrangler d1 create mike-reese-site`) and set `database_id` in `wrangler.jsonc`.
+3. Verify the destination address and onboard the sending domain in Cloudflare Email Service.
+4. Set `CONTACT_SALT` and `CONTACT_FROM` with `npx wrangler secret put`.
+5. Set `site.url` in `content/profile.toml`, confirm all draft markers, and run `npm run deploy`.
+6. Attach the custom domain to the `mike-reese-site` Worker and allow AI crawlers in Cloudflare AI Crawl Control.
+7. Send a test `contact_me` call and inspect status with `npm run contacts` or `npm run contacts:pending`.

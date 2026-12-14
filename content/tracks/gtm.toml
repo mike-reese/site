@@ -1,0 +1,31 @@
+order = 4
+title = "Revenue Systems & Automated GTM Engineering"
+headline = "$0-SaaS Rust Medallion GTM core, entity graphs, and +99% conversion commerce systems"
+audience = "GTM engineering, revenue systems, and technical growth teams"
+summary = "Detached $0-SaaS Rust and SQLite WAL Medallion GTM kernel (132.6 touches/hr solo outbound throughput, typed SourceAdapter ingestion, agent-to-SQL telemetry) paired with a 25M-node equipment graph and storefront systems that scaled Attachments King to $4.25M ARR."
+lead_projects = [
+  "subconscious-gtm",
+  "compatibility-engine",
+  "storefront-fitment-filter",
+]
+lead_demos = [
+  "/work/storefront-fitment-filter/#bloom-demo",
+  "/agents/",
+]
+suppressed_topics = [
+  "Linux bubblewrap sandboxing",
+  "TLA+ mutation testing internals",
+  "Z3 SMT theorem proofs",
+]
+proof_points = [
+  "Built and ran Subconscious's GTM business unit on a $0 SaaS budget using a Rust and SQLite WAL Medallion OLAP core (Bronze, Silver, Gold, Marts) with typed SourceAdapter ingestion and agent-to-SQL telemetry.",
+  "Scaled solo outbound from 179 manual touches in week 1 to 484 card touches in 3.65 human hours in week 5 (132.6 touches/hr), beating the 400/week two-person plan solo.",
+  "Built Matchpoint Intelligence's 25M-node, 100M-edge AWS Neptune entity graph and OIDC identity plumbing covering 230+ heavy-equipment manufacturers.",
+  "Rebuilt Attachments King's Shopify storefront with per-product Bloom fitment filters, lifting month-1 online sales 99% to $245K while scaling the company to $4.25M bootstrapped ARR with a team of 5.",
+]
+gaps = [
+  "Prefers building owned Rust, Python, and SQL revenue systems over administering legacy Salesforce or Marketo point-and-click stacks.",
+  "Small-team operator and builder (1 to 5 people) rather than a large RevOps org manager.",
+  "About 3 years of verified full-time SWE tenure (2024 to 2026) alongside founder and commercial operating experience.",
+]
+resume_url = "/static/resume/Mike_Reese_Master_Resume.pdf"

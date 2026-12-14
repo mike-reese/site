@@ -156,7 +156,7 @@ mod tests {
     }
 
     fn valid() -> Value {
-        json!({"company": "Hone", "opportunity": "Agent infrastructure engineer", "reason": "Long-running agents",
+        json!({"company": "Acme", "opportunity": "Agent infrastructure engineer", "reason": "Long-running agents",
                "confidence": 82, "contact_email": "recruiter@example.com"})
     }
 

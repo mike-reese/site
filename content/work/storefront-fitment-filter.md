@@ -29,7 +29,20 @@ Machines live in Shopify as metaobjects, backed by a serverless AWS CDK, Lambda,
 - IndexedDB caches product metadata locally and refreshes only products whose records changed;
 - the selected machine persists across sessions, renders fit badges on product cards and detail pages, and travels through the cart and Checkout UI extensions onto the completed order.
 
-<figure class="video"><iframe src="https://www.loom.com/embed/10ae61e11f6b42d08663fbf901daa13a" title="The storefront user flow" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe><figcaption>The shopper's flow: choose a machine, see fit on every product, filter to what fits, and check out with the machine on the order.</figcaption></figure>
+<figure class="video" id="loom-walkthrough">
+  <div style="background:#12161D;color:#F1F3F8;border:1px solid #2A3242;border-radius:12px;padding:1.25rem 1.4rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+    <div>
+      <div style="font-family:var(--mr-font-mono);font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;color:#5889FF;margin-bottom:0.35rem;">RECORDED WALKTHROUGH · LOOM</div>
+      <div style="font-weight:600;font-size:1rem;color:#F1F3F8;">Storefront fitment filter user flow</div>
+      <div style="font-size:0.86rem;color:#9099AD;margin-top:0.2rem;">Choose a machine, see fit on every product, filter to what fits, and carry the machine into checkout.</div>
+    </div>
+    <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+      <button type="button" onclick="const host=this.closest('figure');host.innerHTML='<iframe src=&quot;https://www.loom.com/embed/10ae61e11f6b42d08663fbf901daa13a&quot; title=&quot;The storefront user flow&quot; allow=&quot;fullscreen; picture-in-picture&quot; allowfullscreen style=&quot;width:100%;aspect-ratio:16/9;border:0;border-radius:12px;&quot;></iframe><figcaption>The shopper flow: choose a machine, see fit on every product, filter to what fits, and check out with the machine on the order.</figcaption>';" style="background:#C80828;color:#F1F3F8;border:1px solid #C80828;border-radius:8px;padding:0.55rem 0.95rem;font-weight:600;font-size:0.84rem;cursor:pointer;">Play embedded video</button>
+      <a href="https://www.loom.com/share/10ae61e11f6b42d08663fbf901daa13a" target="_blank" rel="noopener noreferrer" style="background:#1A202B;color:#F1F3F8;border:1px solid #2A3242;border-radius:8px;padding:0.55rem 0.95rem;font-size:0.84rem;text-decoration:none;">Open on Loom</a>
+    </div>
+  </div>
+  <figcaption>The shopper's flow: choose a machine, see fit on every product, filter to what fits, and check out with the machine on the order.</figcaption>
+</figure>
 
 <section id="bloom-demo" class="horology-embed" aria-label="Interactive Bloom-filter and physics-margin demo">
   <p>Loading interactive 5,000-item Bloom-filter and physics-margin bench...</p>

@@ -1,7 +1,9 @@
 //! The machine-readable files: llms.txt, llms-full.txt, resume.json, JSON-LD, sitemap, robots.
 
+use std::collections::BTreeMap;
+
 use serde_json::{Value, json};
-use site_core::{ServerSpec, Site};
+use site_core::{ServerSpec, Site, Track};
 
 use crate::markup::unmark;
 
@@ -84,6 +86,18 @@ pub fn llms_txt(site: &Site, spec: &ServerSpec) -> String {
             ));
         }
     }
+    if !site.tracks.is_empty() {
+        s.push_str("\n## Role tracks\n\n");
+        for track in &site.tracks {
+            s.push_str(&format!(
+                "- [{}]({}) ({}): {}\n",
+                track.title,
+                track.markdown_url,
+                unmark(&track.audience),
+                unmark(&track.headline)
+            ));
+        }
+    }
     s.push_str("\n## Experience\n\n");
     for r in &p.experience {
         let when = match (&r.start, &r.end) {
@@ -128,7 +142,11 @@ pub fn mcp_section(site: &Site, spec: &ServerSpec) -> String {
 }
 
 /// All content in one Markdown file, for agents that read a whole site at once.
-pub fn llms_full(site: &Site, spec: &ServerSpec) -> String {
+pub fn llms_full(
+    site: &Site,
+    spec: &ServerSpec,
+    track_overrides: &BTreeMap<String, BTreeMap<String, String>>,
+) -> String {
     let p = &site.profile;
     let mut s = llms_txt(site, spec);
     s.push_str("\n## Skills\n\n");
@@ -172,6 +190,65 @@ pub fn llms_full(site: &Site, spec: &ServerSpec) -> String {
             entry.stack.join(", "),
             entry.markdown
         ));
+    }
+    let empty_overrides = BTreeMap::new();
+    for track in &site.tracks {
+        let overrides = track_overrides.get(&track.slug).unwrap_or(&empty_overrides);
+        s.push_str(&format!("\n---\n\n{}", track_markdown(site, track, overrides)));
+    }
+    s
+}
+
+/// Markdown representation for a single role track (`/tracks/<slug>.md` and `llms-full.txt`).
+pub fn track_markdown(site: &Site, track: &Track, summary_overrides: &BTreeMap<String, String>) -> String {
+    let mut s = format!(
+        "# {}\n\n> {}\n\nAudience: {}\nURL: {}\nRésumé: {}\n\n{}\n",
+        track.title,
+        unmark(&track.headline),
+        unmark(&track.audience),
+        track.url,
+        track.resume_url,
+        unmark(&track.summary),
+    );
+    if !track.proof_points.is_empty() {
+        s.push_str("\n## Proof points\n\n");
+        for point in &track.proof_points {
+            s.push_str(&format!("- {}\n", unmark(point)));
+        }
+    }
+    if !track.lead_projects.is_empty() {
+        s.push_str("\n## Lead projects\n\n");
+        for slug in &track.lead_projects {
+            if let Some(p) = site.work.iter().find(|w| &w.slug == slug) {
+                let summary = summary_overrides.get(&p.slug).map(String::as_str).unwrap_or(&p.summary);
+                s.push_str(&format!(
+                    "- [{}]({}) ({} · {}): {}\n",
+                    p.title,
+                    p.markdown_url,
+                    p.org,
+                    p.period,
+                    unmark(summary)
+                ));
+            }
+        }
+    }
+    if !track.lead_demos.is_empty() {
+        s.push_str("\n## Interactive demos\n\n");
+        for demo in &track.lead_demos {
+            s.push_str(&format!("- <{demo}>\n"));
+        }
+    }
+    if !track.gaps.is_empty() {
+        s.push_str("\n## Honest gaps\n\n");
+        for gap in &track.gaps {
+            s.push_str(&format!("- {}\n", unmark(gap)));
+        }
+    }
+    if !track.suppressed_topics.is_empty() {
+        s.push_str("\n## Kept off this track\n\n");
+        for topic in &track.suppressed_topics {
+            s.push_str(&format!("- {}\n", unmark(topic)));
+        }
     }
     s
 }

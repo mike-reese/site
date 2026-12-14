@@ -78,7 +78,8 @@ fn writes_every_page_and_machine_readable_file() {
                 .count()
         })
         .unwrap_or(0);
-    assert_eq!(sitemap.matches("<loc>").count(), 19 + demo_pages);
+    assert_eq!(site.tracks.len(), 5);
+    assert_eq!(sitemap.matches("<loc>").count(), 19 + site.tracks.len() + demo_pages);
     assert_eq!(site.self_study.len(), 2);
     for s in &site.self_study {
         assert!(read(&out, &format!("self-study/{}/index.html", s.slug)).contains(&s.title));
@@ -849,4 +850,91 @@ fn demos_directory_is_copied_and_listed_in_sitemap() {
             "sitemap missing demo {slug}"
         );
     }
+}
+
+#[test]
+fn role_tracks_render_pages_markdown_llms_sitemap_and_mcp() {
+    let (_dir, out) = built();
+    let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
+    let slugs: Vec<&str> = site.tracks.iter().map(|t| t.slug.as_str()).collect();
+    assert_eq!(slugs, ["agents", "fde", "devprod", "gtm", "devrel"]);
+
+    // MCP resolve_tracks uses the TOML-backed tracks from site.json as single source of truth.
+    let resolved = site_core::proof::resolve_tracks(&site);
+    assert_eq!(resolved.len(), 5);
+    assert_eq!(
+        resolved[0].lead_projects,
+        ["loop-harness", "experiment-harness", "subconscious-gtm"]
+    );
+
+    let llms = read(&out, "llms.txt");
+    let full = read(&out, "llms-full.txt");
+    let sitemap = read(&out, "sitemap.xml");
+    assert!(llms.contains("## Role tracks"));
+
+    for track in &site.tracks {
+        let html = read(&out, &format!("tracks/{}/index.html", track.slug)).replace("&#x2f;", "/");
+        let md = read(&out, &format!("tracks/{}.md", track.slug));
+        assert!(html.contains(&track.title), "{} html missing title", track.slug);
+        assert!(
+            html.contains("Download Résumé (PDF)"),
+            "{} html missing resume CTA",
+            track.slug
+        );
+        assert!(
+            html.contains("HONEST GAPS"),
+            "{} html missing honest gaps card",
+            track.slug
+        );
+        assert!(
+            html.contains("MEASURED PROOF POINTS"),
+            "{} html missing proof points card",
+            track.slug
+        );
+        for proj_slug in &track.lead_projects {
+            assert!(
+                html.contains(&format!("/work/{proj_slug}/")),
+                "{} html missing lead project {proj_slug}",
+                track.slug
+            );
+        }
+        assert!(md.starts_with(&format!("# {}", track.title)));
+        assert!(md.contains("## Proof points"));
+        assert!(md.contains("## Honest gaps"));
+        assert!(
+            llms.contains(&format!("/tracks/{}.md", track.slug)),
+            "llms.txt missing track {}",
+            track.slug
+        );
+        assert!(
+            full.contains(&format!("# {}", track.title)),
+            "llms-full.txt missing track {}",
+            track.slug
+        );
+        assert!(
+            sitemap.contains(&format!("<loc>https://mikereese.dev/tracks/{}/</loc>", track.slug)),
+            "sitemap missing track {}",
+            track.slug
+        );
+    }
+
+    // Agents track strictly omits cold outbound touch counts.
+    let agents_html = read(&out, "tracks/agents/index.html");
+    let agents_md = read(&out, "tracks/agents.md");
+    assert!(!agents_html.to_lowercase().contains("484 card touches"));
+    assert!(!agents_md.to_lowercase().contains("484 card touches"));
+
+    // Invalid lead_projects slug must fail the build.
+    let (dir, copy) = copy_site();
+    let track_file = copy.join("content/tracks/agents.toml");
+    let broken = std::fs::read_to_string(&track_file)
+        .unwrap()
+        .replace(r#""loop-harness""#, r#""nonexistent-project""#);
+    std::fs::write(&track_file, broken).unwrap();
+    let result = run(&copy, &dir.path().join("dist"), false);
+    assert!(!result.status.success());
+    assert!(
+        String::from_utf8_lossy(&result.stderr)
+            .contains("lead project `nonexistent-project` names no file in content/work/")
+    );
 }

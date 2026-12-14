@@ -1,0 +1,35 @@
+order = 5
+title = "Developer Experience, Inference & Technical Advocacy"
+headline = "Runnable browser demos, open inference benchmarks, and an executable MCP server"
+audience = "Developer relations, technical education, and developer experience teams"
+summary = "Technical writing backed by runnable artifacts: open inference and ML practice repositories with CS-4 vs GB300 and HTML explainers, a 1-to-N 16-platform Content Engine, live browser WASM demos, and an open Cloudflare Worker MCP server with 16 callable tools."
+lead_projects = [
+  "experiment-harness",
+  "subconscious-gtm",
+  "local-ci",
+]
+lead_demos = [
+  "/demos/inference/",
+  "/demos/eval-lab/",
+  "/demos/merge-train/",
+  "/agents/",
+]
+suppressed_topics = [
+  "Private-repository walls without runnable artifacts",
+  "Internal GTM pipeline jargon",
+]
+proof_points = [
+  "Published open inference-engineering and AI/ML practice repositories with 108 tests, interactive CS-4 vs GB300 roofline explainers, and measured RTX 5060 Ti TensorRT-LLM trace replays.",
+  "Built a 1-to-N, 16-platform Content Engine inside Subconscious that grew weekly output from 7 to 23 posts/week with structured component reuse and QA gates.",
+  "Shipped a live Cloudflare Worker WASM MCP server at /mcp with 16 executable JSON-RPC tools alongside OpenAPI/MCP developer interfaces and zero-sign-in browser demos.",
+  "Published honest null results across 21 preregistered Docker evaluations (G001) and a one-command Docker proof container so engineers can verify every claim locally.",
+]
+gaps = [
+  "No prior formal Developer Advocate title or conference keynote speaking circuit yet.",
+  "Inference engineering depth comes from active single-GPU self-study (RTX 5060 Ti, TensorRT-LLM) rather than multi-year multi-node serving ownership.",
+  "About 3 years of verified full-time SWE tenure (2024 to 2026). Strongest when pairing technical writing directly with shipped code.",
+]
+resume_url = "/static/resume/Mike_Reese_Master_Resume.pdf"
+
+[lead_project_summaries]
+subconscious-gtm = "Built a 1-to-N, 16-platform Content Engine with structured component reuse, QA gates, and publishing workflows that grew output from 7 to 23 posts/week."

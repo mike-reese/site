@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 use minijinja::{Environment, Value as Jv, path_loader};
 use serde_json::{Value, json};
-use site_core::{Experiment, ExperimentGroup, Files, Project, Site, StudyEntry, server_spec};
+use site_core::{Experiment, ExperimentGroup, Files, Project, Site, StudyEntry, Track, server_spec};
 
 use crate::content::Content;
 
@@ -135,7 +135,12 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
     let llms = outputs::llms_txt(&site, &spec);
     write("index.md", &llms)?;
     write("llms.txt", &llms)?;
-    write("llms-full.txt", &outputs::llms_full(&site, &spec))?;
+    let track_overrides: BTreeMap<String, BTreeMap<String, String>> = content
+        .tracks
+        .iter()
+        .map(|t| (t.slug.clone(), t.meta.lead_project_summaries.clone()))
+        .collect();
+    write("llms-full.txt", &outputs::llms_full(&site, &spec, &track_overrides))?;
 
     for (i, (w, html)) in site.work.iter().zip(&bodies.work).enumerate() {
         let meta = format!("{} · {} · {}", w.org, w.period, w.stack.join(", "));
@@ -301,6 +306,76 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
             ),
         )?;
         sitemap.push(s.url.clone());
+    }
+
+    let all_tracks: Vec<Value> = site
+        .tracks
+        .iter()
+        .map(|t| {
+            json!({
+                "slug": t.slug,
+                "short_label": track_short_label(&t.slug),
+                "title": t.title,
+                "url": t.url,
+            })
+        })
+        .collect();
+    for (t, raw) in site.tracks.iter().zip(&content.tracks) {
+        let lead_projects: Vec<Value> = t
+            .lead_projects
+            .iter()
+            .filter_map(|slug| site.work.iter().find(|w| &w.slug == slug))
+            .map(|w| {
+                let summary = raw
+                    .meta
+                    .lead_project_summaries
+                    .get(&w.slug)
+                    .map(String::as_str)
+                    .unwrap_or(&w.summary);
+                json!({
+                    "slug": w.slug,
+                    "title": w.title,
+                    "headline": w.headline,
+                    "org": w.org,
+                    "period": w.period,
+                    "summary": summary,
+                    "stack": w.stack,
+                    "url": w.url,
+                })
+            })
+            .collect();
+        let lead_demos: Vec<Value> = t.lead_demos.iter().map(|url| demo_card(url)).collect();
+        let track_ld = json!({
+            "@type": "CollectionPage",
+            "name": t.title,
+            "headline": t.headline,
+            "description": markup::unmark(&t.summary),
+            "url": t.url,
+            "about": person,
+        });
+        write(
+            &format!("tracks/{}/index.html", t.slug),
+            &render(
+                "track.html",
+                page(json!({
+                    "title": format!("{} | {}", t.title, site.profile.name),
+                    "description": markup::unmark(&t.summary),
+                    "canonical": t.url,
+                    "markdown_url": t.markdown_url,
+                    "og_type": "website",
+                    "track": t,
+                    "all_tracks": all_tracks,
+                    "lead_projects": lead_projects,
+                    "lead_demos": lead_demos,
+                    "jsonld": outputs::jsonld(track_ld),
+                })),
+            )?,
+        )?;
+        write(
+            &format!("tracks/{}.md", t.slug),
+            &outputs::track_markdown(&site, t, &raw.meta.lead_project_summaries),
+        )?;
+        sitemap.push(t.url.clone());
     }
 
     write(
@@ -537,6 +612,39 @@ fn assemble(root: &Path, content: &Content, base: &str) -> Result<(Site, Bodies)
         });
     }
 
+    let absolutize_path = |path: &str| {
+        let clean = markup::unmark(path);
+        if clean.starts_with("http://") || clean.starts_with("https://") {
+            clean
+        } else if clean.starts_with('/') {
+            format!("{base}{clean}")
+        } else {
+            format!("{base}/{clean}")
+        }
+    };
+    let tracks: Vec<Track> = content
+        .tracks
+        .iter()
+        .map(|t| {
+            let m = &t.meta;
+            Track {
+                slug: t.slug.clone(),
+                title: m.title.clone(),
+                headline: m.headline.clone(),
+                audience: m.audience.clone(),
+                summary: m.summary.clone(),
+                lead_projects: m.lead_projects.clone(),
+                lead_demos: m.lead_demos.iter().map(|d| absolutize_path(d)).collect(),
+                suppressed_topics: m.suppressed_topics.clone(),
+                proof_points: m.proof_points.clone(),
+                gaps: m.gaps.clone(),
+                resume_url: absolutize_path(&m.resume_url),
+                url: format!("{base}/tracks/{}/", t.slug),
+                markdown_url: format!("{base}/tracks/{}.md", t.slug),
+            }
+        })
+        .collect();
+
     let mut site = Site {
         url: base.to_string(),
         profile: content.profile.profile.clone(),
@@ -544,7 +652,7 @@ fn assemble(root: &Path, content: &Content, base: &str) -> Result<(Site, Bodies)
         current_work: content.profile.work.current.clone(),
         experiment_groups,
         self_study,
-        tracks: Vec::new(),
+        tracks,
         resume: Value::Null,
         files,
     };
@@ -558,6 +666,63 @@ fn assemble(root: &Path, content: &Content, base: &str) -> Result<(Site, Bodies)
             self_study: self_study_html,
         },
     ))
+}
+
+fn track_short_label(slug: &str) -> &'static str {
+    match slug {
+        "agents" => "Agents",
+        "fde" => "FDE",
+        "devprod" => "DevProd",
+        "gtm" => "GTM",
+        "devrel" => "DevRel",
+        _ => "Track",
+    }
+}
+
+fn demo_card(url: &str) -> Value {
+    let (kicker, title, description) = if url.ends_with("/demos/inference/") {
+        (
+            "DEMO · TRT-LLM",
+            "Inference Roofline Lab",
+            "CS-4 vs GB300 roofline bounds plus measured RTX 5060 Ti TensorRT-LLM trace replay.",
+        )
+    } else if url.ends_with("/demos/eval-lab/") {
+        (
+            "DEMO · G001",
+            "Preregistered Eval Lab",
+            "Interactive G001 threshold explorer with replicate noise floor and p-hacking toggle.",
+        )
+    } else if url.ends_with("/demos/merge-train/") {
+        (
+            "DEMO · TLA+ & WASM",
+            "Speculative Merge Train",
+            "Rust-WASM O(log B) wave bisection, LocalCi.tla mutation counterexamples, and Ed25519 receipts.",
+        )
+    } else if url.contains("/work/storefront-fitment-filter/#bloom-demo") {
+        (
+            "DEMO · 1e-6 FP",
+            "Bloom Fitment Filter",
+            "In-browser catalog filtering over 5,000+ configurations with live false-positive controls.",
+        )
+    } else if url.ends_with("/agents/") {
+        (
+            "LIVE ENDPOINT · /MCP",
+            "Executable MCP Console",
+            "Run live JSON-RPC 2.0 tool calls against the 16-tool Cloudflare Worker WASM server.",
+        )
+    } else {
+        (
+            "INTERACTIVE DEMO",
+            "Open live artifact",
+            "Inspect the runnable artifact directly in the browser.",
+        )
+    };
+    json!({
+        "kicker": kicker,
+        "title": title,
+        "description": description,
+        "url": url,
+    })
 }
 
 /// Empties `dir` but keeps the directory itself, so `wrangler dev` keeps serving it across rebuilds.

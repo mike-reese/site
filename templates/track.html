@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block main %}
+<style>
+  .track-switcher {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.55rem;
+    margin-bottom: 1.35rem;
+    padding: 0.65rem 0.85rem;
+    background: var(--mr-surface);
+    border: 1px solid var(--mr-rule);
+    border-radius: 12px;
+  }
+  .track-switcher a.is-current {
+    background: var(--mr-ink);
+    border-color: var(--mr-ink);
+    color: var(--mr-dark-ink);
+    font-weight: 500;
+  }
+  .track-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.15rem;
+  }
+  .track-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 36px;
+    padding: 0 0.9rem;
+    border-radius: 8px;
+    background: var(--mr-scarlet);
+    border: 1px solid var(--mr-scarlet);
+    color: var(--mr-dark-ink);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .track-btn-primary:hover {
+    background: var(--mr-scarlet-deep);
+    border-color: var(--mr-scarlet-deep);
+    color: var(--mr-dark-ink);
+  }
+  .track-enamel-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+  .track-enamel-list {
+    margin: 0;
+    padding-left: 1.15rem;
+    display: grid;
+    gap: 0.6rem;
+    font-size: 0.88rem;
+    line-height: 1.54;
+    color: var(--mr-dark-ink);
+  }
+  .track-enamel-list.is-gaps {
+    color: var(--mr-dark-slate);
+  }
+  .track-demo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.85rem;
+  }
+  .track-omitted {
+    margin-top: 2rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--mr-surface);
+    border: 1px solid var(--mr-rule);
+    border-radius: 12px;
+    font-size: 0.85rem;
+    color: var(--mr-slate);
+  }
+  .track-omitted strong {
+    color: var(--mr-ink);
+    font-weight: 600;
+  }
+  @media (max-width: 760px) {
+    .track-enamel-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<article class="doc-article track-page" data-track-slug="{{ track.slug }}">
+  <div class="crumbs"><a href="/">Home</a> / Role track / {{ track.slug }}</div>
+
+  <nav class="track-switcher track-links" aria-label="Switch role track">
+    <span class="subribbon-label">Role doors</span>
+    {% for item in all_tracks %}
+    <a href="{{ item.url }}"{% if item.slug == track.slug %} class="is-current" aria-current="page"{% endif %}>{{ item.short_label }}</a>
+    {% endfor %}
+  </nav>
+
+  <h1>{{ track.title }}</h1>
+  <p class="meta">{{ track.headline }} · Audience: {{ track.audience }}</p>
+  <p class="prose-lead">{{ track.summary | c }}</p>
+
+  <div class="track-header-actions">
+    <a class="track-btn-primary" href="{{ track.resume_url }}">Download Résumé (PDF)</a>
+    <a class="ctrl-btn" href="mailto:{{ profile.email | u }}">Email {{ profile.email | u }}</a>
+    <a class="ctrl-btn" href="{{ track.markdown_url }}"><span class="mono">.md</span> Markdown dossier</a>
+    <a class="ctrl-btn" href="/agents/"><span class="mono">MCP</span> Query via agent</a>
+  </div>
+
+  <section class="agents-console-shell" aria-label="Verified proof points and honest gaps">
+    <div class="inspector-head">
+      <div class="inspector-meta-row">
+        <span class="caliber-stamp">TRACK DOSSIER · {{ track.slug | upper }}</span>
+        <span class="live-badge">
+          <span class="signal-jewel" aria-hidden="true"></span>
+          <span>VERIFIED PROOF + CANDID GAPS</span>
+        </span>
+      </div>
+    </div>
+    <div class="inspector-body">
+      <div class="track-enamel-grid">
+        <div class="enamel-card">
+          <div class="enamel-card-label">
+            <span>MEASURED PROOF POINTS</span>
+            <span class="enamel-cobalt">{{ track.proof_points | length }} ITEMS</span>
+          </div>
+          <ul class="track-enamel-list">
+            {% for point in track.proof_points %}
+            <li>{{ point | c }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="enamel-card">
+          <div class="enamel-card-label">
+            <span>HONEST GAPS &amp; SCOPE LIMITS</span>
+            <span class="enamel-accent">UPFRONT CANDOR</span>
+          </div>
+          <ul class="track-enamel-list is-gaps">
+            {% for gap in track.gaps %}
+            <li>{{ gap | c }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mono-section" id="lead-projects">
+    <h2>Lead projects</h2>
+    <ul class="list">
+      {% for p in lead_projects %}
+      <li class="item">
+        <span class="t"><a href="{{ p.url }}">{{ p.title }}</a><span class="when">{{ p.org }} · {{ p.period }}</span></span>
+        <span class="d">{{ p.summary | c }}</span>
+        {% if p.stack %}<span class="tags">{% for s in p.stack %}<span>{{ s }}</span>{% endfor %}</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% if lead_demos %}
+  <section class="mono-section" id="lead-demos">
+    <h2>Interactive demos</h2>
+    <div class="track-demo-grid">
+      {% for d in lead_demos %}
+      <a class="try-card" href="{{ d.url }}">
+        <span class="try-kicker">{{ d.kicker }}</span>
+        <span class="try-title">{{ d.title }}</span>
+        <span class="try-desc">{{ d.description }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if track.suppressed_topics %}
+  <div class="track-omitted">
+    <strong>Kept off this door:</strong> {{ track.suppressed_topics | join(", ") }}. Full cross-track work remains available on the <a href="/">home index</a> and via <code>list_tracks</code> on <a href="/agents/">/mcp</a>.
+  </div>
+  {% endif %}
+</article>
+{% endblock %}

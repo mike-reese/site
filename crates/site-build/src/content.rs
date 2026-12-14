@@ -1,6 +1,6 @@
-//! Loads `content/`: the profile, one Markdown file per project and per experiment.
+//! Loads `content/`: the profile, projects, experiments, self-study tracks, and role tracks.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
@@ -139,6 +139,33 @@ pub struct GroupPages {
     pub experiments: Vec<Page<ExperimentMeta>>,
 }
 
+#[derive(Deserialize, Clone)]
+pub struct TrackMeta {
+    #[serde(default)]
+    pub order: u32,
+    pub title: String,
+    pub headline: String,
+    pub audience: String,
+    pub summary: String,
+    pub lead_projects: Vec<String>,
+    #[serde(default)]
+    pub lead_project_summaries: BTreeMap<String, String>,
+    #[serde(default)]
+    pub lead_demos: Vec<String>,
+    #[serde(default)]
+    pub suppressed_topics: Vec<String>,
+    #[serde(default)]
+    pub proof_points: Vec<String>,
+    #[serde(default)]
+    pub gaps: Vec<String>,
+    pub resume_url: String,
+}
+
+pub struct TrackFile {
+    pub slug: String,
+    pub meta: TrackMeta,
+}
+
 pub struct Content {
     pub profile: ProfileFile,
     pub work: Vec<Page<ProjectMeta>>,
@@ -146,6 +173,8 @@ pub struct Content {
     pub experiment_groups: Vec<GroupPages>,
     /// In explicit display order, ties by title.
     pub self_study: Vec<Page<StudyMeta>>,
+    /// Audience-routed career tracks, in explicit display order.
+    pub tracks: Vec<TrackFile>,
     /// Every draft marker, as `file:line: value`.
     pub drafts: Vec<String>,
 }
@@ -213,13 +242,65 @@ pub fn load(root: &Path) -> Result<Content> {
             .then_with(|| a.meta.title.cmp(&b.meta.title))
     });
 
+    let tracks = load_tracks(root, &work, &mut drafts)?;
+
     Ok(Content {
         profile,
         work,
         experiment_groups,
         self_study,
+        tracks,
         drafts,
     })
+}
+
+fn load_tracks(root: &Path, work: &[Page<ProjectMeta>], drafts: &mut Vec<String>) -> Result<Vec<TrackFile>> {
+    let dir = root.join("content/tracks");
+    if !dir.exists() {
+        return Ok(Vec::new());
+    }
+    let mut paths: Vec<PathBuf> = std::fs::read_dir(&dir)
+        .context("reading content/tracks")?
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.extension().is_some_and(|x| x == "toml"))
+        .collect();
+    paths.sort();
+
+    let work_slugs: HashSet<&str> = work.iter().map(|p| p.slug.as_str()).collect();
+    let mut seen_slugs = HashSet::new();
+    let mut tracks = Vec::new();
+    for path in paths {
+        let filename = path.file_name().unwrap().to_string_lossy().to_string();
+        let label = format!("content/tracks/{filename}");
+        let text = std::fs::read_to_string(&path).with_context(|| format!("reading {label}"))?;
+        drafts.extend(markup::drafts_in(&label, &text));
+        let meta: TrackMeta = toml::from_str(&text).with_context(|| format!("parsing {label}"))?;
+        let slug = path.file_stem().unwrap().to_string_lossy().to_string();
+        if !seen_slugs.insert(slug.to_ascii_lowercase()) {
+            bail!("{label}: duplicate track slug `{slug}`");
+        }
+        if meta.lead_projects.is_empty() {
+            bail!("{label}: `lead_projects` must name at least one project in content/work/");
+        }
+        for proj in &meta.lead_projects {
+            if !work_slugs.contains(proj.as_str()) {
+                bail!("{label}: lead project `{proj}` names no file in content/work/");
+            }
+        }
+        for proj in meta.lead_project_summaries.keys() {
+            if !meta.lead_projects.contains(proj) {
+                bail!("{label}: `lead_project_summaries` key `{proj}` is not in `lead_projects`");
+            }
+        }
+        tracks.push(TrackFile { slug, meta });
+    }
+    tracks.sort_by(|a, b| {
+        a.meta
+            .order
+            .cmp(&b.meta.order)
+            .then_with(|| a.meta.title.cmp(&b.meta.title))
+    });
+    Ok(tracks)
 }
 
 /// Every experiment lives in a group folder: `content/experiments/<group>/`, holding

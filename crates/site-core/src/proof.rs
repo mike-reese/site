@@ -566,7 +566,7 @@ pub fn query_eval_evidence(
     }
 
     let p_hacking_simulation = if simulate_p_hacking {
-        let best = best_stage.map(|(delta, cond_id, run_id, stage, arm)| {
+        best_stage.map(|(delta, cond_id, run_id, stage, arm)| {
             let sd_multiple = round4(delta / pooled_sd);
             let inside_max_replicate_range = delta <= max_range + 1e-9;
             json!({
@@ -584,8 +584,7 @@ pub fn query_eval_evidence(
                     selected.len()
                 ),
             })
-        });
-        best
+        })
     } else {
         None
     };

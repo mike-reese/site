@@ -2739,15 +2739,47 @@ dialog.cmd-dialog::backdrop {
     padding: 0.45rem 0;
   }
   .ribbon-inner {
-    grid-template-columns: 1fr auto;
-    row-gap: 0.55rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.5rem;
+    column-gap: 0.5rem;
+  }
+  .ribbon-inner > * {
+    min-width: 0;
+  }
+  .ribbon-actions {
+    gap: 0.35rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .ctrl-btn {
+    padding: 0 0.52rem;
+    font-size: 0.72rem;
   }
   .router-shell {
     grid-column: 1 / -1;
     order: 3;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
-    justify-content: space-between;
+    justify-content: flex-start;
+    scrollbar-width: none;
+  }
+  .router-shell::-webkit-scrollbar {
+    display: none;
+  }
+  .router-btn {
+    flex-shrink: 0;
+    padding: 0.34rem 0.72rem;
+  }
+  .schematic-panel {
+    padding-top: 2rem;
+  }
+  .schematic-panel::before {
+    top: 8px;
+    left: 16px;
+    right: auto;
+    font-size: 0.56rem;
   }
   .schematic-canvas {
     grid-template-columns: 1fr;
@@ -2768,6 +2800,19 @@ dialog.cmd-dialog::backdrop {
   .try-grid,
   .closing-enamel {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .brand-loc,
+  .ctrl-kbd {
+    display: none;
+  }
+  .ribbon-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ribbon-actions {
+    justify-content: flex-start;
   }
 }
 
