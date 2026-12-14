@@ -20,9 +20,9 @@ tags = ["MCP", "Hooks", "Skills", "Evals"]
 
 [profile]
 name = "Mike Reese"
-headline = "Systems engineer, applied AI builder, and two-time founder shipping production infrastructure, multi-agent systems, and go-to-market engines from zero."
+headline = "Systems engineer, applied AI builder, and two-time founder shipping verified infrastructure, multi-agent operations, and revenue-generating software from zero."
 about = """
-I build production distributed systems, autonomous agent workflows, and customer-facing products in Rust, Python, TypeScript, and Go. Previously I bootstrapped Attachments King from $0 to $4.25M in annual revenue with over 100% YoY growth every year, founded Matchpoint Intelligence to build a 25M-node physics-based compatibility graph on AWS and a multi-agent refactoring pipeline, and built Subconscious's GTM engineering stack from zero on a $0 SaaS budget. My work centers on first-principles systems design, formal verification, and controlled experiments with honest published results."""
+I build distributed systems, autonomous agent workflows, and customer-facing products in Rust, Python, TypeScript, and Go. I bootstrapped Attachments King from $0 to $4.25M in annual revenue with over 100% YoY growth every year, founded Matchpoint Intelligence to build a 25M-node compatibility graph on AWS and a multi-agent refactoring factory, and ran Subconscious's GTM operation from zero on a $0 SaaS budget. My work centers on first-principles design, formal state-machine verification, and controlled experiments with honest published results."""
 email = "mike.reese1212@gmail.com"
 location = "San Francisco, CA"
 
@@ -43,10 +43,10 @@ org = "Subconscious"
 role = "GTM Engineer"
 start = "2026-11"
 end = "2026-12"
-summary = "Built and operated the GTM business unit and its supporting Rust, SQLite WAL, and TypeScript stack from zero under a strict $0 SaaS budget on one Gmail mailbox."
+summary = "Designed, built, and operated the GTM business unit end to end with $0 in commercial SaaS on one Gmail mailbox, growing outbound volume while cutting human operating time each week."
 highlights = [
-  "Scaled solo outreach from 179 manual touches in week one to 484 card touches in 3.65 human hours in week five (132.6 touches/hr; 1,219 outbound touches across 466 people and 408 companies, exceeding the 400/week two-person plan solo) and grew published content from 7 to 23 posts/week.",
-  "Built a 13-crate Rust and Preact Command Center with 68 TLA+ formal models, 518 binding tests, 0.005 ms p95 SQLite WAL lookups, 339x faster Gmail Batch API sync, an eval-certified local Kev-4B classifier (llama.cpp), a 158-metric Medallion OLAP pipeline, and detached idempotent outbound and content publishing.",
+  "Scaled solo outbound from 179 manual touches in week 1 to 484 card touches in 3.65 human hours in week 5 (132.6 touches/hr; 1,219 outbound touches across 466 people and 408 companies, beating the 400/week two-person plan solo) and grew published content from 7 to 23 posts/week.",
+  "Tied live coding-agent sessions directly to SQL tasks (cg task context and Rex window/block lifecycle) with automatic activity telemetry, paired with 68 TLA+ formal models, 518 binding tests, 0.005 ms p95 SQLite WAL lookups, 339x faster Gmail Batch API sync, an eval-certified local Kev-4B classifier (llama.cpp), and a 158-metric Medallion OLAP pipeline.",
 ]
 
 [[profile.experience]]
@@ -54,11 +54,11 @@ org = "Matchpoint Intelligence"
 role = "Founder"
 start = "2026-02"
 end = "2026-09"
-summary = "Founded a B2B SaaS platform for heavy-equipment fitment intelligence across an 88-repository estate. Owned architecture, AWS infrastructure, outbound sales, contracts, and customer delivery."
+summary = "Founded a B2B SaaS platform for heavy-equipment fitment intelligence. Owned systems architecture, AWS infrastructure, outbound sales, contracts, and customer delivery."
 highlights = [
-  "Invented a physics-based compatibility engine on AWS (Python, CDK, Step Functions, Lambda, ECS Fargate, Amazon Bedrock, DynamoDB, Neptune) scaling to 25M nodes, 100M edges, and 13.99M validated fit edges across 230+ manufacturers with <1 minute single-entity recompute.",
-  "Architected bounded-context client platform services for Cognito multi-tenant JWT/OIDC identity, a Next.js and React portal, DynamoDB CQRS reads, metered Stripe billing, and OpenAPI-generated REST, Streamable HTTP MCP, and CLI access.",
-  "Built an autonomous multi-agent refactoring factory (465 merged work units across ~20 repos at 1B tokens/day) and hosted ~12 agent crews on AWS EKS with Karpenter, Dolt, and Beads (plus 3 merged upstream Go PRs in gastownhall/gascity).",
+  "Built a physics-based compatibility engine on AWS (Python, CDK, Step Functions, Lambda, ECS Fargate, Amazon Bedrock, DynamoDB, Neptune) scaling to 25M nodes, 100M edges, and 13.99M validated fit edges across 230+ manufacturers with under 1 minute single-entity recompute.",
+  "Delivered multi-tenant Cognito JWT/OIDC identity, a Next.js and React portal, DynamoDB CQRS reads, metered billing, and OpenAPI-generated REST, Streamable HTTP MCP, and CLI access.",
+  "Built an autonomous multi-agent refactoring factory (465 merged work units across ~20 repos at 1B tokens/day) and hosted ~12 agent crews on AWS EKS with Karpenter, Dolt, and Beads, shipping 3 merged upstream Go PRs in gastownhall/gascity.",
 ]
 
 [[profile.experience]]
@@ -66,19 +66,19 @@ org = "Attachments King"
 role = "Founder"
 start = "2023-12"
 end = "2026-01"
-summary = "Bootstrapped a heavy-machinery attachment e-commerce business from $0 with zero outside capital, growing >100% YoY every year to $4.25M in annual revenue with a team of 5."
+summary = "Bootstrapped a heavy-machinery attachment e-commerce business from $0 with zero outside capital, growing over 100% YoY every year to $4.25M in annual revenue with a team of 5."
 highlights = [
-  "Hired, trained, and led a team of 5 across sales, operations, and fulfillment while building the technical systems that shifted buyers from phone quotes to self-serve checkout.",
-  "Rewrote the Shopify storefront (Liquid, TypeScript, GraphQL, IndexedDB, Checkout UI extensions, per-product Bloom filters at 1e-6 false-positive rate over 5,000+ configs) paired with a serverless AWS CDK/Lambda/DynamoDB/HMAC proxy, lifting month-1 online sales +99% to $245K and cutting sales-team draft orders 42%.",
+  "Hired, trained, and led a team of 5 across sales, operations, and fulfillment while building the storefront software that moved buyers from phone quotes to self-serve checkout.",
+  "Rewrote the Shopify storefront (Liquid, TypeScript, GraphQL, IndexedDB, Checkout UI extensions, per-product Bloom filters at 1e-6 false-positive rate over 5,000+ configs) backed by an AWS CDK, Lambda, DynamoDB, and HMAC proxy, lifting month-1 online sales +99% to $245K and cutting sales-team draft orders 42%.",
 ]
 
 [[profile.experience]]
 org = "Telos"
 role = "Independent research"
 start = "2026-08"
-summary = "Context management prototypes, formally verified local CI, and controlled coding-agent evaluation harnesses."
+summary = "Controlled coding-agent evaluation, formally verified local CI, and context management prototypes."
 highlights = [
-  "Built isolated Docker experiment harnesses (21 experiments, 27 runs across 6 conditions with mechanical checks, frozen LLM-judge rubrics, and Z3 proofs) and published null results when algebraic specs missed the preset quality margin.",
+  "Built isolated Docker experiment runners (21 preregistered experiments, 27 runs across 6 conditions with mechanical checks, frozen LLM-judge rubrics, and Z3 proofs) and published honest null results when algebraic specs missed the preset quality margin.",
   "Built pure-Rust Local CI with bubblewrap sandboxes, Ed25519 signed receipts, and a speculative git merge-tree merge train verified by 11 TLA+ invariants catching 17 of 17 broken-variant mutations.",
 ]
 

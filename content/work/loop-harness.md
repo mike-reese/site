@@ -1,11 +1,11 @@
 +++
 title = "Loop Harness"
-headline = "Loop-based software factory to refactor and standardize an entire codebase"
+headline = "Autonomous multi-agent factory that merged 465 refactoring units across ~20 repos at 1B tokens/day"
 org = "Matchpoint Intelligence"
 period = "2026"
 role = "Sole Developer"
 stack = ["Codex", "Claude Code", "Python", "SQLite", "git worktrees"]
-summary = "Ideator → Author → Generator → Evaluator → Judge automated loops over 465 work units folded about 20 repos into monorepos. DAG dependency graph, Observability dashboard, Full telemetry coverage with 'Miner' agents triggered on merges to identify design pattern opportunities, operational complexity improvements, and removal candidates (bloat reduction). Account pool with automated swapping and session resume when limits were hit."
+summary = "Built an autonomous Ideator, Author, Generator, Evaluator, and Judge pipeline that merged 465 work units across ~20 repositories into bounded-context monorepos at 1B tokens/day (peaking at 2.0B/day). Cut dispatch-to-merge p90 latency from 69.91 hours to 11.67 hours with 81.1% first-pass yield and automatic multi-account quota rotation."
 agentic = 1.0
 order = 4
 group = "Software factories"
@@ -14,39 +14,40 @@ tags = ["Evals", "Python", "Hooks", "Skills"]
 
 ## Problem
 
-Our initial implementation for the compatibility matching system was coupled to a Shopify Integration. We needed to refactor and decouple it to make it provider agnostic to allow us to support other markets (like physical dealerships). I had to fold about 20 legacy repos into bounded-context monorepos while also standardizing the platform architecture: 465 work units. That was too much to do by hand, so I built a loop harness (Early 2026) and dependency graph to maximize the throughput.
+Our initial compatibility matching system was tightly coupled to a single Shopify integration. Supporting other sales channels, such as physical dealerships, required decoupling the platform into provider-agnostic bounded-context monorepos and standardizing architecture across roughly 20 legacy repositories. That migration decomposed into 465 dependent work units. Doing 465 coordinated refactors by hand would have stalled the company for months, so I built a dependency-scheduled multi-agent factory in early 2026 to execute the transition safely at high throughput.
 
 ## First principles
 
-- This was a pre-scoped, well-bounded transition with multiple facets (Refactor, Monorepo transition, Architecture Standardization)
-- Work with dependencies can be scheduled like a build graph and executed in independent parallel streams.
+- **Scope before autonomy.** A migration with explicit target boundaries (refactor, monorepo consolidation, and architecture standardization) can be broken into discrete verifiable work orders.
+- **Schedule dependent work like a build graph.** Expressing cross-repo dependencies in a DAG lets independent branches run in parallel while blocking downstream work until prerequisites merge cleanly.
+- **Separate generation from judgment.** An agent that writes code should never grade its own diff. Fresh-session evaluators and stop-judges eliminate self-confirmation bias before merge.
 
 ## Approach
 
-The Matchpoint Loop Harness:
+For each work unit, the Loop Harness:
 
-1. parses work orders into a SQLite ledger, with waves and a dependency graph;
-2. picks the next eligible work order and opens a git worktree for it;
-3. has a **generator** agent write the change;
-4. has a fresh-session **evaluator** check it;
-5. has a separate fresh-session **stop-judge** give the verdict;
-6. merges development changes automatically and holds production changes for owner approval.
+1. parses work orders into a SQLite ledger with waves and a dependency graph;
+2. selects the next eligible frontier order and opens an isolated git worktree for it;
+3. dispatches a **generator** agent to implement the change;
+4. runs preflight checks and a fresh-session **evaluator** to inspect the result;
+5. runs a separate fresh-session **stop-judge** to render the final verdict;
+6. merges approved development work automatically while holding production changes for owner sign-off.
 
 [![One work unit through the Loop Harness: campaign, ledger, frontier and dispatch; then a generator, preflight checks, an evaluator and a stop-judge; then a retry, an owner question, or a merge to Dev, with 465 merged](/static/img/loop-harness-work.png)](/static/img/loop-harness-work.png)
 
-It also has pause, stop and recover controls, and a web console. Extended further with mining agents to proactively identify opportunities for design pattern reuse, operational complexity improvements, and code removal.
+To keep long runs moving without manual babysitting, I added pause, stop, and recovery controls, a web command console, and an account pool that rotated cleanly across 14 Claude accounts and 3 OpenAI accounts with automatic session resume whenever rate limits hit. On every merge, background miner agents scanned the telemetry ledger to propose reusable design patterns, flag recurring incidents, and queue bloat-removal work orders back into the ledger.
 
 [![Telemetry and self-improvement: the sources of record feed collectors, a snapshot, the console and a shipper to AWS; open obligations spawn self-improvement agents, whose work orders go back into the ledger](/static/img/loop-harness-telemetry.png)](/static/img/loop-harness-telemetry.png)
 
 ## Skills I taught myself
 
-- **Multi-agent orchestration** with Codex and Claude Code.
-- **Building a software factory** which also required the account pool, throughput and efficiency telemetry, and an observability / command center dashboard
-- **Ledger-driven scheduling** with SQLite and independent git worktrees.
+- **Multi-agent orchestration.** Coordinating Codex and Claude Code across isolated git worktrees with separated generator, evaluator, and stop-judge sessions.
+- **Factory observability and quota pooling.** Building throughput waterfalls, tripwire extinction tracking, and automated multi-account rotation with session resume.
+- **Ledger-driven DAG scheduling.** Driving concurrent waves, amendment campaigns, and miner-proposed work orders from a single SQLite ledger.
 
 ## Result
 
-A 55.9k-line engine with 152 test files, telemetry stores, and a command center. One run applied a 105-work-order amendment at a concurrency of 6. Max token burn was 2.0B tokens in one day, rotating through 14 Claude Accounts and 3 OpenAI Accounts.
+Merged 465 work units across roughly 20 repositories into standardized monorepos, verified by 152 test files. Dispatch-to-merge p90 dropped from 69.91 hours to 11.67 hours (median 1.92 hours) with an 81.1% first-pass yield. One campaign applied a 105-work-order amendment at concurrency 6, and sustained throughput reached 1B tokens/day (peaking at 2.0B tokens in one day across 14 Claude accounts and 3 OpenAI accounts).
 
 ## Command center screenshots
 

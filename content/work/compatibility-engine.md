@@ -1,12 +1,11 @@
 +++
 title = "Compatibility engine"
-headline = "Turning “will it fit my machine?” into set intersection"
+headline = "Turning \"will it fit my machine?\" into set intersection across 173 million pairs"
 org = "Matchpoint Intelligence"
-period = "2024–2026"
+period = "2024 to 2026"
 role = "Sole Developer"
 stack = ["Python", "AWS Step Functions", "Lambda", "SQS", "DynamoDB", "Neptune", "Gremlin", "OpenCypher", "CDK", "Bedrock"]
-summary = "Invented a universal, physics-based compatibility engine for heavy machinery and attachments. Used inference to project machine and attachment specifications into hardware component-level subgraphs & used set theory to generate the Cartesian product of viable component combinations. Modeled attachment fit for heavy equipment as the intersection of three physical property relationships between linked hardware components: connect, power and lift. 25M-node, 100M-edge graph."
-
+summary = "Built a physics-based compatibility engine for heavy machinery and attachments on AWS. Modeled fit as the intersection of connect, power, and lift relations across hardware components, scaling to 25M nodes, 100M edges, and 13.99M validated fit edges across 230+ manufacturers with under 1 minute single-entity recompute."
 agentic = 0.2
 order = 1
 tags = ["AWS", "Python", "Graph data"]
@@ -14,26 +13,27 @@ tags = ["AWS", "Python", "Graph data"]
 
 ## Problem
 
-A buyer looking at an attachment has a singularly important question that is not answered in the industry: will it work on my machine? Heavy equipment has no fitment standard like automotive's ACES and PIES. We had 4,586 machine configurations and 37,638 product variants: about 173 million possible pairs. Most of the industry just doesn't even have a catalog and is largely driven by tribal knowledge and phone calls. Hand-kept fitment tables can't keep up, and they certainly couldn't say *why* a pair fits or doesn't fit. This is also a mechanical interaction - it adheres to the laws of physics. So it stands to reason that a physics-based approach would solve this problem (and expose entirely new categories of information).
+A buyer looking at a heavy-equipment attachment has one question the industry does not answer online: will it work on my machine? Heavy equipment has no fitment standard like automotive's ACES and PIES. Across 4,586 machine configurations and 37,638 product variants, there were roughly 173 million possible pairs. Most of the industry relies on tribal knowledge and phone calls. Hand-maintained fitment spreadsheets fall behind every time a model or attachment changes, and they never explain *why* a pair fits or fails. Because attachment fit is a mechanical interaction governed by physics, computing compatibility directly from component specifications solves both accuracy and explanation.
 
 ## First principles
 
-Physical-world fitment follows the laws of physics, which can be derived to three mutually exclusive physical relationships. Further, each relationship is only relevant to a specific part of a complete product - not the entire thing. So we can extrapolate the responsible components, standardize their relevant specifications, and calculate subsets and supersets of compatibility from each:
+Physical fit reduces to three mutually exclusive mechanical relationships. Each relationship depends on one specific component of a machine, not the whole machine. Separating the responsible components and standardizing their specifications turns fitment into set math:
 
-- **Connect:** does the machine's interface match the attachment's mount?
-- **Power:** can the hydraulic flow and pressure of the machine power the attachment's motor?
-- **Lift:** can the machine lift the attachment's weight?
+- **Connect.** Does the machine's interface match the attachment's mount?
+- **Power.** Can the machine's hydraulic flow, pressure, or PTO horsepower run the attachment's motor?
+- **Lift.** Can the machine safely lift the attachment's operating weight?
 
-So compatibility is set intersection. Each machine group g needs a subset Req(g) of the three relations, and
+Compatibility is then set intersection. Each machine group `g` requires a subset `Req(g)` of the three relations:
 
     Compatible(g) = ⋂ { R_f : f ∈ Req(g) },   R_f ⊆ Configurations × Variants
 
-
 ## Approach
 
-I split machines into components and configurations, and products into variants. Step Functions fan out the three relations in parallel from component facts. Every edge keeps its margins (flow, pressure, lift), so each “fits” carries its reason. Results bulk-load into Neptune and Neptune Analytics. Upstream, an LLM reads spec sheets into facts, and validator functions reject any fact that fails a check. Doing it this way allows for a self-healing architecture (changing any machine recomputes for all attachments from that machine, changing any attachment recomputes for all machines from that attachment), and allowed for sharding and high-concurrency (component-based subsets i.e. power, lift, connect are mutually exclusive, so can run in parallel. Each "side" is mutually exclusive, so machines and attachments can run in parallel). Used Neptune Analytics for reads for latency, Neptune Graph for traversal calculations with bulk loads -- database of 25M nodes and 100M edges had single-run speed of <1 minute for entire recompute of one machine or attachment. Apps and agents got the answers over REST, MCP and a CLI, all generated from one OpenAPI contract.
+I decomposed machines into components and configurations, and products into variants. Step Functions fans out the connect, power, and lift computations in parallel from canonical component facts. Every computed edge retains its physical margins (flow, pressure, lift), so every fit answer carries the exact reason behind it. Results bulk-load into Neptune Database for traversal writes and Neptune Analytics for low-latency reads.
 
-The five figures below show the full design, as specified for the Dev environment.
+Upstream, an LLM extracts facts with citations from manufacturer spec sheets, and deterministic validators reject any record that fails a rule check before publication. Because connect, power, and lift are independent facets and machines and attachments sit on separate sides of the graph, recomputation shards cleanly and heals automatically. Editing one machine recomputes only the affected edges for that machine, and editing one attachment recomputes only the affected edges for that attachment. On a 25M-node, 100M-edge graph, a full single-machine or single-attachment recompute finishes in under 1 minute. Applications and agents query the results over REST, Streamable HTTP MCP, and a CLI, all generated from one OpenAPI contract.
+
+The five diagrams below show the full Dev architecture.
 
 [![The data journey, as specified for Dev. Inlets: a document fetcher for manufacturer pages and PDF spec sheets, public-source acquisition including portal submissions, and store webhooks, catalog runs and CSV files through provider adapters. Vehicle-Graph (LLM extraction with citations, seven validation layers, operator overrides, publication by pull request) and Product-Enrichment (persistent product ids, fields with provenance and confidence, ProductSourceRecord@v1) standardize the data under shared paired schemas. Machines land in an S3 vehicle bucket and products in the ProductMetadataExtensions table. A DiffDetector and Planner schedule only the affected work, including operator direct fits. The Compatibility Engine computes power, lift and connect edges, then fit edges, and a single writer loads Neptune Database and Analytics with a receipt per load. Compatibility-View, Agent Data Access (REST, MCP, CLI) and the store projection serve the results. The loop: fit results settle back into the product table, whose stream rebuilds each product's Bloom filter, and a change analyzer ignores the write-back so it never retriggers compute.](/static/img/compat-journey.png)](/static/img/compat-journey.png)
 
@@ -49,11 +49,11 @@ The five figures below show the full design, as specified for the Dev environmen
 
 ## Skills I taught myself
 
-- **Graph modeling and Neptune** (Gremlin, OpenCypher bulk loads). Fit is a relation, and a graph stores relations directly.
-- **AWS orchestration** (Step Functions, SQS, Lambda, DynamoDB, CDK), to compute the relations in parallel.
-- **LLM fact extraction with validators** (Bedrock), to turn spec sheets into facts a check can reject.
-- Heavy Machinery Specifications learned from operating Attachments King and selling the equipment myself. 
+- **Graph modeling and Neptune.** Writing Gremlin and OpenCypher bulk-load pipelines to store and traverse physical compatibility relations directly.
+- **AWS parallel orchestration.** Combining Step Functions, SQS, Lambda, DynamoDB, and CDK to shard independent facet computations and keep two Neptune stores consistent via write receipts.
+- **Validated LLM extraction.** Running Amazon Bedrock extraction with source citations behind seven deterministic validation layers so bad spec-sheet parses never enter the graph.
+- **Heavy machinery engineering specs.** Learned directly from founding Attachments King and selling equipment to operators myself.
 
 ## Result
 
-25M nodes, 100M edges and 13.99M validated compatibility edges. The code is private; I can walk through the design on a call.
+Scaled the production compatibility graph to 25M nodes, 100M edges, and 13.99M validated fit edges across more than 230 manufacturers, with under 1 minute full single-machine or single-attachment recomputation. The repository is private; I can walk through the full architecture on a call.

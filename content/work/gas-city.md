@@ -1,11 +1,11 @@
 +++
 title = "Gas City on AWS"
-headline = "Running crews of coding agents as always-on infrastructure in AWS"
+headline = "Running ~12 autonomous agent crews as autoscaling EKS infrastructure with 3 merged upstream Go PRs"
 org = "Matchpoint Intelligence"
 period = "2026"
 role = "Sole Developer"
 stack = ["Gas City", "Kubernetes (EKS)", "Karpenter", "AWS CDK", "Beads", "Dolt"]
-summary = "Forked and hosted the Gas City multi-agent runtime on AWS: one EKS cluster per environment, autoscaled with Karpenter, running about 12 agent crews, one per business domain, communicating via EventBridge. Custom agent packs and role definitions, rewrote Gas City, Dolt and Beads integrations to be Kubernetes-native."
+summary = "Hosted the Gas City multi-agent runtime natively on AWS EKS with Karpenter autoscaling, Dolt, and Beads across ~12 domain-scoped agent crews communicating over EventBridge. Diagnosed load-induced runtime failures from production logs and shipped 3 merged upstream Go PRs to gastownhall/gascity."
 agentic = 1.0
 order = 5
 group = "Software factories"
@@ -14,31 +14,31 @@ tags = ["AWS", "Containers", "Python", "Graph data", "Skills"]
 
 ## Problem
 
-Our infrastructure was IaC in AWS. In order for us to respond to the behavior of that infrastructure (orchestration runs, events, etc.) we wanted our Software Factory in the cloud, rather than local, hooked directly into what was actually running.
+Our entire platform ran as Infrastructure as Code in AWS. To let coding agents respond directly to live orchestration failures, runtime events, and downstream regressions, the factory needed to run inside AWS right next to production infrastructure rather than on a laptop. Running multi-agent crews as always-on cloud workloads also exposed durability, scaling, and session-cleanup edge cases in the underlying runtime.
 
 ## First principles
 
-- An agent crew is a workload like any other. It needs isolation, scheduling, autoscaling and durable state.
-- Agents need to be deployed as a layer on top of the infrastructure, not separate from it.
-- Each business domain needs its own specialized processes, which requires its own crew and repositories, and communicate via EventBridge to identify when a downstream error requires an upstream fix.
+- **Treat an agent crew like any other cloud workload.** Every crew needs process isolation, cluster scheduling, elastic autoscaling, and durable state.
+- **Deploy agents alongside the infrastructure they maintain.** Placing crews inside the same AWS event fabric removes manual copy-paste between runtime failures and code fixes.
+- **Scope one crew per business domain.** Each domain owns its repositories and specialized processes, communicating across domain boundaries over EventBridge whenever a downstream error requires an upstream fix.
 
 ## Approach
 
-[Gas City](https://github.com/gastownhall/gascity) is an open-source SDK for multi-agent coding workflows. A mayor plans, worker agents build, a refinery merges, a witness and a deacon watch health, and work items live in Beads. I built the AWS side:
+[Gas City](https://github.com/gastownhall/gascity) is an open-source Go SDK for multi-agent coding workflows where a mayor plans, worker agents build, a refinery merges, a witness and deacon monitor health, and work items live in Beads backed by Dolt. I rewrote the Gas City, Dolt, and Beads integrations to run natively on Kubernetes in AWS:
 
-- one EKS cluster per environment, with Karpenter adding and removing nodes as crews scale;
-- CDK stacks for the network, the platform and the hand-off between them, with an IAM role per service account;
-- jobs that keep each crew's repositories in sync;
-- about 12 “cities”, each bound to one business domain, such as the vehicle graph and the client platform.
+- deployed one EKS cluster per environment with Karpenter provisioning and terminating nodes as agent crews scaled;
+- wrote AWS CDK stacks for networking, platform control, and cross-stack handoffs with least-privilege IAM roles per service account;
+- automated repository sync jobs and custom agent packs for roughly 12 domain-scoped "cities", including the vehicle graph and client platform;
+- wired cross-domain EventBridge routing so a failure in one domain could dispatch a work item to the owning upstream crew.
 
-Running it under load exposed bugs in the runtime itself, which I fixed upstream: for example [#2712](https://github.com/gastownhall/gascity/pull/2712) keeps live session claims during the orphan sweep, and [#2668](https://github.com/gastownhall/gascity/pull/2668) keeps Dolt error details in reaper escalations.
+Running roughly 12 crews under real load exposed race conditions and telemetry gaps in the upstream Go runtime. I traced those failures in cluster logs and shipped 3 merged upstream Go PRs to [gastownhall/gascity](https://github.com/gastownhall/gascity), including [#2712](https://github.com/gastownhall/gascity/pull/2712) (preserving live session claims during orphan sweeps) and [#2668](https://github.com/gastownhall/gascity/pull/2668) (retaining Dolt error details in reaper escalations).
 
 ## Skills I taught myself
 
-- **Kubernetes on AWS** (EKS, Karpenter, IAM roles for service accounts).
-- **Multi-agent runtimes**: roles, work queues and session lifecycles.
-- **Debugging agent systems from their logs**, then fixing the runtime upstream.
+- **Kubernetes on AWS.** Running production EKS clusters with Karpenter node autoscaling and IAM roles for service accounts.
+- **Cloud-native multi-agent runtimes.** Operating role hierarchies, Beads work queues, Dolt-backed state, and EventBridge domain routing in Kubernetes.
+- **Debugging Go agent runtimes in production.** Tracing session-claim races and reaper escalations from cluster logs and landing fixes upstream.
 
 ## Result
 
-About 12 domain crews running on EKS, and fixes merged into Gas City, and an entirely AWS-native software factory with git repos, code changes, and deploys hosted inside AWS itself.
+Operated roughly 12 autonomous domain crews natively on AWS EKS with repositories, code changes, and deployments running inside AWS, and contributed 3 merged Go bug-fix PRs upstream to [gastownhall/gascity](https://github.com/gastownhall/gascity).

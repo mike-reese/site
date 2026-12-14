@@ -1,44 +1,45 @@
 +++
 title = "Storefront fitment filter"
-headline = "Filtering every product by machine fit, inside Shopify's limits"
+headline = "Lifting month-1 online sales 99% by filtering every product for machine fit inside Shopify's limits"
 org = "Attachments King"
 period = "2025"
 role = "Sole Developer"
-stack = ["Shopify Liquid", "Shopify metaobjects and metafields", "JavaScript modules", "Event bus and reducer", "IndexedDB", "Checkout UI extensions"]
-summary = "Let Attachments King shoppers filter every product by their machine, beyond what Shopify's collection pages allow, using a Bloom filter per product carried through to checkout. Online-store sales rose 99% in the first month."
+stack = ["Shopify Liquid", "TypeScript", "GraphQL", "Shopify metaobjects and metafields", "IndexedDB", "Checkout UI extensions", "AWS CDK", "Lambda", "DynamoDB"]
+summary = "Rebuilt Attachments King's Shopify storefront so shoppers filter the full catalog across 5,000+ machine configurations using per-product Bloom filters and carry their chosen machine into checkout. Month-1 online-store sales jumped 99% to $245K while sales-team draft orders dropped 42%."
 agentic = 0.0
 order = 2
 tags = ["Frontend"]
 +++
+
 ## Problem
 
-A shopper picks their machine once and expects to see only what fits it. Shopify's collection pages filter on fields known ahead of time, so they cannot filter the whole catalog by per-machine fit across more than 5,000 machine configurations. Sending the full fitment data to the browser would be large, and it would give the data away.
+A shopper picks their machine once and expects to see only the attachments that fit it. Shopify's collection pages only filter on static fields defined ahead of time, so they cannot filter an entire catalog across more than 5,000 machine configurations. Shipping the raw compatibility matrix to the browser would bloat page weight and expose proprietary fitment data. Without self-serve fitment filtering, buyers had to call the sales team for manual quotes, capping online conversion.
 
 ## First principles
 
-The browser does not need the fitment data. For one chosen machine it needs a yes or no per product: set membership. A Bloom filter answers membership in a few kilobytes and never gives a false “no”. Sized for a one-in-a-million false-positive rate over sets of at most 5,000 machines, a false “yes” is very unlikely, and the fulfillment team sees the machine on every order, so it catches the rare one before shipping.
+The browser never needs the fitment table. For one chosen machine, it only needs a yes-or-no membership check per product. A Bloom filter answers set membership in a few kilobytes and never produces a false negative. Sized for a 1e-6 false-positive rate over sets of up to 5,000 machine configurations, a false positive is almost impossible, and carrying the chosen machine onto the order lets fulfillment verify every shipment before it leaves the warehouse.
 
 ## Approach
 
-Machines live in Shopify as metaobjects. For each product, a pipeline hashes the GIDs of the machines it fits into a Bloom filter, sizes it for the one-in-a-million rate, and writes it to a product metafield. In the theme:
+Machines live in Shopify as metaobjects, backed by a serverless AWS CDK, Lambda, DynamoDB, and HMAC proxy that maintains storefront projections. For each product, the pipeline hashes every compatible machine GID into a Bloom filter sized for the 1e-6 false-positive target and writes it to a product metafield. In the storefront theme:
 
-- a minified Bloom library decodes each product's filter in the browser and tests the chosen machine's GID;
-- an event bus feeds one reducer that holds the collection state, so filtering and sorting run as pure functions over the whole set, not just the loaded page;
-- sorting adds fastest delivery and highest rated, and filtering adds in-stock availability;
-- IndexedDB caches product data and refreshes only the products that changed;
-- the chosen machine persists across sessions, shows as fit badges on product cards and pages, and carries through the cart to checkout, so it appears on the order.
+- a minified Bloom decoder evaluates each product's filter in the browser against the chosen machine's GID;
+- an event bus feeds one reducer holding full collection state, so filtering and sorting run as pure functions over the entire catalog instead of only the current paginated slice;
+- shoppers can sort by fastest delivery or highest rated and filter by in-stock availability;
+- IndexedDB caches product metadata locally and refreshes only products whose records changed;
+- the selected machine persists across sessions, renders fit badges on product cards and detail pages, and travels through the cart and Checkout UI extensions onto the completed order.
 
 <figure class="video"><iframe src="https://www.loom.com/embed/10ae61e11f6b42d08663fbf901daa13a" title="The storefront user flow" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe><figcaption>The shopper's flow: choose a machine, see fit on every product, filter to what fits, and check out with the machine on the order.</figcaption></figure>
 
 ## Skills I taught myself
 
-- **Shopify theme architecture**: Liquid, metaobjects, metafields and checkout UI extensions.
-- **Bloom filters**: sizing bits and hash counts from the set size and the error rate.
-- **Event-driven front-end state**: an event bus, commands and one reducer.
-- **Client-side caching** with IndexedDB.
+- **Shopify theme and checkout engineering.** Liquid, GraphQL, metaobjects, metafields, and Checkout UI extensions.
+- **Probabilistic data structures.** Sizing Bloom filter bit arrays and hash counts from set cardinality and target error rate.
+- **Event-driven front-end state.** Designing an event bus, typed commands, and a single reducer for full-catalog filtering.
+- **Browser persistence and serverless proxying.** Client-side IndexedDB delta caching paired with an HMAC-authenticated AWS Lambda and DynamoDB proxy.
 
 ## Result
 
-In the first month after launch, online-store sales at Attachments King rose 99%, to $245K, while draft orders placed by the sales team fell 42%.
+In the first month after launch at Attachments King, online-store sales rose 99% to $245K while draft orders placed manually by the sales team fell 42%. Self-serve fitment checkout helped scale Attachments King from $0 to $4.25M in bootstrapped annual revenue with over 100% YoY growth every year on a team of 5.
 
 [![Shopify analytics for November 2025 against October 2025: online-store sales $245K, up 99%](/static/img/storefront-online-sales.jpg)](/static/img/storefront-online-sales.jpg)

@@ -1,11 +1,11 @@
 +++
 title = "Local CI, signed receipts, and zero-conflict VCS"
-headline = "Replacing GitHub Actions with a formally verified, bubblewrap-isolated local CI daemon, Ed25519 receipts, offline Git mirrors, and a speculative merge train"
+headline = "Retiring GitHub Actions with bubblewrap-isolated local CI, Ed25519 receipts, and a TLA+-verified merge train"
 org = "Independent / Multi-repo infrastructure"
 period = "2026"
 role = "Sole author"
 stack = ["Rust", "bubblewrap (bwrap)", "systemd", "nftables", "Ed25519 (ring)", "TLA+ (everystate)", "Git (merge-tree)", "btrfs / LUKS2", "sccache"]
-summary = "Built a native Rust local CI coordinator, unprivileged bubblewrap worker fleet, offline Git mirror and bundle manager, and speculative merge train that retired GitHub Actions across four repositories (subconscious-gtm, pstack, choose-greatness, and this site). Root signs immutable Ed25519 receipts pinning exact commits, trees, policies, and sealed deploy digests, formally verified with 11 TLA+ invariants and 17 caught broken-variant mutations in everystate."
+summary = "Built a pure-Rust local CI daemon, unprivileged bubblewrap worker fleet, offline Git mirror manager, and speculative merge train that retired GitHub Actions across four active repositories. Root signs immutable Ed25519 receipts pinning exact commits, trees, policies, and sealed deploy digests, verified by 11 TLA+ invariants catching 17 of 17 broken-variant mutations."
 agentic = 0.35
 order = 3
 tags = ["Rust", "Hooks", "Skills"]
@@ -13,9 +13,9 @@ tags = ["Rust", "Hooks", "Skills"]
 
 ## Problem
 
-Running parallel coding agents across a 540k-line Rust workspace broke hosted CI in two ways at once. Cloud runners spent 10 to 20 minutes per push re-downloading crates and running cold builds, while agents queued behind moving `main` rebases burned hours repeating identical pre-merge checks on branches that never conflicted.
+Running parallel coding agents across a large Rust monorepo broke hosted CI in two ways at once. Cloud runners spent 10 to 20 minutes per push re-downloading crates and running cold builds, while agents queued behind moving `main` rebases burned hours repeating identical pre-merge checks on branches that never conflicted.
 
-Self-hosted GitHub Actions runners fixed cloud latency, but left three structural weaknesses. Any GitHub outage halted local verification, workflow YAML and runner tokens stayed coupled to an external control plane, and concurrent agent worktrees could still race shared Cargo targets or ship artifacts that had been rebuilt outside CI. I wanted one local, offline-capable CI and VCS system that treats every landed commit as an auditable cryptographic fact, never rebuilds during deployment, and scales cleanly across parallel agent worktrees.
+Self-hosted GitHub Actions runners reduced build latency, but left three structural weaknesses. Any GitHub outage halted local verification, workflow YAML and runner tokens stayed coupled to an external control plane, and concurrent agent worktrees could still race shared Cargo targets or deploy artifacts rebuilt outside CI. I wanted one local, offline-capable CI and VCS system that turns every landed commit into a cryptographically signed fact, never rebuilds during deployment, and scales across parallel agent worktrees.
 
 ## First principles
 
@@ -29,7 +29,7 @@ Self-hosted GitHub Actions runners fixed cloud latency, but left three structura
 
 ### Root coordinator, bubblewrap workers, and Ed25519 receipts (`local-ci`)
 
-I built `local-ci` in Rust (`pstack/crates/local-ci`, 7.8k lines of Rust across 15 modules and 62 tests) and retired GitHub Actions workflows across all four active repositories (`subconscious-gtm`, `pstack`, `choose-greatness`, and this site) alongside the legacy Python `ci_guard.py` watcher.
+I built [mike-reese/local-ci](https://github.com/mike-reese/local-ci) in pure Rust (with 62 unit and property tests) and retired GitHub Actions workflows across four active repositories alongside the legacy Python watcher.
 
 The runtime splits privilege strictly across systemd units and Linux namespaces:
 
@@ -47,17 +47,17 @@ To eliminate external VCS fragility while keeping GitHub as a clean replication 
 - **Divergence guards and safe replication.** `divergence` checks local `main` against fetched remote refs offline and blocks replication on any divergence. `push-remote` enforces strict fast-forward pushes with zero force-push paths.
 - **Agent session hooks and escalation.** `hook-post-tool`, `hook-stop`, and `escalate` tie CI verdicts directly into Rex terminal tabs and coding-agent sessions, holding premature task closure until `landed` evidence passes and opening targeted recovery sessions on failure.
 
-### Zero-conflict speculative merge train (`gtm-ci-core` and `gtm-checks`)
+### Zero-conflict speculative merge train
 
-For high-concurrency multi-agent engineering in `subconscious-gtm`, I built a pure-domain speculative merge train (`crates/gtm-ci-core`, 3.4k lines of Rust) paired with landing-queue and receipt verification commands (`crates/gtm-checks`, 8.8k lines of CI and landing-queue modules) and a 500-agent benchmark harness:
+For high-concurrency multi-agent engineering on the GTM workspace, I built a pure-domain speculative merge train paired with landing-queue receipt verification and a 500-agent benchmark suite:
 
-- **Isolated encrypted NVMe storage.** Worktree `CARGO_TARGET_DIR` caches live on a 250 GiB LUKS2 + btrfs NVMe partition (`compress=zstd:1`) for O(1) copy-on-write target clones, physically isolated from the 150 GiB LUKS2 + btrfs CI and read-only `sccache` partition so local builds never corrupt or starve CI.
-- **Immutable ref admission and multi-task stacks.** Workers branch from commits proven by root-signed Ed25519 receipts (`scripts/dev/wt.sh new`) and enqueue clean commits or linear multi-task stacks (`Vec<Member>`, one `Task:` trailer per commit) into immutable refs (`refs/land-queue/admitted/<id>`). The worktree decouples immediately without fighting moving `main`.
-- **Speculative `git merge-tree` waves and `O(log B)` bisection.** A supervised timer (`gtm-merge-train.timer`) orders compatible admissions, coalesces conflict-free waves in memory onto speculative cars (`W_1..W_D`), and advances `main` optimistically for a single isolated post-merge `local-ci` pass. If a wave fails, the train bisects in `O(log B)` steps and reverts only the culprit commit. Production stays pinned to the last sealed healthy bundle via decoupled `pending_seal`, and isolated recovery runs inside zero-sudo `bwrap` sandboxes instead of root chroots.
+- **Isolated encrypted NVMe storage.** Worktree `CARGO_TARGET_DIR` caches live on a 250 GiB LUKS2 and btrfs NVMe partition (`compress=zstd:1`) for O(1) copy-on-write target clones, physically isolated from the 150 GiB LUKS2 and btrfs CI and read-only `sccache` partition so local builds never corrupt or starve CI.
+- **Immutable ref admission and multi-task stacks.** Workers branch from commits proven by root-signed Ed25519 receipts and enqueue clean commits or linear multi-task stacks (one `Task:` trailer per commit) into immutable refs (`refs/land-queue/admitted/<id>`). The worktree decouples immediately without fighting moving `main`.
+- **Speculative `git merge-tree` waves and `O(log B)` bisection.** A supervised timer orders compatible admissions, coalesces conflict-free waves in memory onto speculative cars (`W_1..W_D`), and advances `main` optimistically for a single isolated post-merge `local-ci` pass. If a wave fails, the train bisects in `O(log B)` steps and reverts only the culprit commit. Production stays pinned to the last sealed healthy bundle via decoupled `pending_seal`, and isolated recovery runs inside zero-sudo `bwrap` sandboxes instead of root chroots.
 
 ### Formal verification (`LocalCi.tla` and `everystate`)
 
-I specified the coordinator lifecycle and sandbox cache model in `verification/local-ci/LocalCi.tla` (466 lines) and checked it with `everystate` 0.4.1 under a hard state-space ceiling (`6,053` generated states, `2,011` distinct states with deadlock checking enabled):
+I specified the coordinator lifecycle and sandbox cache model in `LocalCi.tla` and checked it with `everystate` 0.4.1 under a hard state-space ceiling (`6,053` generated states, `2,011` distinct states with deadlock checking enabled):
 
 | Property ID | Invariant enforced | Embedded broken variants caught |
 |---|---|---|
@@ -73,15 +73,15 @@ I specified the coordinator lifecycle and sandbox cache model in `verification/l
 | `V-10` | Smart diff-routed landed checks run only when `prior_sha` holds a same-policy root-signed sealed `Passed` receipt. | `V-10a` |
 | `V-11` | Carrying forward sealed deploy artifacts requires a valid prior same-policy sealed pass and monotonic deploy classification. | `V-11a` |
 
-`verify.sh --check-broken --audit-verifiers` auto-discovers all 17 broken variants, confirms `everystate` catches each mutation on its exact V-id, and runs four bound Rust tests covering 128 generated job/target/env inputs and live `bwrap` + `cargo build --offline` cache reuse (`5 pass, 17 caught, 0 FAIL` in 13 seconds).
+`verify.sh --check-broken --audit-verifiers` auto-discovers all 17 broken variants, confirms `everystate` catches each mutation on its exact V-id, and runs four bound Rust tests covering 128 generated job, target, and env inputs plus live `bwrap` and `cargo build --offline` cache reuse (`5 pass, 17 caught, 0 FAIL` in 13 seconds).
 
 ## Skills I taught myself
 
-- **Linux sandboxing and systemd hardening.** Combining `bubblewrap` user/mount/PID namespaces, `nftables` netguards, systemd slices, `ProtectSystem=strict`, `NoExecPaths`, and capability stripping so untrusted build steps run safely on a local workstation without Docker overhead.
+- **Linux sandboxing and systemd hardening.** Combining `bubblewrap` user, mount, and PID namespaces, `nftables` netguards, systemd slices, `ProtectSystem=strict`, `NoExecPaths`, and capability stripping so untrusted build steps run safely locally without Docker overhead.
 - **Cryptographic build attestation.** Signing canonical JSON receipt payloads with Ed25519 (`ring`), separating build workers from signing authority, and verifying sealed binary and web bundle SHA-256 digests at deploy time.
 - **Formal state-machine modeling for infrastructure.** Applying tagged-sum sub-models, bisimilar summary state, and automated mutation auditing (`everystate`) to keep a full CI lifecycle and sandbox cache model inside 6,053 generated states.
-- **High-concurrency Git internals and speculative merge trains.** Immutable admission refs, in-memory `git merge-tree` wave coalescing, `O(log B)` failure bisection, offline mirror/bundle verification, and CoW btrfs NVMe build-target isolation.
+- **High-concurrency Git internals and speculative merge trains.** Immutable admission refs, in-memory `git merge-tree` wave coalescing, `O(log B)` failure bisection, offline mirror and bundle verification, and CoW btrfs NVMe build-target isolation.
 
 ## Result
 
-Retired GitHub Actions across all four active repositories (`subconscious-gtm`, `pstack`, `choose-greatness`, and this personal site), replacing hosted CI with 20.0k lines of pure-Rust local CI, offline VCS, and merge-train infrastructure (`7.8k` lines in `local-ci`, `3.4k` lines in `gtm-ci-core`, and `8.8k` lines of CI and landing-queue checks in `gtm-checks`). Every landed commit on `main` now produces a root-signed Ed25519 receipt backed by bubblewrap sandboxes, warm canonical Cargo and `sccache` caches, encrypted offline Git mirrors, and a formal TLA+ model verifying 11 invariants and catching all 17 broken-variant mutations in 13 seconds.
+Retired GitHub Actions across four active repositories, eliminating 10 to 20 minute cold cloud builds and rebase storms for parallel coding agents. Every landed commit on `main` now produces a root-signed Ed25519 receipt backed by `bubblewrap` sandboxes, warm canonical Cargo and `sccache` caches, encrypted offline Git mirrors, and a formal TLA+ model verifying 11 invariants and catching 17 of 17 broken-variant mutations in 13 seconds. The public implementation lives at [github.com/mike-reese/local-ci](https://github.com/mike-reese/local-ci).
