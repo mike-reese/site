@@ -130,6 +130,10 @@ Rather than scattering CRM, BI dashboards, content operations, signal triage, ca
 
 Every UI screen calls the same typed `gtm call` ops and generated TypeScript bindings (`gtm codegen`) that our CLI tools and agents call. There is no shadow admin layer and no private database bypass.
 
+[![GTM Command Center Operations Operating Map showing all seven workspaces in the top shell, live Run Wings and AI quota saturation telemetry, and the Mega-Complex Live Machine Blueprint with wing status badges, machine pulse, human friction SLAs, and graduation criteria.](/static/img/subconscious-gtm-cc-operating-map.png)](/static/img/subconscious-gtm-cc-operating-map.png)
+
+[![GTM Command Center Operations Daily Tasks view filtered to the Analytics and WBR wing, showing urgency and disposition filter pills, open/closed/tomorrow workload cards, Today's Queue with pinned Pacific schedule slots, and Gold analytics persistence.](/static/img/subconscious-gtm-cc-daily-tasks.png)](/static/img/subconscious-gtm-cc-daily-tasks.png)
+
 ### Automated WBR, Medallion OLAP analytics, and custom SVG charts (shipped)
 
 Every touch lands in an append-only activity log with direction, channel, thread, participants, and full content. Database triggers write every status transition to `account_status_history` across a branched Fork-and-Converge topology of 11 canonical CRM stages (14 total with Pre-CRM content, website, and lead-sourcing stages). A Medallion OLAP pipeline rebuilds 144 validated metrics on demand (`metric_registry.json`, `analytics.wbr_pack`, `analytics.catalog`, `analytics.chart`), with per-metric go-live boundaries and append-only SCD Type 2 plan targets managed through one unified `GoLiveAdapter`:
@@ -203,7 +207,27 @@ The business unit executes this Theory of Constraints operating process and cust
 
 In under five weeks from joining Subconscious on $0 SaaS budget, I built and operated the GTM business unit solo while scaling outreach week over week from 179 manual touches in week one to 375 outbound touches in 7.0 human hours in week four (`53.6` touches/human-hour) and 477 outbound touches in 3.64 human hours in week five (`131.0` touches/human-hour; 445 acquisition touches and 513 total 1:1 GTM touches reaching 362 unique individuals across 363 companies, 214% of solo weekly quota, exceeding the 400/week two-person team touch plan on a single Gmail mailbox). Over the same five weeks, published social posts scaled from 7 to 23/week (59 cumulative), Weekly Capacity Cards closed the operational feedback loop across four MECE buckets (45.04 tracked human hours paired with 239.2 parallel agent hours shipping 141 projects and tasks in week five), and I logged 1,191 outbound touches reaching 463 unique people across 405 companies while curating 1,967 accounts, 5,062 contacts, 56 Voice of the Customer observations, 182 research signals, a 50-provider audit, and a 53-slide operating plan (47 revisions), all with zero paid CRM, sequencer, or enrichment tools and while social APIs, external web and product telemetry (31 of 144 metrics), and hosted multi-user access remain limited. Starting from a 48-hour v0.01 Rust + Three.js CRM, the supporting stack now spans 3,481 commits, 490.8k lines of Rust (including the 70.9k-line pure-Rust `gtm-checks` verifier) with 0.005 ms p95 lookups, 65.2k lines of TypeScript and CSS, 168 SQL migrations, 65 TLA+ models, 470 formal binding tests, a 7-workspace Command Center (Operations, CRM, Signals, Outbound, Marketing Studio, Analytics, and WBR), a 144-metric Medallion OLAP pipeline (113 live) with a frozen 56-slide automated WBR exporter (81 charts), an 8-stage Content Engine, detached outbound autopilot with 339x faster warm Gmail batch sync and >100x faster two-way Notion delta sync, isolated self-hosted CI, and autonomous multi-seat incident recovery.
 
-## Weekly Business Review analytics slides
+## Command Center workspaces and WBR analytics
+
+Live screenshots from the single-window GTM Command Center and pure-Rust Weekly Business Review exporter. Views that contain live prospect names, campaign reply rates, or confidential pipeline counts are omitted or shown in synthetic Demo Mode.
+
+### Command Center workspaces
+
+[![GTM Command Center Operations Projects and Dispatch Queue showing the 4-layer work taxonomy across capability wings, build and run planes, graduation criteria tags, LOE estimates, and queue status counts.](/static/img/subconscious-gtm-cc-projects.png)](/static/img/subconscious-gtm-cc-projects.png)
+
+[![GTM Command Center Operations Automated Agent Jobs ledger showing 40 active systemd timers and hybrid agent jobs, schedules, execution modes, 7-day success rates, and dry-run, pause, retire, and audit controls.](/static/img/subconscious-gtm-cc-agent-jobs.png)](/static/img/subconscious-gtm-cc-agent-jobs.png)
+
+[![GTM Command Center CRM workspace in synthetic Demo Mode showing the Three.js WebGL branched Fork-and-Converge 11-stage dot-matrix funnel, segment color coding, track and owner filters, and the interactive historical time scrubber.](/static/img/subconscious-gtm-cc-crm-funnel.png)](/static/img/subconscious-gtm-cc-crm-funnel.png)
+
+[![GTM Command Center Signals Sources and Watchlist view tracking public arXiv, GitHub Releases, Hacker News, and Hugging Face feeds alongside the source detail and evidence history inspector.](/static/img/subconscious-gtm-cc-signals.png)](/static/img/subconscious-gtm-cc-signals.png)
+
+[![GTM Command Center Marketing Studio Creative Testing Calendar showing a 4-week Pacific publishing schedule across X and LinkedIn posts, banked asset rail, VoC trigger count, and six studio sub-tabs.](/static/img/subconscious-gtm-cc-marketing.png)](/static/img/subconscious-gtm-cc-marketing.png)
+
+[![GTM Command Center Analytics Explorer filtered to live Operations metrics, showing the 144-metric catalog, section and regime filters, dimensional slicers, and live Working Backwards 6-week and 12-month SVG charts.](/static/img/subconscious-gtm-cc-analytics.png)](/static/img/subconscious-gtm-cc-analytics.png)
+
+[![GTM Command Center drag-and-drop WBR Layout Builder showing the searchable 144-metric palette and page-insertion controls on the left beside the live WYSIWYG 7-section WBR slide canvas on the right.](/static/img/subconscious-gtm-cc-wbr-builder.png)](/static/img/subconscious-gtm-cc-wbr-builder.png)
+
+### Weekly Business Review analytics slides
 
 Live input-only slides exported in pure Rust (`gtm analytics export` and static CID TrueType PDF) from append-only SQLite WAL logs for Week 50 (Dec 7 to Dec 13, 2026). Each slide uses Working Backwards trailing 6-week and 12-month dual-axis series, plan triangles, polarity-aware status colors, and channel or stage breakdowns. Revenue, conversion, and account-identifying output slides are excluded.
 
