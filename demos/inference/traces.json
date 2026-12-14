@@ -1,0 +1,264 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "hardware": "NVIDIA GeForce RTX 5060 Ti 16 GB (16,311 MiB, compute capability 12.0, driver 615.78.08, CUDA 13.4)",
+    "engine": "TensorRT-LLM 1.2.1 (trtllm-serve, PyTorch backend, container with NVML byref patch)",
+    "note": "All values extracted directly from saved run artifacts in inference-engineering-practice (I02A-L1 and I02C-L1). Roofline calculators in the CS-4 vs GB300 tabs are analytical bounds, not live hardware measurements."
+  },
+  "i02a": {
+    "rep_id": "I02A-L1",
+    "title": "Streamed Latency Across Three Clocks",
+    "run_id": "I02A_20261103T164324Z_348959",
+    "request_id": "I02A_20261103T164324Z_348959-measured",
+    "date": "2026-11-03",
+    "model": "Qwen2.5-0.5B-Instruct (BF16, 494M params)",
+    "config": {
+      "max_batch_size": 1,
+      "max_seq_len": 2048,
+      "block_reuse": false,
+      "prompt_tokens": 34,
+      "completion_tokens": 64,
+      "temperature": 0,
+      "seed": 0,
+      "sm_clock_mhz": 2742,
+      "pass_checks": "5 of 5 passed (33 unit tests)"
+    },
+    "clocks": {
+      "client": {
+        "first_wire_byte_ms": 2.123,
+        "headers_ms": 4.858349,
+        "first_body_read_ms": 34.957352,
+        "first_body_read_note": "Role SSE event only (0 completion tokens, not a real token)",
+        "ttft_ms": 35.564488,
+        "e2e_ms": 321.603585,
+        "mean_itl_ms": 4.531243,
+        "perceived_tps": 220.69,
+        "token_events": 64,
+        "total_sse_events": 66
+      },
+      "wire": {
+        "request_last_byte_ms": 2.347853,
+        "headers_ms": 4.463034,
+        "ttft_ms": 34.909646,
+        "done_ms": 321.134477,
+        "mean_itl_ms": 4.53314,
+        "token_events": 64
+      },
+      "engine": {
+        "request_id": 3,
+        "headers_parsed_ms": 2.955228,
+        "body_parse_tokenize_ms": 0.589,
+        "queue_ms": 2.169,
+        "prefill_ms": 27.309,
+        "ttft_ms": 29.478,
+        "http_ttft_ms": 31.37,
+        "decode_span_ms": 286.469,
+        "mean_itl_ms": 4.547127,
+        "e2e_ms": 315.947,
+        "first_iter": 66,
+        "last_iter": 129,
+        "kv_blocks_allocated": 2,
+        "kv_blocks_reused": 0
+      }
+    },
+    "ttft_segments": [
+      {
+        "id": "seg-1",
+        "label": "Send to request last byte on wire",
+        "clocks": "client -> pcap",
+        "owner": "network",
+        "start_ms": 0.0,
+        "ms": 2.347853,
+        "detail": "Client transmits HTTP POST body across container network to server NIC."
+      },
+      {
+        "id": "seg-2",
+        "label": "Wire to engine arrival_time",
+        "clocks": "pcap -> engine",
+        "owner": "http",
+        "start_ms": 2.347853,
+        "ms": 1.196375,
+        "detail": "Server receives body, parses JSON, applies chat template, and tokenizes 34 prompt tokens."
+      },
+      {
+        "id": "seg-3",
+        "label": "arrival_time to first_scheduled_time",
+        "clocks": "engine",
+        "owner": "queue",
+        "start_ms": 3.544228,
+        "ms": 2.169,
+        "detail": "Executor scheduler waits for the next batch slot (seq_slot_manager.py)."
+      },
+      {
+        "id": "seg-4",
+        "label": "first_scheduled_time to first_token_time",
+        "clocks": "engine",
+        "owner": "prefill",
+        "start_ms": 5.713228,
+        "ms": 27.309,
+        "detail": "GPU prefill forward pass over 34 prompt tokens (76.8% of total client TTFT)."
+      },
+      {
+        "id": "seg-5",
+        "label": "first_token_time to server_first_token_time",
+        "clocks": "engine",
+        "owner": "http",
+        "start_ms": 33.022228,
+        "ms": 1.303,
+        "detail": "First generated token crosses from py_executor into OpenAI streaming handler."
+      },
+      {
+        "id": "seg-6",
+        "label": "server_first_token_time to first token on wire",
+        "clocks": "engine -> pcap",
+        "owner": "http",
+        "start_ms": 34.325228,
+        "ms": 0.584418,
+        "detail": "SSE frame serialization and kernel socket flush to server eth0."
+      },
+      {
+        "id": "seg-7",
+        "label": "Wire to client first token event",
+        "clocks": "pcap -> client",
+        "owner": "network",
+        "start_ms": 34.909646,
+        "ms": 0.654842,
+        "detail": "TCP delivery and OpenAI SDK SSE parser yield to caller (client TTFT = 35.564 ms)."
+      }
+    ],
+    "e2e_tail_segments": [
+      {
+        "id": "tail-1",
+        "label": "last_token_time to [DONE] on wire",
+        "clocks": "engine -> pcap",
+        "ms": 1.643249
+      },
+      {
+        "id": "tail-2",
+        "label": "[DONE] on wire to protocol completion",
+        "clocks": "pcap -> client",
+        "ms": 0.469108
+      }
+    ],
+    "exact_itl_ms": [
+      5.797, 3.053, 3.316, 4.174, 4.24, 3.782, 4.195, 4.273, 4.799, 5.231,
+      2.991, 4.119, 3.429, 3.868, 3.765, 4.592, 3.782, 4.061, 3.777, 4.394,
+      3.535, 4.965, 4.155, 4.529, 4.005, 3.033, 5.558, 5.318, 3.306, 3.939,
+      5.564, 2.295, 4.722, 3.676, 4.641, 3.891, 4.263, 3.845, 4.46, 4.331,
+      6.492, 3.323, 5.355, 6.614, 6.138, 7.81, 4.356, 4.226, 4.65, 6.169,
+      2.297, 5.918, 4.696, 3.497, 4.647, 5.085, 5.449, 4.566, 14.377, 4.229,
+      3.176, 5.026, 1.706
+    ],
+    "efficiency": {
+      "bytes_per_decode_step_gb": 0.989,
+      "ncu_measured_dram_read_gb": 1.013,
+      "decode_bandwidth_gbs": 217.47,
+      "published_bandwidth_gbs": 448.0,
+      "decode_mbu": 0.4854,
+      "prefill_achieved_tflops": 1.232
+    },
+    "hazard": {
+      "headers_before_token_ms": 25.015,
+      "summary": "TensorRT-LLM sends HTTP 200 headers at 4.463 ms on the wire, 25.015 ms before the engine produces its first token at 29.478 ms. The first body read at 34.957 ms holds only the role SSE frame, not a token."
+    }
+  },
+  "i02c": {
+    "rep_id": "I02C-L1",
+    "title": "One Scheduled Slot, Two Concurrent Requests",
+    "model": "nvidia/Qwen3-8B-FP8 (ModelOpt FP8 weights, FP8 KV cache)",
+    "config": {
+      "max_batch_size": 1,
+      "max_seq_len": 2048,
+      "max_num_tokens": 1024,
+      "block_reuse": false,
+      "isl": 42,
+      "osl": 128,
+      "temperature": 0,
+      "seed": 0,
+      "release_rule": "Request B starts immediately after Request A emits its first nonempty content event."
+    },
+    "runs": {
+      "measured": {
+        "run_id": "I02C_20261109T214947Z_f4f425",
+        "trace_level": "off",
+        "date": "2026-11-09",
+        "label": "Measured Run (TRACE=off, no profiler overhead)",
+        "request_a": {
+          "send_ms": 0.0,
+          "headers_ms": 6.744,
+          "ttft_ms": 45.02,
+          "release_b_ms": 45.034,
+          "e2e_ms": 2922.32,
+          "status": 200,
+          "prompt_tokens": 42,
+          "completion_tokens": 128
+        },
+        "request_b": {
+          "send_offset_ms": 45.132,
+          "headers_after_send_ms": 2.866,
+          "headers_from_t0_ms": 47.997,
+          "ttft_after_send_ms": 2910.803,
+          "first_content_from_t0_ms": 2955.934,
+          "e2e_after_send_ms": 5726.126,
+          "complete_from_t0_ms": 5771.258,
+          "status": 200,
+          "prompt_tokens": 42,
+          "completion_tokens": 128
+        },
+        "engine_unpaired": {
+          "native_ids": [3, 4],
+          "iteration_ranges": [[34, 161], [163, 290]],
+          "queue_intervals_ms": [4.076, 2873.555],
+          "queue_sum_s": 2.877631,
+          "prometheus_queue_sum_delta_s": 2.877631,
+          "queue_sum_diff_ms": 0.0,
+          "max_scheduled_requests": 1,
+          "peak_client_in_flight": 2,
+          "client_native_join": "Unavailable (no validated join between client X-Request-ID and engine integer request_id)"
+        }
+      },
+      "live": {
+        "run_id": "I02C-TRACE-live_20261109T220435Z_f54a96",
+        "trace_level": "live",
+        "date": "2026-11-09",
+        "label": "Evidence Run (TRACE=live, 290 iteration records saved)",
+        "request_a": {
+          "send_ms": 0.0,
+          "headers_ms": 6.514,
+          "ttft_ms": 43.892,
+          "release_b_ms": 43.906,
+          "e2e_ms": 2735.206,
+          "status": 200,
+          "prompt_tokens": 42,
+          "completion_tokens": 128
+        },
+        "request_b": {
+          "send_offset_ms": 44.005,
+          "headers_after_send_ms": 3.134,
+          "headers_from_t0_ms": 47.139,
+          "ttft_after_send_ms": 2725.091,
+          "first_content_from_t0_ms": 2769.096,
+          "e2e_after_send_ms": 5459.43,
+          "complete_from_t0_ms": 5503.435,
+          "status": 200,
+          "prompt_tokens": 42,
+          "completion_tokens": 128
+        },
+        "engine_unpaired": {
+          "native_ids": [3, 4],
+          "iteration_ranges": [[34, 161], [163, 290]],
+          "queue_intervals_ms": [2.826, 2687.911],
+          "queue_sum_s": 2.690737,
+          "prometheus_queue_sum_delta_s": 2.690737,
+          "queue_sum_diff_ms": 0.0,
+          "max_scheduled_requests": 1,
+          "peak_client_in_flight": 2,
+          "queued_snapshot_iterations": 1,
+          "total_iteration_records": 290,
+          "queued_snapshot_note": "numQueuedRequests >= 1 appeared in iteration 35 only (1 of 290 records), showing queue-depth snapshots understate a 2.69 s wait while the queue-time histogram preserves the exact 2.690737 s sum.",
+          "client_native_join": "Unavailable (no validated join between client X-Request-ID and engine integer request_id)"
+        }
+      }
+    }
+  }
+}

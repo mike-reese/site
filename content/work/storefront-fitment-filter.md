@@ -31,6 +31,11 @@ Machines live in Shopify as metaobjects, backed by a serverless AWS CDK, Lambda,
 
 <figure class="video"><iframe src="https://www.loom.com/embed/10ae61e11f6b42d08663fbf901daa13a" title="The storefront user flow" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe><figcaption>The shopper's flow: choose a machine, see fit on every product, filter to what fits, and check out with the machine on the order.</figcaption></figure>
 
+<section id="bloom-demo" class="horology-embed" aria-label="Interactive Bloom-filter and physics-margin demo">
+  <p>Loading interactive 5,000-item Bloom-filter and physics-margin bench...</p>
+</section>
+<script src="/static/bloom-widget.js"></script>
+
 ## Skills I taught myself
 
 - **Shopify theme and checkout engineering.** Liquid, GraphQL, metaobjects, metafields, and Checkout UI extensions.

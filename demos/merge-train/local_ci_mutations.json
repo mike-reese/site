@@ -1,0 +1,558 @@
+{
+  "spec": "LocalCi.tla",
+  "checker": "everystate 0.4.1",
+  "summary": {
+    "invariant_count": 11,
+    "mutation_count": 17,
+    "modes": ["lifecycle", "sandbox"]
+  },
+  "invariants": [
+    {
+      "id": "V01",
+      "name": "V01_SingleRunningPerRepo",
+      "mode": "lifecycle",
+      "source": "engine.rs::claim",
+      "predicate": "mode = \"lifecycle\" => \\A r \\in Repos : LcActiveCount(lc, r) <= 1",
+      "summary": "At most one running job (landed or review) may hold a repository execution slot at any time."
+    },
+    {
+      "id": "V02",
+      "name": "V02_ContinuousLandingJournal",
+      "mode": "lifecycle",
+      "source": "engine.rs::check_history",
+      "predicate": "(landed[r][1] => landedPrior[r][1] = 0) /\\ (landed[r][2] => landed[r][1] /\\ landedPrior[r][2] = 1)",
+      "summary": "Landed revisions must form a contiguous chain with no skipped parent revisions."
+    },
+    {
+      "id": "V03",
+      "name": "V03_RestartRecoveryAndLeaseReclaim",
+      "mode": "lifecycle",
+      "source": "engine.rs::reconcile, gc.rs::recover",
+      "predicate": "~lc.crashedUnreconciled /\\ (lc.leasedTarget[r] => LcHasRunning(lc, r))",
+      "summary": "Coordinator crash and restart never leave a wedged running job or orphaned target lease."
+    },
+    {
+      "id": "V04",
+      "name": "V04_RootSignedExactEvidence",
+      "mode": "lifecycle",
+      "source": "receipt.rs::verify, config.rs::publish_evidence",
+      "predicate": "~receiptOverwritten /\\ receiptSigner \\in {\"none\",\"root\"} /\\ promoted => exact_sealed & passed & root",
+      "summary": "Only root may sign immutable receipts, and only exact root-signed sealed landed evidence authorizes promotion."
+    },
+    {
+      "id": "V05",
+      "name": "V05_GcPreservesLeasedTarget",
+      "mode": "lifecycle",
+      "source": "gc.rs::prune",
+      "predicate": "lc.leasedTarget[r] => lc.targetPresent[r]",
+      "summary": "Target garbage collection never removes a repository target directory while a job holds its lease."
+    },
+    {
+      "id": "V06",
+      "name": "V06_CanonicalSandboxCacheInvariance",
+      "mode": "sandbox",
+      "source": "runner.rs::SandboxPaths, step_env",
+      "predicate": "mounted => canonical_src & canonical_cargo & canonical_target & canonical_uds; firstCacheKey = secondCacheKey",
+      "summary": "Canonical bubblewrap mount paths and build environment never leak job IDs or host target keys, preserving cache invariance."
+    },
+    {
+      "id": "V07",
+      "name": "V07_ReadOnlyDepIsolationNoBulkCopy",
+      "mode": "sandbox",
+      "source": "runner.rs::plan_dependencies",
+      "predicate": "~seedMutated /\\ ~pnpmDbSeedMutated /\\ ~exposedCreds /\\ ~acceptedSymlink /\\ (mounted => depMode = \"ro_bind\")",
+      "summary": "Immutable dependency stores are validated against symlinks and credentials, mounted read-only without bulk copying, and never mutated."
+    },
+    {
+      "id": "V08",
+      "name": "V08_PersistentRegistrySrcAndPeerTargetIsolation",
+      "mode": "sandbox",
+      "source": "runner.rs::sandbox",
+      "predicate": "~sb.peerTargetVisible /\\ (sb.nextJob > 2 => sb.secondUnpackSkipped)",
+      "summary": "Unpacked cargo/registry/src persists across jobs in the leased target while peer repository targets stay hidden behind tmpfs."
+    },
+    {
+      "id": "V09",
+      "name": "V09_TargetKeyInvariantAcrossPolicyUpdates",
+      "mode": "sandbox",
+      "source": "gc.rs::target",
+      "predicate": "(firstTargetDir # \"none\" /\\ secondTargetDir # \"none\") => firstTargetDir = secondTargetDir",
+      "summary": "Cargo target directory key depends only on (scope, Cargo.lock), keeping warm target caches across policy updates."
+    },
+    {
+      "id": "V10",
+      "name": "V10_SmartGateRequiresPriorSamePolicyPass",
+      "mode": "lifecycle",
+      "source": "engine.rs::prior_seal, runner.rs::step_env",
+      "predicate": "lc.gateMode[r][k] = \"smart\" => LcPriorSealValid(lc, r, k, lc.gatePolicyMatched[r][k])",
+      "summary": "Smart diff-routed gating is allowed only when the prior landed revision has a root-signed exact sealed pass under the same policy."
+    },
+    {
+      "id": "V11",
+      "name": "V11_CarryForwardRequiresValidPriorAndMonotonicDeployKind",
+      "mode": "lifecycle",
+      "source": "engine.rs::prior_seal, runner.rs::seal",
+      "predicate": "builtKind \\in {\"nothing\",\"web\"} => LcPriorSealValid(...) /\\ DeployRank(builtKind) >= DeployRank(deployRequired)",
+      "summary": "Carrying forward sealed deploy artifacts requires a valid prior seal under the same policy and a build kind at least as strict as deployRequired."
+    }
+  ],
+  "mutations": [
+    {
+      "id": "V-01a",
+      "invariant": "V01_SingleRunningPerRepo",
+      "mode": "lifecycle",
+      "title": "Bypass single-runner claim lock",
+      "source": "engine.rs::claim",
+      "fault": "Drops ~LcHasRunning(lc, r) guard in LcClaimLanded / LcClaimReview, allowing a second job to claim the same repository concurrently.",
+      "trace": [
+        {
+          "step": 0,
+          "action": "Init",
+          "state": { "mode": "lifecycle", "jobState[gtm][1]": "none", "reviewRunning[gtm]": false, "LcActiveCount": 0 },
+          "note": "Coordinator starts clean with zero active runners."
+        },
+        {
+          "step": 1,
+          "action": "LcRecordLanding(gtm, nextRev=1, priorRev=0)",
+          "state": { "mainTip[gtm]": 1, "jobState[gtm][1]": "queued", "reviewRunning[gtm]": false, "LcActiveCount": 0 },
+          "note": "Revision 1 lands and enters queued state."
+        },
+        {
+          "step": 2,
+          "action": "LcClaimLanded(gtm, k=1, policyMatch=FALSE, reqKind=restart)",
+          "state": { "jobState[gtm][1]": "running", "leasedTarget[gtm]": true, "reviewRunning[gtm]": false, "LcActiveCount": 1 },
+          "note": "Landed revision 1 claims the single repo slot and acquires the target lease."
+        },
+        {
+          "step": 3,
+          "action": "LcClaimReview(gtm) [BROKEN V-01a]",
+          "state": { "jobState[gtm][1]": "running", "reviewRunning[gtm]": true, "leasedTarget[gtm]": true, "LcActiveCount": 2 },
+          "violated": true,
+          "note": "Broken guard admits a concurrent review job while landed rev 1 is running: LcActiveCount = 2 violates V01_SingleRunningPerRepo (<= 1)."
+        }
+      ]
+    },
+    {
+      "id": "V-02a",
+      "invariant": "V02_ContinuousLandingJournal",
+      "mode": "lifecycle",
+      "title": "Accept non-contiguous prior revision",
+      "source": "engine.rs::record_landing",
+      "fault": "Allows priorRev != lc.mainTip[r] or landing rev 2 before rev 1, breaking contiguous landing history.",
+      "trace": [
+        {
+          "step": 0,
+          "action": "Init",
+          "state": { "mode": "lifecycle", "mainTip[gtm]": 0, "landed[gtm][1]": false, "landed[gtm][2]": false },
+          "note": "Empty landing journal at tip 0."
+        },
+        {
+          "step": 1,
+          "action": "LcRecordLanding(gtm, nextRev=2, priorRev=0) [BROKEN V-02a]",
+          "state": { "mainTip[gtm]": 2, "landed[gtm][1]": false, "landed[gtm][2]": true, "landedPrior[gtm][2]": 0 },
+          "violated": true,
+          "note": "Revision 2 lands while rev 1 was never recorded and prior is 0 instead of 1: violates V02_ContinuousLandingJournal."
+        }
+      ]
+    },
+    {
+      "id": "V-03a",
+      "invariant": "V03_RestartRecoveryAndLeaseReclaim",
+      "mode": "lifecycle",
+      "title": "Skip reconcile after coordinator crash",
+      "source": "engine.rs::reconcile",
+      "fault": "Leaves crashedUnreconciled = TRUE without failing wedged running jobs or releasing orphaned target leases.",
+      "trace": [
+        {
+          "step": 0,
+          "action": "Init",
+          "state": { "mode": "lifecycle", "crashedUnreconciled": false, "leasedTarget[gtm]": false, "reviewRunning[gtm]": false },
+          "note": "Coordinator online with no active leases."
+        },
+        {
+          "step": 1,
+          "action": "LcClaimReview(gtm)",
+          "state": { "crashedUnreconciled": false, "leasedTarget[gtm]": true, "reviewRunning[gtm]": true },
+          "note": "Review job is running and holding the target lease."
+        },
+        {
+          "step": 2,
+          "action": "LcCrashAndRestart [BROKEN V-03a]",
+          "state": { "crashedUnreconciled": true, "leasedTarget[gtm]": true, "reviewRunning[gtm]": true },
+          "violated": true,
+          "note": "Coordinator restarts without running reconcile(): crashedUnreconciled = TRUE violates V03_RestartRecoveryAndLeaseReclaim."
+        }
+      ]
+    },
+    {
+      "id": "V-04a",
+      "invariant": "V04_RootSignedExactEvidence",
+      "mode": "lifecycle",
+      "title": "Allow non-root builder signature or review promotion",
+      "source": "receipt.rs::verify",
+      "fault": "Permits signer = \"builder\" in LcFinishLanded or promoting a revision on basis = \"review_or_stale\".",
+      "trace": [
+        {
+          "step": 0,
+          "action": "Init",
+          "state": { "mode": "lifecycle", "mainTip[gtm]": 0, "promoted[gtm]": "none", "receiptSigner[gtm][1]": "none" },
+          "note": "No receipts issued or promoted."
+        },
+        {
+          "step": 1,
+          "action": "LcRecordLanding(gtm, nextRev=1, priorRev=0)",
+          "state": { "mainTip[gtm]": 1, "jobState[gtm][1]": "queued", "promoted[gtm]": "none" },
+          "note": "Revision 1 lands on main."
+        },
+        {
+          "step": 2,
+          "action": "LcPromote(gtm, basis=review_or_stale) [BROKEN V-04a]",
+          "state": { "mainTip[gtm]": 1, "jobState[gtm][1]": "queued", "promoted[gtm]": "review_or_stale", "promotedRev[gtm]": 1 },
+          "violated": true,
+          "note": "Promotes rev 1 from stale review output without root-signed exact_sealed landed evidence: violates V04_RootSignedExactEvidence."
+        }
+      ]
+    },
+    {
+      "id": "V-04b",
+      "invariant": "V04_RootSignedExactEvidence",
+      "mode": "lifecycle",
+      "title": "Permit receipt overwrite or digest mismatch promotion",
+      "source": "config.rs::publish_evidence",
+      "fault": "Allows overwriting an existing receipt or promoting a passed revision with basis = \"digest_mismatch\".",
+      "trace": [
+        {
+          "step": 0,
+          "action": "Init",
+          "state": { "mode": "lifecycle", "receiptOverwritten": false, "promoted[gtm]": "none" },
+          "note": "Clean receipt ledger."
+        },
+        {
+          "step": 1,
+          "action": "LcRecordLanding(gtm, 1, 0) -> LcClaimLanded(gtm, 1) -> LcFinishLanded(gtm, 1, passed, root)",
+          "state": { "jobState[gtm][1]": "passed", "receipt[gtm][1]": "exact_sealed", "receiptSigner[gtm][1]": "root" },
+          "note": "Revision 1 finishes and receives an exact root-signed receipt."
+        },
+        {
+          "step": 2,
+          "action": "LcPromote(gtm, basis=digest_mismatch) [BROKEN V-04b]",
+          "state": { "jobState[gtm][1]": "passed", "promoted[gtm]": "digest_mismatch", "promotedRev[gtm]": 1 },
+          "violated": true,
+          "note": "Deploy promoter accepts a mismatched artifact digest: promoted = \"digest_mismatch\" violates V04_RootSignedExactEvidence."
+        }
+      ]
+    },
+    {
+      "id": "V-05a",
+      "invariant": "V05_GcPreservesLeasedTarget",
+      "mode": "lifecycle",
+      "title": "Prune target directory while lease is active",
+      "source": "gc.rs::prune",
+      "fault": "Drops ~lc.leasedTarget[r] check in LcGcPrune, deleting the active build target mid-run.",
+      "trace": [
+        {
+          "step": 0,
+          "action": "Init",
+          "state": { "mode": "lifecycle", "leasedTarget[gtm]": false, "targetPresent[gtm]": true },
+          "note": "Warm target directory exists on disk, unleased."
+        },
+        {
+          "step": 1,
+          "action": "LcClaimReview(gtm)",
+          "state": { "reviewRunning[gtm]": true, "leasedTarget[gtm]": true, "targetPresent[gtm]": true },
+          "note": "Worker acquires active lease on target directory."
+        },
+        {
+          "step": 2,
+          "action": "LcGcPrune(gtm) [BROKEN V-05a]",
+          "state": { "reviewRunning[gtm]": true, "leasedTarget[gtm]": true, "targetPresent[gtm]": false },
+          "violated": true,
+          "note": "GC prunes the leased target while worker is active: leasedTarget = TRUE with targetPresent = FALSE violates V05_GcPreservesLeasedTarget."
+        }
+      ]
+    },
+    {
+      "id": "V-06a",
+      "invariant": "V06_CanonicalSandboxCacheInvariance",
+      "mode": "sandbox",
+      "title": "Leak job_id into mountSrc and CARGO_HOME",
+      "source": "runner.rs::SandboxPaths",
+      "fault": "Mounts job-specific source and cargo paths (job1_src / job1_cargo) instead of canonical /tmp/ci mounts.",
+      "trace": [
+        {
+          "step": 0,
+          "action": "Init",
+          "state": { "mode": "sandbox", "nextJob": 1, "mounted": false, "mountSrc": "none", "mountCargoHome": "none" },
+          "note": "Sandbox runner ready for job 1."
+        },
+        {
+          "step": 1,
+          "action": "SbMountAndStart(targetKey=t1) [BROKEN V-06a]",
+          "state": { "mounted": true, "mountSrc": "job1_src", "mountCargoHome": "job1_cargo", "mountTarget": "canonical_target", "envSccacheUds": "canonical_uds" },
+          "violated": true,
+          "note": "Per-job paths poison Cargo/sccache hashes: mountSrc = \"job1_src\" violates V06_CanonicalSandboxCacheInvariance."
+        }
+      ]
+    },
+    {
+      "id": "V-06b",
+      "invariant": "V06_CanonicalSandboxCacheInvariance",
+      "mode": "sandbox",
+      "title": "Leak job_id into SCCACHE_SERVER_UDS",
+      "source": "runner.rs::step_env",
+      "fault": "Sets SCCACHE_SERVER_UDS to per-job socket path (job1_uds) instead of canonical_uds.",
+      "trace": [
+        {
+          "step": 0,
+          "action": "Init",
+          "state": { "mode": "sandbox", "nextJob": 1, "mounted": false, "envSccacheUds": "none" },
+          "note": "Sandbox runner ready for job 1."
+        },
+        {
+          "step": 1,
+          "action": "SbMountAndStart(targetKey=t1) [BROKEN V-06b]",
+          "state": { "mounted": true, "mountSrc": "canonical_src", "mountCargoHome": "canonical_cargo", "envSccacheUds": "job1_uds" },
+          "violated": true,
+          "note": "Per-job sccache UDS env var breaks cross-job compilation cache hits: violates V06_CanonicalSandboxCacheInvariance."
+        }
+      ]
+    },
+    {
+      "id": "V-06c",
+      "invariant": "V06_CanonicalSandboxCacheInvariance",
+      "mode": "sandbox",
+      "title": "Leak host targetKey into sandbox mountTarget",
+      "source": "runner.rs::prepare_mountpoints",
+      "fault": "Exposes host target directory key (t1 / t2) inside bubblewrap instead of canonical_target.",
+      "trace": [
+        {
+          "step": 0,
+          "action": "Init",
+          "state": { "mode": "sandbox", "nextJob": 1, "mounted": false, "mountTarget": "none" },
+          "note": "Sandbox runner ready for job 1."
+        },
+        {
+          "step": 1,
+          "action": "SbMountAndStart(targetKey=t1) [BROKEN V-06c]",
+          "state": { "mounted": true, "mountSrc": "canonical_src", "mountTarget": "t1", "envSccacheUds": "canonical_uds" },
+          "violated": true,
+          "note": "Host target key leaks into guest path: mountTarget = \"t1\" != \"canonical_target\" violates V06_CanonicalSandboxCacheInvariance."
+        }
+      ]
+    },
+    {
+      "id": "V-07a",
+      "invariant": "V07_ReadOnlyDepIsolationNoBulkCopy",
+      "mode": "sandbox",
+      "title": "Mount shared dependency store read-write",
+      "source": "runner.rs::plan_dependencies",
+      "fault": "Uses rw_bind instead of ro_bind, allowing a worker to mutate shared dependency seeds and pnpm index.db.",
+      "trace": [
+        {
+          "step": 0,
+          "action": "Init",
+          "state": { "mode": "sandbox", "mounted": false, "depMode": "none", "seedMutated": false },
+          "note": "Immutable dependency seed clean on host."
+        },
+        {
+          "step": 1,
+          "action": "SbMountAndStart(targetKey=t1) [BROKEN V-07a]",
+          "state": { "mounted": true, "depMode": "rw_bind", "seedMutated": false, "pnpmDbSeedMutated": false },
+          "violated": true,
+          "note": "Dependency store mounted writable (depMode = \"rw_bind\"): immediately violates V07_ReadOnlyDepIsolationNoBulkCopy before seed mutation even completes."
+        }
+      ]
+    },
+    {
+      "id": "V-07b",
+      "invariant": "V07_ReadOnlyDepIsolationNoBulkCopy",
+      "mode": "sandbox",
+      "title": "Fall back to bulk-copying dependencies per job",
+      "source": "runner.rs::plan_dependencies",
+      "fault": "Sets depMode = \"bulk_copy\" instead of zero-copy read-only bind mount (ro_bind).",
+      "trace": [
+        {
+          "step": 0,
+          "action": "Init",
+          "state": { "mode": "sandbox", "mounted": false, "depMode": "none" },
+          "note": "Sandbox runner ready."
+        },
+        {
+          "step": 1,
+          "action": "SbMountAndStart(targetKey=t1) [BROKEN V-07b]",
+          "state": { "mounted": true, "depMode": "bulk_copy", "seedMutated": false },
+          "violated": true,
+          "note": "Bulk copying gigabytes of dependencies per job breaks the ro_bind contract: violates V07_ReadOnlyDepIsolationNoBulkCopy."
+        }
+      ]
+    },
+    {
+      "id": "V-07c",
+      "invariant": "V07_ReadOnlyDepIsolationNoBulkCopy",
+      "mode": "sandbox",
+      "title": "Accept bad dependency symlink and expose credentials",
+      "source": "runner.rs::plan_dependencies",
+      "fault": "Skips fail-closed symlink validation and mounts credential files into the worker sandbox.",
+      "trace": [
+        {
+          "step": 0,
+          "action": "Init",
+          "state": { "mode": "sandbox", "depHasCreds": true, "depHasSymlink": false, "exposedCreds": false },
+          "note": "Host cache contains credentials that must be stripped."
+        },
+        {
+          "step": 1,
+          "action": "SbToggleBadDepSymlink",
+          "state": { "depHasCreds": true, "depHasSymlink": true, "mounted": false },
+          "note": "Adversarial symlink injected into dependency cache."
+        },
+        {
+          "step": 2,
+          "action": "SbMountAndStart(targetKey=t1) [BROKEN V-07c]",
+          "state": { "mounted": true, "exposedCreds": true, "acceptedSymlink": true, "depMode": "ro_bind" },
+          "violated": true,
+          "note": "Sandbox boots with acceptedSymlink = TRUE and exposedCreds = TRUE: violates V07_ReadOnlyDepIsolationNoBulkCopy."
+        }
+      ]
+    },
+    {
+      "id": "V-08a",
+      "invariant": "V08_PersistentRegistrySrcAndPeerTargetIsolation",
+      "mode": "sandbox",
+      "title": "Drop unpacked cargo/registry/src between jobs",
+      "source": "runner.rs::sandbox",
+      "fault": "Sets registrySrcPersisted = FALSE, forcing every subsequent job to re-unpack registry sources from scratch.",
+      "trace": [
+        {
+          "step": 0,
+          "action": "Init",
+          "state": { "mode": "sandbox", "nextJob": 1, "registrySrcUnpacked": false, "secondUnpackSkipped": false },
+          "note": "Cold sandbox before job 1."
+        },
+        {
+          "step": 1,
+          "action": "SbMountAndStart(t1) -> SbExecuteAndExit (job 1) [BROKEN V-08a]",
+          "state": { "nextJob": 2, "registrySrcUnpacked": true, "registrySrcPersisted": false },
+          "note": "Job 1 unpacks crates, but registry/src is not persisted in the leased target."
+        },
+        {
+          "step": 2,
+          "action": "SbMountAndStart(t1) -> SbExecuteAndExit (job 2) [BROKEN V-08a]",
+          "state": { "nextJob": 3, "registrySrcUnpacked": true, "secondUnpackSkipped": false },
+          "violated": true,
+          "note": "After job 2 completes (nextJob > 2), secondUnpackSkipped = FALSE violates V08_PersistentRegistrySrcAndPeerTargetIsolation."
+        }
+      ]
+    },
+    {
+      "id": "V-08b",
+      "invariant": "V08_PersistentRegistrySrcAndPeerTargetIsolation",
+      "mode": "sandbox",
+      "title": "Expose peer repository target directory inside sandbox",
+      "source": "runner.rs::sandbox",
+      "fault": "Fails to mask sibling repository targets behind tmpfs (peerTargetVisible = TRUE).",
+      "trace": [
+        {
+          "step": 0,
+          "action": "Init",
+          "state": { "mode": "sandbox", "mounted": false, "peerTargetVisible": false },
+          "note": "Sandbox unmounted."
+        },
+        {
+          "step": 1,
+          "action": "SbMountAndStart(targetKey=t1) [BROKEN V-08b]",
+          "state": { "mounted": true, "peerTargetVisible": true },
+          "violated": true,
+          "note": "Worker can see sibling repository targets inside bwrap: peerTargetVisible = TRUE violates V08_PersistentRegistrySrcAndPeerTargetIsolation."
+        }
+      ]
+    },
+    {
+      "id": "V-09a",
+      "invariant": "V09_TargetKeyInvariantAcrossPolicyUpdates",
+      "mode": "sandbox",
+      "title": "Key target directory by policy hash instead of Cargo.lock",
+      "source": "gc.rs::target",
+      "fault": "Resolves hostTarget to varying targetKey (t1 then t2) across policy updates when Cargo.lock did not change.",
+      "trace": [
+        {
+          "step": 0,
+          "action": "Init",
+          "state": { "mode": "sandbox", "nextJob": 1, "firstTargetDir": "none", "secondTargetDir": "none" },
+          "note": "Two sequential jobs share identical Cargo.lock under an updated CI policy."
+        },
+        {
+          "step": 1,
+          "action": "SbMountAndStart(t1) -> SbExecuteAndExit [BROKEN V-09a]",
+          "state": { "nextJob": 2, "firstTargetDir": "t1", "secondTargetDir": "none" },
+          "note": "Job 1 builds into target key t1."
+        },
+        {
+          "step": 2,
+          "action": "SbMountAndStart(t2) -> SbExecuteAndExit [BROKEN V-09a]",
+          "state": { "nextJob": 3, "firstTargetDir": "t1", "secondTargetDir": "t2" },
+          "violated": true,
+          "note": "Policy update invalidated the warm target cache (t1 != t2): violates V09_TargetKeyInvariantAcrossPolicyUpdates."
+        }
+      ]
+    },
+    {
+      "id": "V-10a",
+      "invariant": "V10_SmartGateRequiresPriorSamePolicyPass",
+      "mode": "lifecycle",
+      "title": "Enable smart diff-routed gate without valid prior seal",
+      "source": "engine.rs::prior_seal",
+      "fault": "Forces gateMode = \"smart\" on rev 1 even though no prior landed revision has a root-signed exact sealed pass.",
+      "trace": [
+        {
+          "step": 0,
+          "action": "Init",
+          "state": { "mode": "lifecycle", "mainTip[gtm]": 0, "gateMode[gtm][1]": "none" },
+          "note": "Fresh repository with no prior sealed pass."
+        },
+        {
+          "step": 1,
+          "action": "LcRecordLanding(gtm, nextRev=1, priorRev=0)",
+          "state": { "mainTip[gtm]": 1, "landedPrior[gtm][1]": 0, "jobState[gtm][1]": "queued" },
+          "note": "First revision lands with priorRev = 0."
+        },
+        {
+          "step": 2,
+          "action": "LcClaimLanded(gtm, k=1, policyMatch=FALSE, reqKind=restart) [BROKEN V-10a]",
+          "state": { "jobState[gtm][1]": "running", "gateMode[gtm][1]": "smart", "LcPriorSealValid": false },
+          "violated": true,
+          "note": "Job skips full gate and runs smart diff-routing with no sealed ancestor: violates V10_SmartGateRequiresPriorSamePolicyPass."
+        }
+      ]
+    },
+    {
+      "id": "V-11a",
+      "invariant": "V11_CarryForwardRequiresValidPriorAndMonotonicDeployKind",
+      "mode": "lifecycle",
+      "title": "Carry forward nothing build when restart deploy is required",
+      "source": "runner.rs::execute_in, runner.rs::seal",
+      "fault": "Sets builtKind = \"nothing\" even when deployRequired = \"restart\" (DeployRank 0 < 2) or without a valid prior seal.",
+      "trace": [
+        {
+          "step": 0,
+          "action": "Init",
+          "state": { "mode": "lifecycle", "mainTip[gtm]": 0, "builtKind[gtm][1]": "none" },
+          "note": "Fresh repository with no prior sealed artifact."
+        },
+        {
+          "step": 1,
+          "action": "LcRecordLanding(gtm, nextRev=1, priorRev=0)",
+          "state": { "mainTip[gtm]": 1, "jobState[gtm][1]": "queued", "deployRequired[gtm][1]": "restart" },
+          "note": "Revision 1 lands requiring a full restart deploy."
+        },
+        {
+          "step": 2,
+          "action": "LcClaimLanded(gtm, k=1, policyMatch=FALSE, reqKind=restart) [BROKEN V-11a]",
+          "state": { "jobState[gtm][1]": "running", "deployRequired[gtm][1]": "restart", "builtKind[gtm][1]": "nothing", "DeployRankCheck": "0 < 2" },
+          "violated": true,
+          "note": "Carrying forward \"nothing\" when \"restart\" is required drops mandatory binary builds: violates V11_CarryForwardRequiresValidPriorAndMonotonicDeployKind."
+        }
+      ]
+    }
+  ]
+}
