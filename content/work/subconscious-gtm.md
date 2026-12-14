@@ -3,7 +3,7 @@ title = "Subconscious GTM Business Unit"
 headline = "Building a custom Rust + Three.js GTM Command Center, automated WBR, and autonomous outbound engine from zero"
 org = "Subconscious"
 period = "Nov–Dec 2026"
-role = "Technical Partnerships & Growth"
+role = "GTM Engineer"
 stack = ["Rust", "SQLite (WAL)", "HTML", "TypeScript", "Three.js", "Preact", "SVG", "Kev-4B (llama.cpp)", "TLA+"]
 summary = "Built and operated the Subconscious.dev GTM business unit from zero on $0 SaaS budget (Nov 10 to Dec 14, 2026). Scaled solo outreach week over week from 179 manual touches in week one to 375 card touches in 7.0 human hours in week four (53.6 touches/human-hour) and 484 card touches in 3.65 human hours in week five (132.6 touches/human-hour; 445 acquisition touches reaching 362 people across 363 companies, 557 total 1:1 GTM touches, exceeding the 400/week two-person team plan solo). Scaled published posts from 7 to 23/week (59 cumulative) and closed the weekly feedback loop with formally verified Weekly Capacity Cards (57.76 human hours paired with 348.26 parallel agent hours, 148 projects/tasks shipped in week five; 1,219 logged outbound touches across 466 people and 408 companies, 307 shipped tasks/projects, and 536.7 cumulative parallel agent hours at closeout). Built the supporting 7-workspace Rust + Three.js Command Center in-house (3,622 commits, 541.0k Rust LOC across 13 crates, 80.2k TS/CSS LOC, 182 migrations, 68 TLA+ models, 518 formal binding tests, 158-metric Medallion OLAP, 70-chart WBR engine, native local-ci, and speculative MergeTrainEngine)."
 agentic = 0.7
@@ -16,7 +16,7 @@ tags = ["Rust", "Frontend", "Skills"]
 
 ## Problem
 
-When I joined [Subconscious](https://subconscious.dev) in Technical Partnerships & Growth, GTM lived in a Notion table with no activity tracking, stale manually updated records, and no stage-by-stage visibility. Leadership could not inspect pipeline health, outbound pace, or mid-funnel drop-offs without pulling founders out of product and engineering.
+When I joined [Subconscious](https://subconscious.dev) as a GTM Engineer, GTM lived in a Notion table with no activity tracking, stale manually updated records, and no stage-by-stage visibility. Leadership could not inspect pipeline health, outbound pace, or mid-funnel drop-offs without pulling founders out of product and engineering.
 
 Building a GTM business unit from zero on $0 software budget requires executing across four tracks at once: shipping production infrastructure, doing live daily outreach, researching the market, and standing up auditable weekly governance for leadership. I built and ran all four simultaneously.
 
@@ -187,7 +187,7 @@ This log is strictly additive. Each shipped milestone appends a dated entry belo
 
 | Date | Shipped milestone |
 |---|---|
-| 2026-11-10 | Joined Subconscious in Technical Partnerships & Growth and started live daily outbound across email, LinkedIn, and X alongside system design. |
+| 2026-11-10 | Joined Subconscious as a GTM Engineer and started live daily outbound across email, LinkedIn, and X alongside system design. |
 | 2026-11-11 to 2026-11-12 | Built `subconscious-gtm` `v0.01` in 48 hours (204 commits): single-writer Rust + SQLite WAL backend, Notion stored-base sync, Axum HTTP and SSE server, TypeScript codegen, and Three.js WebGL 3D funnel. |
 | 2026-11-13 to 2026-11-14 | Added Gmail, Google Calendar, LinkedIn, and X connectors, local Kev-4B decision model (`llama.cpp`) for account status classification, approval-gated Notion write-back, and headless enrichment. |
 | 2026-11-16 to 2026-11-23 | Unified all ingestion onto the 7-stage state machine (Arrive, Resolve, Enrich, Decide, Propagate, Review, Push), cut `Propagate` live, and deleted legacy placement paths. |
