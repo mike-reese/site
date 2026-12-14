@@ -27,15 +27,19 @@
           <span class="enamel-cobalt">PROTOCOL 2025-11-25</span>
         </div>
         <div class="pill-row" data-mcp-pills>
-          <button type="button" class="dark-btn is-selected" data-mcp-tool="get_profile">get_profile</button>
+          <button type="button" class="dark-btn is-selected" data-mcp-tool="verify_ci_receipt">verify_ci_receipt (valid)</button>
+          <button type="button" class="dark-btn" data-mcp-tool="verify_ci_receipt_tamper">verify_ci_receipt (1-byte tamper)</button>
+          <button type="button" class="dark-btn" data-mcp-tool="simulate_merge_train">simulate_merge_train</button>
+          <button type="button" class="dark-btn" data-mcp-tool="query_eval_evidence">query_eval_evidence</button>
+          <button type="button" class="dark-btn" data-mcp-tool="assess_role_fit">assess_role_fit</button>
+          <button type="button" class="dark-btn" data-mcp-tool="list_tracks">list_tracks</button>
+          <button type="button" class="dark-btn" data-mcp-tool="get_profile">get_profile</button>
           <button type="button" class="dark-btn" data-mcp-tool="list_work">list_work</button>
-          <button type="button" class="dark-btn" data-mcp-tool="list_experiments">list_experiments</button>
           <button type="button" class="dark-btn" data-mcp-tool="get_experiment">get_experiment</button>
-          <button type="button" class="dark-btn" data-mcp-tool="list_self_study">list_self_study</button>
           <button type="button" class="dark-btn" data-mcp-tool="search">search</button>
         </div>
         <div class="mcp-dispatch-row">
-          <span class="mono mcp-hint" data-mcp-hint>tools/call → get_profile({})</span>
+          <span class="mono mcp-hint" data-mcp-hint>tools/call → verify_ci_receipt({})</span>
           <button type="button" class="dark-btn btn-ruby" data-mcp-send>Send JSON-RPC</button>
         </div>
       </div>

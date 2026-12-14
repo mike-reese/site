@@ -69,7 +69,16 @@ fn writes_every_page_and_machine_readable_file() {
         assert!(out.join(path).exists(), "missing {path}");
     }
     let sitemap = read(&out, "sitemap.xml");
-    assert_eq!(sitemap.matches("<loc>").count(), 19);
+    let demo_pages = std::fs::read_dir(repo().join("demos"))
+        .ok()
+        .map(|entries| {
+            entries
+                .filter_map(|e| e.ok())
+                .filter(|e| e.path().is_dir() && e.path().join("index.html").is_file())
+                .count()
+        })
+        .unwrap_or(0);
+    assert_eq!(sitemap.matches("<loc>").count(), 19 + demo_pages);
     assert_eq!(site.self_study.len(), 2);
     for s in &site.self_study {
         assert!(read(&out, &format!("self-study/{}/index.html", s.slug)).contains(&s.title));
@@ -818,4 +827,26 @@ fn self_study_rejects_half_configured_repo_link() {
     let result = run(&copy, &dir.path().join("dist"), false);
     assert!(!result.status.success());
     assert!(String::from_utf8_lossy(&result.stderr).contains("set both `repo_label` and `repo_url`, or neither"));
+}
+
+#[test]
+fn demos_directory_is_copied_and_listed_in_sitemap() {
+    let (dir, copy) = copy_site();
+    for slug in ["inference", "eval-lab", "merge-train"] {
+        let demo_dir = copy.join("demos").join(slug);
+        std::fs::create_dir_all(&demo_dir).unwrap();
+        std::fs::write(demo_dir.join("index.html"), format!("<h1>{slug}</h1>")).unwrap();
+    }
+    let out = dir.path().join("dist");
+    let result = run(&copy, &out, false);
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+
+    let sitemap = read(&out, "sitemap.xml");
+    for slug in ["inference", "eval-lab", "merge-train"] {
+        assert!(out.join(format!("demos/{slug}/index.html")).is_file());
+        assert!(
+            sitemap.contains(&format!("<loc>https://mikereese.dev/demos/{slug}/</loc>")),
+            "sitemap missing demo {slug}"
+        );
+    }
 }

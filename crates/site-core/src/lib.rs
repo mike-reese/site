@@ -6,6 +6,7 @@
 pub mod contact;
 pub mod mcp;
 pub mod model;
+pub mod proof;
 pub mod schema;
 pub mod search;
 

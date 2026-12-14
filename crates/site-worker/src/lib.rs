@@ -109,6 +109,21 @@ impl Backend for WorkerBackend {
         Ok(Rc::new(response.json::<Site>().await.map_err(|e| e.to_string())?))
     }
 
+    async fn g001_findings(&self) -> std::result::Result<String, String> {
+        let assets = self.env.assets("ASSETS").map_err(|e| e.to_string())?;
+        let mut response = assets
+            .fetch(format!("{}/data/experiments/G001.json", self.origin), None)
+            .await
+            .map_err(|e| e.to_string())?;
+        if response.status_code() != 200 {
+            return Err(format!(
+                "data/experiments/G001.json returned HTTP {}",
+                response.status_code()
+            ));
+        }
+        response.text().await.map_err(|e| e.to_string())
+    }
+
     async fn save_contact(&self, r: &ContactRequest) -> std::result::Result<String, ContactError> {
         let failed = |e: worker::Error| ContactError::Unavailable(e.to_string());
         let salt = self

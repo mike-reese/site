@@ -7,7 +7,7 @@ use std::rc::Rc;
 use serde_json::{Value, json};
 
 use crate::contact::{ContactError, ContactRequest};
-use crate::{Site, schema, search, server_spec};
+use crate::{Site, proof, schema, search, server_spec};
 
 /// Newest first. A client asking for any other version gets the newest.
 pub const SUPPORTED_VERSIONS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-26"];
@@ -16,6 +16,8 @@ pub const SUPPORTED_VERSIONS: &[&str] = &["2025-11-25", "2025-06-18", "2025-03-2
 #[allow(async_fn_in_trait)]
 pub trait Backend {
     async fn site(&self) -> Result<Rc<Site>, String>;
+    /// Reads the exported `data/experiments/G001.json` findings payload.
+    async fn g001_findings(&self) -> Result<String, String>;
     /// Stores the request and returns its reference.
     async fn save_contact(&self, request: &ContactRequest) -> Result<String, ContactError>;
 }
@@ -296,6 +298,99 @@ async fn call_tool(name: &str, args: &Value, site: &Site, backend: &impl Backend
                 .join("\n");
             tool_text(text, json!({"results": hits}))
         }
+        "verify_ci_receipt" => {
+            let sample = proof::sample_signed_receipt();
+            let pk = args["public_key_hex"].as_str().unwrap_or(&sample.public_key_hex);
+            let sig = args["signature_hex"].as_str().unwrap_or(&sample.signature_hex);
+            let payload = args["payload_json"].as_str().unwrap_or(&sample.payload_json);
+            let tamper = args["tamper_byte_index"].as_u64().map(|n| n as usize);
+            let result = proof::verify_ci_receipt(pk, sig, payload, tamper);
+            let data = serde_json::to_value(&result).unwrap_or_else(|_| json!({}));
+            let summary = format!(
+                "{} ({}) — {}\nPayload SHA-256: {}",
+                result.verdict, result.algorithm, result.reason, result.payload_sha256
+            );
+            tool_text(summary, data)
+        }
+        "query_eval_evidence" => {
+            let condition_id = args["condition_id"].as_str();
+            let threshold = args["threshold"].as_f64().unwrap_or(0.10);
+            let aggregation = args["aggregation"].as_str().unwrap_or("every");
+            let simulate_p_hacking = args["simulate_p_hacking"].as_bool().unwrap_or(false);
+            match backend.g001_findings().await {
+                Ok(raw) => {
+                    match proof::query_eval_evidence(&raw, condition_id, threshold, aggregation, simulate_p_hacking) {
+                        Ok(data) => tool_json(data),
+                        Err(msg) => tool_error(msg),
+                    }
+                }
+                Err(why) => tool_error(format!("G001 findings data is unavailable: {why}")),
+            }
+        }
+        "simulate_merge_train" => {
+            let wave_size = args["wave_size"].as_u64().unwrap_or(12) as usize;
+            let speculation_depth = args["speculation_depth"].as_u64().unwrap_or(3) as usize;
+            let poison_indices: Vec<usize> = args["poison_indices"]
+                .as_array()
+                .map(|arr| arr.iter().filter_map(|v| v.as_u64().map(|n| n as usize)).collect())
+                .unwrap_or_default();
+            match proof::simulate_merge_train(wave_size, &poison_indices, speculation_depth) {
+                Ok(sim) => {
+                    let data = serde_json::to_value(&sim).unwrap_or_else(|_| json!({}));
+                    let summary = format!(
+                        "Merge train wave_size={} poison={:?}: {} CI runs vs {} serial ({} bisection rounds); landed {}, evicted {}.",
+                        sim.wave_size,
+                        sim.poison_indices,
+                        sim.ci_runs_with_train,
+                        sim.ci_runs_without_train,
+                        sim.bisection_rounds,
+                        sim.landed_agents.len(),
+                        sim.evicted_agents.len()
+                    );
+                    tool_text(summary, data)
+                }
+                Err(msg) => tool_error(msg),
+            }
+        }
+        "assess_role_fit" => {
+            let role_title = args["role_title"].as_str().unwrap_or_default();
+            let requirements = args["requirements"].as_str();
+            let track_hint = args["track"].as_str();
+            match proof::assess_role_fit(role_title, requirements, track_hint, site) {
+                Ok(data) => tool_json(data),
+                Err(msg) => tool_error(msg),
+            }
+        }
+        "list_tracks" => {
+            let tracks = proof::resolve_tracks(site);
+            let summaries: Vec<Value> = tracks
+                .iter()
+                .map(|t| {
+                    json!({
+                        "slug": t.slug,
+                        "title": t.title,
+                        "headline": t.headline,
+                        "audience": t.audience,
+                        "summary": t.summary,
+                        "lead_projects": t.lead_projects,
+                        "lead_demos": t.lead_demos,
+                        "url": t.url,
+                    })
+                })
+                .collect();
+            tool_json(json!({"tracks": summaries}))
+        }
+        "get_track" => {
+            let slug = args["slug"].as_str().unwrap_or_default().trim();
+            let tracks = proof::resolve_tracks(site);
+            match tracks.iter().find(|t| t.slug.eq_ignore_ascii_case(slug)) {
+                Some(t) => tool_json(serde_json::to_value(t).unwrap_or_else(|_| json!({}))),
+                None => tool_error(format!(
+                    "No track `{slug}`. Known tracks: {}.",
+                    tracks.iter().map(|t| t.slug.as_str()).collect::<Vec<_>>().join(", ")
+                )),
+            }
+        }
         "contact_me" => {
             let request = ContactRequest::from_args(args);
             match backend.save_contact(&request).await {
@@ -351,6 +446,9 @@ mod tests {
     impl Backend for Memory {
         async fn site(&self) -> Result<Rc<Site>, String> {
             Ok(self.site.clone())
+        }
+        async fn g001_findings(&self) -> Result<String, String> {
+            Ok(include_str!("../../../data/experiments/G001.json").to_string())
         }
         async fn save_contact(&self, request: &ContactRequest) -> Result<String, ContactError> {
             if let Some(e) = &self.fail {
@@ -431,6 +529,7 @@ mod tests {
                 markdown_url: "https://example.dev/self-study/inference-engineering-fundamentals.md".into(),
                 markdown: "## Method\n\nInspect request clocks and KV cache reservations.".into(),
             }],
+            tracks: vec![],
             resume: json!({"basics": {"name": "Mike Reese"}}),
             files: Files {
                 llms_txt: "https://example.dev/llms.txt".into(),
@@ -495,17 +594,25 @@ mod tests {
     #[test]
     fn every_listed_tool_is_implemented() {
         let m = memory();
+        let tools = server_spec().tools;
+        assert_eq!(tools.len(), 16, "expected 16 tools in mcp/server.json");
         let args = |name: &str| match name {
             "get_project" => json!({"slug": "compatibility-engine"}),
             "get_experiment" => json!({"id": "e022"}),
             "get_self_study" => json!({"slug": "inference-engineering-fundamentals"}),
             "search" => json!({"query": "bloom filter"}),
+            "verify_ci_receipt" => json!({}),
+            "query_eval_evidence" => json!({"condition_id": "E024", "threshold": 0.10, "aggregation": "every"}),
+            "simulate_merge_train" => json!({"wave_size": 12, "poison_indices": [7], "speculation_depth": 3}),
+            "assess_role_fit" => json!({"role_title": "DevProd Infrastructure Engineer"}),
+            "list_tracks" => json!({}),
+            "get_track" => json!({"slug": "devprod"}),
             "contact_me" => {
                 json!({"company": "Hone", "opportunity": "Engineer", "reason": "Agents", "confidence": 80, "contact_email": "r@example.com"})
             }
             _ => json!({}),
         };
-        for t in server_spec().tools {
+        for t in tools {
             let result = tool(&m, &t.name, args(&t.name));
             assert_eq!(
                 result["isError"], false,
@@ -518,6 +625,100 @@ mod tests {
                 t.name
             );
         }
+    }
+
+    #[test]
+    fn verify_ci_receipt_passes_valid_and_rejects_one_byte_tamper() {
+        let m = memory();
+        let valid = tool(&m, "verify_ci_receipt", json!({}));
+        assert_eq!(valid["isError"], false);
+        assert_eq!(valid["structuredContent"]["valid"], true);
+        assert_eq!(valid["structuredContent"]["verdict"], "VERIFIED");
+        assert_eq!(valid["structuredContent"]["demo_key"], true);
+
+        let tampered = tool(&m, "verify_ci_receipt", json!({"tamper_byte_index": 5}));
+        assert_eq!(tampered["isError"], false);
+        assert_eq!(tampered["structuredContent"]["valid"], false);
+        assert_eq!(tampered["structuredContent"]["verdict"], "REJECTED");
+        assert_eq!(tampered["structuredContent"]["tampered"], true);
+    }
+
+    #[test]
+    fn simulate_merge_train_isolates_poison_commit_with_logarithmic_bisection() {
+        let m = memory();
+        let sim = tool(
+            &m,
+            "simulate_merge_train",
+            json!({"wave_size": 12, "poison_indices": [7], "speculation_depth": 3}),
+        );
+        assert_eq!(sim["isError"], false);
+        let sc = &sim["structuredContent"];
+        assert_eq!(sc["evicted_agents"], json!([7]));
+        assert_eq!(sc["landed_agents"].as_array().unwrap().len(), 11);
+        assert!(sc["bisection_rounds"].as_u64().unwrap() <= 4);
+        assert!(sc["ci_runs_with_train"].as_u64().unwrap() < sc["ci_runs_without_train"].as_u64().unwrap());
+    }
+
+    #[test]
+    fn query_eval_evidence_returns_real_g001_and_p_hacking_noise_warning() {
+        let m = memory();
+        let res = tool(
+            &m,
+            "query_eval_evidence",
+            json!({"threshold": 0.10, "aggregation": "every", "simulate_p_hacking": true}),
+        );
+        assert_eq!(res["isError"], false);
+        let sc = &res["structuredContent"];
+        assert_eq!(sc["summary"]["conditions_evaluated"], 6);
+        assert_eq!(sc["summary"]["conditions_supported_under_query"], 0);
+        assert_eq!(sc["summary"]["noise_floor"]["pooled_sd"], 0.0301);
+        assert!(
+            sc["p_hacking_simulation"]["warning"]
+                .as_str()
+                .unwrap()
+                .contains("P-HACKING DEMO")
+        );
+    }
+
+    #[test]
+    fn assess_role_fit_returns_matched_proof_and_honest_gaps() {
+        let m = memory();
+        let fit = tool(
+            &m,
+            "assess_role_fit",
+            json!({
+                "role_title": "Staff Forward-Deployed Engineer",
+                "requirements": "Must own customer graph deployments and have 6+ years experience plus PhD preferred"
+            }),
+        );
+        assert_eq!(fit["isError"], false);
+        let sc = &fit["structuredContent"];
+        assert_eq!(sc["matched_track"], "fde");
+        assert!(!sc["matched_projects"].as_array().unwrap().is_empty());
+        let gaps: Vec<&str> = sc["honest_gaps"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+        assert!(gaps.len() >= 2, "expected explicit honest gaps");
+        assert!(gaps.iter().any(|g| g.contains("PhD")));
+    }
+
+    #[test]
+    fn list_tracks_and_get_track_cover_all_five_tracks() {
+        let m = memory();
+        let listed = tool(&m, "list_tracks", json!({}));
+        assert_eq!(listed["isError"], false);
+        assert_eq!(listed["structuredContent"]["tracks"].as_array().unwrap().len(), 5);
+
+        let devprod = tool(&m, "get_track", json!({"slug": "devprod"}));
+        assert_eq!(devprod["isError"], false);
+        assert_eq!(devprod["structuredContent"]["slug"], "devprod");
+
+        let unknown = tool(&m, "get_track", json!({"slug": "nonexistent"}));
+        assert_eq!(unknown["isError"], true);
+        assert!(unknown["content"][0]["text"].as_str().unwrap().contains("devprod"));
     }
 
     #[test]

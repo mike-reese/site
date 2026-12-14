@@ -114,6 +114,20 @@ fn docs(site: &Site) -> Vec<Doc<'_>> {
         summary: &s.summary,
         body: format!("{}\n{}\n{}\n{}", s.headline, s.focus, s.stack.join(", "), s.markdown),
     }));
+    out.extend(site.tracks.iter().map(|t| Doc {
+        kind: "track",
+        id: &t.slug,
+        title: &t.title,
+        url: &t.url,
+        summary: &t.summary,
+        body: format!(
+            "{}\n{}\n{}\n{}",
+            t.headline,
+            t.audience,
+            t.proof_points.join("\n"),
+            t.gaps.join("\n")
+        ),
+    }));
     out
 }
 

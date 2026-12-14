@@ -201,6 +201,73 @@
         query: "Ed25519",
         top_hit: "/work/local-ci/"
       }
+    },
+    verify_ci_receipt: {
+      toolName: "verify_ci_receipt",
+      args: {},
+      label: "verify_ci_receipt({})",
+      preview: {
+        valid: true,
+        verdict: "VERIFIED",
+        algorithm: "Ed25519",
+        demo_key: true
+      }
+    },
+    verify_ci_receipt_tamper: {
+      toolName: "verify_ci_receipt",
+      args: { tamper_byte_index: 12 },
+      label: 'verify_ci_receipt({"tamper_byte_index":12})',
+      preview: {
+        valid: false,
+        verdict: "REJECTED",
+        algorithm: "Ed25519",
+        tampered: true,
+        tamper_byte_index: 12
+      }
+    },
+    simulate_merge_train: {
+      toolName: "simulate_merge_train",
+      args: { wave_size: 12, poison_indices: [7], speculation_depth: 3 },
+      label: 'simulate_merge_train({"wave_size":12,"poison_indices":[7],"speculation_depth":3})',
+      preview: {
+        wave_size: 12,
+        ci_runs_without_train: 12,
+        ci_runs_with_train: 9,
+        bisection_rounds: 4,
+        evicted_agents: [7]
+      }
+    },
+    query_eval_evidence: {
+      toolName: "query_eval_evidence",
+      args: { threshold: 0.1, aggregation: "every", simulate_p_hacking: true },
+      label: 'query_eval_evidence({"threshold":0.1,"aggregation":"every","simulate_p_hacking":true})',
+      preview: {
+        group: "G001",
+        conditions_evaluated: 6,
+        conditions_supported_under_query: 0,
+        pooled_sd: 0.0301
+      }
+    },
+    assess_role_fit: {
+      toolName: "assess_role_fit",
+      args: {
+        role_title: "Staff DevProd / Agent Infrastructure Engineer",
+        requirements: "Rust, CI sandboxes, formal verification, coding-agent evals, 5+ years experience"
+      },
+      label: 'assess_role_fit({"role_title":"Staff DevProd / Agent Infrastructure Engineer",...})',
+      preview: {
+        matched_track: "devprod",
+        match_confidence: "medium-high",
+        honest_gaps: ["~3 years verified full-time SWE tenure (2024-2026)"]
+      }
+    },
+    list_tracks: {
+      toolName: "list_tracks",
+      args: {},
+      label: "list_tracks({})",
+      preview: {
+        tracks: ["agents", "fde", "devprod", "gtm", "devrel"]
+      }
     }
   };
 
@@ -220,6 +287,7 @@
 
       function renderSelection() {
         const spec = MCP_TOOLS[consoleState.tool] || MCP_TOOLS.get_profile;
+        const rpcName = spec.toolName || consoleState.tool;
         pills.forEach((btn) => {
           btn.classList.toggle("is-selected", btn.dataset.mcpTool === consoleState.tool);
         });
@@ -230,7 +298,7 @@
             jsonrpc: "2.0",
             id: rpcSeq,
             method: "tools/call",
-            params: { name: consoleState.tool, arguments: spec.args }
+            params: { name: rpcName, arguments: spec.args }
           },
           endpoint: "/mcp",
           hint: "Click Send JSON-RPC to invoke the live Cloudflare Worker."
@@ -239,12 +307,13 @@
 
       async function dispatch() {
         const spec = MCP_TOOLS[consoleState.tool] || MCP_TOOLS.get_profile;
+        const rpcName = spec.toolName || consoleState.tool;
         const reqId = rpcSeq++;
         const payload = {
           jsonrpc: "2.0",
           id: reqId,
           method: "tools/call",
-          params: { name: consoleState.tool, arguments: spec.args }
+          params: { name: rpcName, arguments: spec.args }
         };
 
         if (onDispatchHook) onDispatchHook();
@@ -378,7 +447,7 @@
       caliber: "CALIBER 07 · INFERENCE & MCP",
       status: "TRT-LLM + WASM",
       title: "Inference & Live MCP",
-      metric: "TRT-LLM · 10 Agent Tools",
+      metric: "TRT-LLM · 16 Agent Tools",
       lane: 3,
       waveTitle: "RTX 5060 TI KV-CACHE & DECODE ROOFLINE",
       summary: "Measured RTX 5060 Ti TensorRT-LLM roofline and KV-cache first_fit reduction alongside an executable Cloudflare Worker WASM MCP server."

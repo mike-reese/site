@@ -1,6 +1,6 @@
 //! Validates tool arguments against the subset of JSON Schema that `mcp/server.json` uses:
-//! object, string, integer, required, additionalProperties: false, minLength, maxLength,
-//! minimum, maximum and format: email.
+//! object, string, integer, number, boolean, array, enum, required, additionalProperties: false,
+//! minLength, maxLength, minimum, maximum, maxItems and format: email.
 
 use serde_json::Value;
 
@@ -54,6 +54,7 @@ fn check(name: &str, rule: &Value, value: &Value) -> Result<(), String> {
             if rule["format"] == "email" && !looks_like_email(s.trim()) {
                 return Err(format!("`{name}` must be an email address"));
             }
+            check_enum(name, rule, value)?;
         }
         Some("integer") => {
             let Some(n) = value
@@ -68,8 +69,54 @@ fn check(name: &str, rule: &Value, value: &Value) -> Result<(), String> {
             if let Some(max) = rule["maximum"].as_i64().filter(|&m| n > m) {
                 return Err(format!("`{name}` must be at most {max}"));
             }
+            check_enum(name, rule, value)?;
         }
-        _ => {}
+        Some("number") => {
+            let Some(n) = value.as_f64().filter(|f| f.is_finite()) else {
+                return Err(format!("`{name}` must be a number"));
+            };
+            if let Some(min) = rule["minimum"].as_f64().filter(|&m| n < m) {
+                return Err(format!("`{name}` must be at least {min}"));
+            }
+            if let Some(max) = rule["maximum"].as_f64().filter(|&m| n > m) {
+                return Err(format!("`{name}` must be at most {max}"));
+            }
+            check_enum(name, rule, value)?;
+        }
+        Some("boolean") => {
+            if !value.is_boolean() {
+                return Err(format!("`{name}` must be a boolean"));
+            }
+        }
+        Some("array") => {
+            let Some(items) = value.as_array() else {
+                return Err(format!("`{name}` must be an array"));
+            };
+            if let Some(max) = rule["maxItems"].as_u64().filter(|&m| items.len() as u64 > m) {
+                return Err(format!("`{name}` must have at most {max} items"));
+            }
+            if let Some(item_rule) = rule.get("items").filter(|r| r.is_object()) {
+                for (idx, item) in items.iter().enumerate() {
+                    check(&format!("{name}[{idx}]"), item_rule, item)?;
+                }
+            }
+        }
+        _ => {
+            check_enum(name, rule, value)?;
+        }
+    }
+    Ok(())
+}
+
+fn check_enum(name: &str, rule: &Value, value: &Value) -> Result<(), String> {
+    if let Some(allowed) = rule["enum"].as_array()
+        && !allowed.contains(value)
+    {
+        let labels: Vec<String> = allowed
+            .iter()
+            .map(|v| v.as_str().map(str::to_string).unwrap_or_else(|| v.to_string()))
+            .collect();
+        return Err(format!("`{name}` must be one of: {}", labels.join(", ")));
     }
     Ok(())
 }
@@ -166,6 +213,55 @@ mod tests {
         assert_eq!(
             validate(&schema, &email),
             Err("`contact_email` must be an email address".into())
+        );
+    }
+
+    #[test]
+    fn validates_numbers_booleans_arrays_and_enums() {
+        let spec = crate::server_spec();
+        let eval_schema = &spec
+            .tools
+            .iter()
+            .find(|t| t.name == "query_eval_evidence")
+            .unwrap()
+            .input_schema;
+        assert_eq!(
+            validate(
+                eval_schema,
+                &json!({"threshold": 0.10, "aggregation": "mean", "simulate_p_hacking": true})
+            ),
+            Ok(())
+        );
+        assert!(
+            validate(eval_schema, &json!({"threshold": 0.50}))
+                .unwrap_err()
+                .contains("at most 0.2")
+        );
+        assert!(
+            validate(eval_schema, &json!({"aggregation": "median"}))
+                .unwrap_err()
+                .contains("must be one of")
+        );
+        assert!(
+            validate(eval_schema, &json!({"simulate_p_hacking": "yes"}))
+                .unwrap_err()
+                .contains("must be a boolean")
+        );
+
+        let train_schema = &spec
+            .tools
+            .iter()
+            .find(|t| t.name == "simulate_merge_train")
+            .unwrap()
+            .input_schema;
+        assert_eq!(
+            validate(train_schema, &json!({"wave_size": 12, "poison_indices": [3, 7]})),
+            Ok(())
+        );
+        assert!(
+            validate(train_schema, &json!({"poison_indices": ["bad"]}))
+                .unwrap_err()
+                .contains("must be a whole number")
         );
     }
 }

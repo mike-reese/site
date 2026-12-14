@@ -333,6 +333,26 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
     write("robots.txt", &outputs::robots(&site, options.noindex))?;
     copy_dir(&root.join("static"), &out.join("static"))?;
     copy_dir(&root.join("data/experiments"), &out.join("data/experiments"))?;
+    let demos_dir = root.join("demos");
+    if demos_dir.is_dir() {
+        copy_dir(&demos_dir, &out.join("demos"))?;
+        let mut demo_slugs: Vec<String> = std::fs::read_dir(&demos_dir)?
+            .filter_map(|e| e.ok())
+            .filter_map(|entry| {
+                let path = entry.path();
+                if path.is_dir() && path.join("index.html").is_file() {
+                    entry.file_name().into_string().ok()
+                } else {
+                    None
+                }
+            })
+            .collect();
+        demo_slugs.sort();
+        for slug in demo_slugs {
+            sitemap.push(format!("{base}/demos/{slug}/"));
+        }
+        write("sitemap.xml", &outputs::sitemap(&sitemap))?;
+    }
 
     let drafts = if content.drafts.is_empty() {
         String::from("no drafts")
@@ -524,6 +544,7 @@ fn assemble(root: &Path, content: &Content, base: &str) -> Result<(Site, Bodies)
         current_work: content.profile.work.current.clone(),
         experiment_groups,
         self_study,
+        tracks: Vec::new(),
         resume: Value::Null,
         files,
     };

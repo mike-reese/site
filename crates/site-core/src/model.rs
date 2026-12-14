@@ -15,6 +15,9 @@ pub struct Site {
     /// Structured self-study curricula, notebook tracks, and practice logs.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub self_study: Vec<StudyEntry>,
+    /// Audience-routed career tracks for hiring managers and recruiter agents.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tracks: Vec<Track>,
     /// The résumé in JSON Resume format.
     pub resume: Value,
     pub files: Files,
@@ -113,6 +116,23 @@ pub struct StudyEntry {
     pub markdown_url: String,
     /// The write-up body in Markdown, with absolute links.
     pub markdown: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Track {
+    pub slug: String,
+    pub title: String,
+    pub headline: String,
+    pub audience: String,
+    pub summary: String,
+    pub lead_projects: Vec<String>,
+    pub lead_demos: Vec<String>,
+    pub suppressed_topics: Vec<String>,
+    pub proof_points: Vec<String>,
+    pub gaps: Vec<String>,
+    pub resume_url: String,
+    pub url: String,
+    pub markdown_url: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

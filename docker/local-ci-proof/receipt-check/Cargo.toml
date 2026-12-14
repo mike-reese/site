@@ -1,0 +1,11 @@
+[package]
+name = "receipt-check"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+ed25519-dalek = { version = "2", default-features = false, features = ["fast"] }
+hex = "0.4"
+serde_json = "1"
+sha2 = "0.10"

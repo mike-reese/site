@@ -1,0 +1,13 @@
+[package]
+name = "merge-train-wasm"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+site-core = { path = "../site-core" }
