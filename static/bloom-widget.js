@@ -213,6 +213,7 @@
     style.textContent = `
       #bloom-demo {
         margin: 2rem 0;
+        scroll-margin-top: calc(var(--ribbon-h, 60px) + 1.25rem);
         background: var(--mr-dark-bg, #12161D);
         color: var(--mr-dark-ink, #F1F3F8);
         border: 1px solid var(--mr-dark-rule, #2A3242);
@@ -273,12 +274,18 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+        gap: 0.5rem;
         font-family: var(--mr-font-mono, monospace);
         font-size: 0.66rem;
         letter-spacing: 0.07em;
         text-transform: uppercase;
         color: var(--mr-dark-slate, #9099AD);
         margin-bottom: 0.45rem;
+      }
+      .bw-label > .mono,
+      .bw-label > span:last-child {
+        white-space: nowrap;
+        flex-shrink: 0;
       }
       .bw-select {
         width: 100%;
@@ -293,9 +300,67 @@
       }
       .bw-range {
         width: 100%;
-        min-height: 36px;
+        min-height: 44px;
         accent-color: var(--mr-scarlet, #C80828);
         cursor: pointer;
+      }
+      .bw-probe-card {
+        margin-bottom: 1rem;
+      }
+      .bw-probe-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+      }
+      .bw-probe-input {
+        flex: 1 1 220px;
+        min-height: 44px;
+        background: #12161D;
+        color: var(--mr-dark-ink, #F1F3F8);
+        border: 1px solid var(--mr-dark-rule, #2A3242);
+        border-radius: 8px;
+        padding: 0.45rem 0.7rem;
+        font-family: var(--mr-font-mono, monospace);
+        font-size: 0.82rem;
+      }
+      .bw-probe-input::placeholder {
+        color: var(--mr-dark-slate, #9099AD);
+      }
+      .bw-probe-btn {
+        appearance: none;
+        min-height: 44px;
+        padding: 0.42rem 0.78rem;
+        border-radius: 8px;
+        border: 1px solid var(--mr-dark-rule, #2A3242);
+        background: #12161D;
+        color: var(--mr-dark-ink, #F1F3F8);
+        font-family: var(--mr-font-mono, monospace);
+        font-size: 0.74rem;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: border-color 160ms ease, background-color 160ms ease;
+      }
+      .bw-probe-btn:hover {
+        border-color: var(--mr-cobalt-spark, #5889FF);
+        background: rgba(88, 137, 255, 0.14);
+      }
+      .bw-probe-result {
+        margin-top: 0.65rem;
+        padding: 0.6rem 0.78rem;
+        border-radius: 8px;
+        background: #0D1016;
+        border: 1px solid var(--mr-dark-rule, #2A3242);
+        font-family: var(--mr-font-mono, monospace);
+        font-size: 0.75rem;
+        line-height: 1.5;
+        color: var(--mr-dark-ink, #F1F3F8);
+      }
+      .bw-probe-result.is-hit {
+        border-color: rgba(88, 137, 255, 0.55);
+      }
+      .bw-probe-result.is-miss {
+        border-color: rgba(255, 148, 162, 0.45);
       }
       .bw-specs {
         margin-top: 0.5rem;
@@ -335,18 +400,22 @@
         grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
         gap: 0.85rem;
       }
-      .bw-table {
+      #bloom-demo .bw-table {
+        display: table;
         width: 100%;
+        margin: 0;
         border-collapse: collapse;
         font-size: 0.78rem;
         font-variant-numeric: tabular-nums lining-nums;
       }
-      .bw-table th, .bw-table td {
-        padding: 0.45rem 0.5rem;
+      #bloom-demo .bw-table th,
+      #bloom-demo .bw-table td {
+        padding: 0.52rem 0.5rem;
         border-bottom: 1px solid var(--mr-dark-rule, #2A3242);
         text-align: left;
       }
-      .bw-table th {
+      #bloom-demo .bw-table th {
+        background: #12161D;
         font-family: var(--mr-font-mono, monospace);
         font-size: 0.64rem;
         letter-spacing: 0.06em;
@@ -389,8 +458,95 @@
     const state = {
       machineId: MACHINES[0].id,
       fpExp: -6.0, // 1e-6 default
-      selectedIdx: 0
+      selectedIdx: 0,
+      probeQuery: ""
     };
+
+    // Build persistent interactive shell once so sliders and inputs stay live while dragging/typing.
+    mount.innerHTML = `
+      <div class="bw-head">
+        <div>
+          <div class="bw-kicker">Interactive In-Browser Verification · 5,000-Item Catalog</div>
+          <h3 style="font-family:var(--mr-font-display, serif);font-size:1.45rem;">Live Bloom-Filter &amp; Physics-Margin Bench</h3>
+        </div>
+        <span class="bw-badge"><span class="signal-jewel" aria-hidden="true"></span> LIVE BITWISE UINT8ARRAY FILTER</span>
+      </div>
+
+      <div class="bw-controls">
+        <div class="bw-card">
+          <div class="bw-label"><span>Host Machine</span><span class="mono" id="bwMountType"></span></div>
+          <select class="bw-select" id="bwMachineSelect" aria-label="Choose host machine">
+            ${MACHINES.map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("")}
+          </select>
+          <div class="bw-specs" id="bwMachineSpecs"></div>
+        </div>
+
+        <div class="bw-card">
+          <div class="bw-label">
+            <span>Target False-Positive Rate (p)</span>
+            <span class="mono" id="bwFpReadout" style="color:var(--mr-dark-ink)"></span>
+          </div>
+          <input type="range" class="bw-range" id="bwFpSlider" min="-6" max="-1" step="0.25" value="${state.fpExp}" aria-label="Bloom filter false positive rate exponent">
+          <div class="bw-specs" id="bwFpSpecs"></div>
+        </div>
+      </div>
+
+      <div class="bw-card bw-probe-card">
+        <div class="bw-label">
+          <span>Direct Bloom Bit-Register Probe (SKU, Name, or Arbitrary GID)</span>
+          <span class="mono" id="bwProbeStatus">READY</span>
+        </div>
+        <div class="bw-probe-row">
+          <input type="text" class="bw-probe-input" id="bwProbeInput" placeholder="Probe SKU (e.g. ATT-10017), attachment name, or unknown key..." aria-label="Probe SKU or attachment key in Bloom filter">
+          <button type="button" class="bw-probe-btn" id="bwPresetFit">Probe Fit</button>
+          <button type="button" class="bw-probe-btn" id="bwPresetReject">Probe Reject</button>
+          <button type="button" class="bw-probe-btn" id="bwPresetMiss">Probe Unknown</button>
+        </div>
+        <div class="bw-probe-result" id="bwProbeResult"></div>
+      </div>
+
+      <div class="bw-kpis" id="bwKpis"></div>
+      <div class="bw-physics-grid" id="bwPhysicsGrid"></div>
+    `;
+
+    const machineSelect = document.getElementById("bwMachineSelect");
+    const fpSlider = document.getElementById("bwFpSlider");
+    const probeInput = document.getElementById("bwProbeInput");
+    let latestFitSku = "ATT-10017";
+    let latestRejectSku = "ATT-10000";
+
+    machineSelect.addEventListener("change", (ev) => {
+      state.machineId = ev.target.value;
+      runEvaluation();
+    });
+
+    fpSlider.addEventListener("input", (ev) => {
+      state.fpExp = parseFloat(ev.target.value);
+      runEvaluation();
+    });
+
+    probeInput.addEventListener("input", (ev) => {
+      state.probeQuery = ev.target.value;
+      runEvaluation();
+    });
+
+    document.getElementById("bwPresetFit").addEventListener("click", () => {
+      state.probeQuery = latestFitSku;
+      probeInput.value = latestFitSku;
+      runEvaluation();
+    });
+
+    document.getElementById("bwPresetReject").addEventListener("click", () => {
+      state.probeQuery = latestRejectSku;
+      probeInput.value = latestRejectSku;
+      runEvaluation();
+    });
+
+    document.getElementById("bwPresetMiss").addEventListener("click", () => {
+      state.probeQuery = "ATT-99999-UNKNOWN";
+      probeInput.value = state.probeQuery;
+      runEvaluation();
+    });
 
     function runEvaluation() {
       const machine = MACHINES.find((m) => m.id === state.machineId) || MACHINES[0];
@@ -454,145 +610,158 @@
         if (addedFit >= 2 && addedConnectFail >= 1 && addedPowerFail >= 1 && addedLiftFail >= 1) break;
       }
 
+      const firstFitRow = sampleRows.find((r) => r.status === "fit");
+      const firstRejectRow = sampleRows.find((r) => r.status !== "fit" && r.status !== "false_positive");
+      if (firstFitRow) latestFitSku = firstFitRow.item.sku;
+      if (firstRejectRow) latestRejectSku = firstRejectRow.item.sku;
+
       if (!sampleRows.some((r) => r.item.idx === state.selectedIdx) && sampleRows.length > 0) {
         state.selectedIdx = sampleRows[0].item.idx;
+      }
+
+      // Live direct probe across catalog + arbitrary GID/key
+      const q = (state.probeQuery || "").trim();
+      const probeStatusEl = document.getElementById("bwProbeStatus");
+      const probeResultEl = document.getElementById("bwProbeResult");
+      if (!q) {
+        const defaultItem = sampleRows[0].item;
+        const defaultHit = bloom.has(defaultItem.gid);
+        probeStatusEl.textContent = defaultHit ? "BLOOM HIT" : "DEFINITE MISS";
+        probeResultEl.className = `bw-probe-result ${defaultHit ? "is-hit" : "is-miss"}`;
+        probeResultEl.innerHTML = `Type a SKU (e.g. <strong>${esc(latestFitSku)}</strong> or <strong>${esc(latestRejectSku)}</strong>), attachment keyword, or click a preset above to probe all ${bloom.k} hash bit positions live.`;
+      } else {
+        const ql = q.toLowerCase();
+        const matchedItem =
+          catalog.find((it) => it.sku.toLowerCase() === ql || it.gid.toLowerCase() === ql) ||
+          catalog.find((it) => it.sku.toLowerCase().includes(ql) || it.name.toLowerCase().includes(ql));
+        const probeKey = matchedItem ? matchedItem.gid : q;
+        const hit = bloom.has(probeKey);
+        if (matchedItem) {
+          state.selectedIdx = matchedItem.idx;
+          if (!sampleRows.some((r) => r.item.idx === matchedItem.idx)) {
+            const mp = physicsByIdx[matchedItem.idx];
+            sampleRows.unshift({
+              item: matchedItem,
+              phys: mp,
+              status: mp.compatible ? "fit" : (hit ? "false_positive" : "reject_probe")
+            });
+          }
+          const mp = physicsByIdx[matchedItem.idx];
+          const verdict = mp.compatible
+            ? `BLOOM HIT (${bloom.k}/${bloom.k} bits) -> EXACT FIT`
+            : hit
+              ? `BLOOM FALSE POSITIVE (${bloom.k}/${bloom.k} bits) -> PHYSICS REJECT`
+              : `BLOOM DEFINITE MISS (0-bit prune) -> PHYSICS REJECT`;
+          probeStatusEl.textContent = mp.compatible ? "BLOOM HIT · FIT" : (hit ? "BLOOM FP" : "DEFINITE MISS");
+          probeResultEl.className = `bw-probe-result ${mp.compatible ? "is-hit" : "is-miss"}`;
+          probeResultEl.innerHTML = `<span style="color:${mp.compatible ? "var(--mr-cobalt-spark)" : "var(--mr-dark-scarlet-text)"}">${esc(verdict)}</span> · Key <code>${esc(matchedItem.sku)}</code> (${esc(matchedItem.name)}) hashed across m=${bloom.m.toLocaleString()} bits, k=${bloom.k}.`;
+        } else {
+          probeStatusEl.textContent = hit ? "BLOOM FP" : "DEFINITE MISS";
+          probeResultEl.className = `bw-probe-result ${hit ? "is-hit" : "is-miss"}`;
+          probeResultEl.innerHTML = `<span style="color:${hit ? "var(--mr-dark-scarlet-text)" : "var(--mr-cobalt-spark)"}">${hit ? "BLOOM FALSE POSITIVE ON UNKNOWN KEY" : "DEFINITE MISS · PRUNED AT 0-BIT"}</span> · Key <code>${esc(probeKey)}</code> not in 5,000-item catalog (k=${bloom.k} probes).`;
+        }
       }
 
       const selectedRow = sampleRows.find((r) => r.item.idx === state.selectedIdx) || sampleRows[0];
       const measuredFpPct = ((falsePositives.length / Math.max(1, CATALOG_SIZE - exactSet.size)) * 100);
 
-      mount.innerHTML = `
-        <div class="bw-head">
-          <div>
-            <div class="bw-kicker">Interactive In-Browser Verification · 5,000-Item Catalog</div>
-            <h3 style="font-family:var(--mr-font-display, serif);font-size:1.45rem;">Live Bloom-Filter &amp; Physics-Margin Bench</h3>
-          </div>
-          <span class="bw-badge"><span class="signal-jewel" aria-hidden="true"></span> LIVE BITWISE UINT8ARRAY FILTER</span>
+      document.getElementById("bwMountType").textContent = machine.mount_type;
+      document.getElementById("bwMachineSpecs").textContent =
+        `Flow: ${machine.hydraulic_gpm} GPM · Weight: ${machine.operating_weight_lbs.toLocaleString()} lbs · ROC Lift: ${machine.lift_capacity_lbs.toLocaleString()} lbs`;
+      document.getElementById("bwFpReadout").textContent =
+        `1e${state.fpExp.toFixed(1)} (${fpRate >= 0.001 ? `${(fpRate * 100).toFixed(2)}%` : fpRate.toExponential(1)})`;
+      document.getElementById("bwFpSpecs").textContent =
+        `Active filter: m = ${bloom.m.toLocaleString()} bits (${(bloom.bytes / 1024).toFixed(2)} KB), k = ${bloom.k} hashes · At 5,000 configs/SKU: ${(prodBytes / 1024).toFixed(2)} KB`;
+
+      document.getElementById("bwKpis").innerHTML = `
+        <div class="bw-kpi">
+          <div class="bw-label">5,000-Item Filter Time</div>
+          <div class="bw-kpi-num is-cobalt">${filterMs < 0.05 ? "<0.05" : filterMs.toFixed(2)} ms</div>
+          <div class="bw-kpi-sub">FNV-1a + Murmur3 double-hash</div>
         </div>
-
-        <div class="bw-controls">
-          <div class="bw-card">
-            <div class="bw-label"><span>Host Machine</span><span class="mono">${esc(machine.mount_type)}</span></div>
-            <select class="bw-select" id="bwMachineSelect" aria-label="Choose host machine">
-              ${MACHINES.map((m) => `<option value="${esc(m.id)}" ${m.id === machine.id ? "selected" : ""}>${esc(m.name)}</option>`).join("")}
-            </select>
-            <div class="bw-specs">
-              Flow: ${machine.hydraulic_gpm} GPM · Weight: ${machine.operating_weight_lbs.toLocaleString()} lbs · ROC Lift: ${machine.lift_capacity_lbs.toLocaleString()} lbs
-            </div>
-          </div>
-
-          <div class="bw-card">
-            <div class="bw-label">
-              <span>Target False-Positive Rate (p)</span>
-              <span class="mono" style="color:var(--mr-dark-ink)">1e${state.fpExp.toFixed(1)} (${fpRate >= 0.001 ? `${(fpRate * 100).toFixed(2)}%` : fpRate.toExponential(1)})</span>
-            </div>
-            <input type="range" class="bw-range" id="bwFpSlider" min="-6" max="-1" step="0.25" value="${state.fpExp}" aria-label="Bloom filter false positive rate exponent">
-            <div class="bw-specs">
-              Active filter: m = ${bloom.m.toLocaleString()} bits (${(bloom.bytes / 1024).toFixed(2)} KB), k = ${bloom.k} hashes · At 5,000 configs/SKU: ${(prodBytes / 1024).toFixed(2)} KB
-            </div>
-          </div>
+        <div class="bw-kpi">
+          <div class="bw-label">Exact Physics Matches</div>
+          <div class="bw-kpi-num">${exactSet.size} / ${CATALOG_SIZE.toLocaleString()}</div>
+          <div class="bw-kpi-sub">False negatives: 0 (guaranteed)</div>
         </div>
-
-        <div class="bw-kpis">
-          <div class="bw-kpi">
-            <div class="bw-label">5,000-Item Filter Time</div>
-            <div class="bw-kpi-num is-cobalt">${filterMs < 0.05 ? "<0.05" : filterMs.toFixed(2)} ms</div>
-            <div class="bw-kpi-sub">FNV-1a + Murmur3 double-hash</div>
-          </div>
-          <div class="bw-kpi">
-            <div class="bw-label">Exact Physics Matches</div>
-            <div class="bw-kpi-num">${exactSet.size} / ${CATALOG_SIZE.toLocaleString()}</div>
-            <div class="bw-kpi-sub">False negatives: 0 (guaranteed)</div>
-          </div>
-          <div class="bw-kpi">
-            <div class="bw-label">Measured False Positives</div>
-            <div class="bw-kpi-num ${falsePositives.length > 0 ? "is-scarlet" : "is-cobalt"}">${falsePositives.length}</div>
-            <div class="bw-kpi-sub">${measuredFpPct.toFixed(3)}% of incompatible SKUs (${bloomHits} Bloom hits)</div>
-          </div>
-          <div class="bw-kpi">
-            <div class="bw-label">Bitset Size (m / k)</div>
-            <div class="bw-kpi-num">${(bloom.bytes / 1024).toFixed(2)} KB</div>
-            <div class="bw-kpi-sub">k = ${bloom.k} hash probes per SKU</div>
-          </div>
+        <div class="bw-kpi">
+          <div class="bw-label">Measured False Positives</div>
+          <div class="bw-kpi-num ${falsePositives.length > 0 ? "is-scarlet" : "is-cobalt"}">${falsePositives.length}</div>
+          <div class="bw-kpi-sub">${measuredFpPct.toFixed(3)}% of incompatible SKUs (${bloomHits} Bloom hits)</div>
         </div>
-
-        <div class="bw-physics-grid">
-          <div class="bw-card">
-            <div class="bw-label">
-              <span>Catalog Sample (Click to inspect physics)</span>
-              <span>${falsePositives.length > 0 ? "FP leak visible" : "Zero FP leaks"}</span>
-            </div>
-            <table class="bw-table" id="bwSampleTable">
-              <thead>
-                <tr><th>SKU / Attachment</th><th>Verdict</th></tr>
-              </thead>
-              <tbody>
-                ${sampleRows.map((row) => {
-                  const tagCls = row.status === "fit"
-                    ? "bw-tag-fit"
-                    : row.status === "false_positive"
-                      ? "bw-tag-fp"
-                      : "bw-tag-no";
-                  const tagTxt = row.status === "fit"
-                    ? "FIT"
-                    : row.status === "false_positive"
-                      ? "BLOOM FP"
-                      : "REJECT";
-                  return `<tr data-item-idx="${row.item.idx}" class="${row.item.idx === selectedRow.item.idx ? "is-active" : ""}">
-                    <td><span class="mono" style="color:var(--mr-dark-slate)">${esc(row.item.sku)}</span> ${esc(row.item.name)}</td>
-                    <td><span class="bw-tag ${tagCls}">${tagTxt}</span></td>
-                  </tr>`;
-                }).join("")}
-              </tbody>
-            </table>
-          </div>
-
-          <div class="bw-card">
-            <div class="bw-label">
-              <span>Connect / Power / Lift Physics Margin</span>
-              <span class="mono">${esc(selectedRow.item.sku)}</span>
-            </div>
-            <h4 style="font-size:0.98rem;margin-bottom:0.55rem;">${esc(selectedRow.item.name)}</h4>
-            <div class="bw-margin-row">
-              <span><strong>Connect</strong> (Coupler Interface)</span>
-              <span class="mono" style="color:${selectedRow.phys.connectPass ? "var(--mr-cobalt-spark)" : "var(--mr-dark-scarlet-text)"}">
-                ${selectedRow.phys.connectPass ? "MATCH" : "MISMATCH"} (${esc(selectedRow.item.mount_type)})
-              </span>
-            </div>
-            <div class="bw-margin-row">
-              <span><strong>Power</strong> (Hydraulic Flow Envelope)</span>
-              <span class="mono" style="color:${selectedRow.phys.powerPass ? "var(--mr-cobalt-spark)" : "var(--mr-dark-scarlet-text)"}">
-                ${selectedRow.phys.powerRequired
-                  ? `${selectedRow.item.min_gpm}-${selectedRow.item.max_gpm} GPM (margin ${selectedRow.phys.powerMarginGpm >= 0 ? "+" : ""}${selectedRow.phys.powerMarginGpm} GPM)`
-                  : "PASSIVE (0 GPM needed)"}
-              </span>
-            </div>
-            <div class="bw-margin-row">
-              <span><strong>Lift</strong> (90% ROC Safety Margin)</span>
-              <span class="mono" style="color:${selectedRow.phys.liftPass ? "var(--mr-cobalt-spark)" : "var(--mr-dark-scarlet-text)"}">
-                ${selectedRow.item.loaded_weight_lbs.toLocaleString()} / ${selectedRow.phys.liftLimit.toLocaleString()} lbs (${selectedRow.phys.liftMarginLbs >= 0 ? "+" : ""}${selectedRow.phys.liftMarginLbs.toLocaleString()} lbs)
-              </span>
-            </div>
-            <p style="margin:0.65rem 0 0;font-size:0.78rem;color:var(--mr-dark-slate);line-height:1.48;">
-              ${selectedRow.status === "false_positive"
-                ? "Bloom filter returned TRUE at this loose FP rate, but exact physics rejects the attachment. Lowering target p toward 1e-6 eliminates false positives."
-                : selectedRow.phys.compatible
-                  ? "Passes all three physics constraints (Connect, Power, Lift) and hashes into this product's storefront Bloom filter."
-                  : "Excluded from the product's Bloom filter because one or more physical constraints failed."}
-            </p>
-          </div>
+        <div class="bw-kpi">
+          <div class="bw-label">Bitset Size (m / k)</div>
+          <div class="bw-kpi-num">${(bloom.bytes / 1024).toFixed(2)} KB</div>
+          <div class="bw-kpi-sub">k = ${bloom.k} hash probes per SKU</div>
         </div>
       `;
 
-      document.getElementById("bwMachineSelect").addEventListener("change", (ev) => {
-        state.machineId = ev.target.value;
-        runEvaluation();
-      });
+      document.getElementById("bwPhysicsGrid").innerHTML = `
+        <div class="bw-card">
+          <div class="bw-label">
+            <span>Catalog Sample (Click to inspect physics)</span>
+            <span>${falsePositives.length > 0 ? "FP leak visible" : "Zero FP leaks"}</span>
+          </div>
+          <table class="bw-table" id="bwSampleTable">
+            <thead>
+              <tr><th>SKU / Attachment</th><th>Verdict</th></tr>
+            </thead>
+            <tbody>
+              ${sampleRows.map((row) => {
+                const tagCls = row.status === "fit"
+                  ? "bw-tag-fit"
+                  : row.status === "false_positive"
+                    ? "bw-tag-fp"
+                    : "bw-tag-no";
+                const tagTxt = row.status === "fit"
+                  ? "FIT"
+                  : row.status === "false_positive"
+                    ? "BLOOM FP"
+                    : "REJECT";
+                return `<tr data-item-idx="${row.item.idx}" class="${row.item.idx === selectedRow.item.idx ? "is-active" : ""}">
+                  <td><span class="mono" style="color:var(--mr-dark-slate)">${esc(row.item.sku)}</span> ${esc(row.item.name)}</td>
+                  <td><span class="bw-tag ${tagCls}">${tagTxt}</span></td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
 
-      document.getElementById("bwFpSlider").addEventListener("input", (ev) => {
-        state.fpExp = parseFloat(ev.target.value);
-        runEvaluation();
-      });
+        <div class="bw-card">
+          <div class="bw-label">
+            <span>Connect / Power / Lift Physics Margin</span>
+            <span class="mono">${esc(selectedRow.item.sku)}</span>
+          </div>
+          <h4 style="font-size:0.98rem;margin-bottom:0.55rem;">${esc(selectedRow.item.name)}</h4>
+          <div class="bw-margin-row">
+            <span><strong>Connect</strong> (Coupler Interface)</span>
+            <span class="mono" style="color:${selectedRow.phys.connectPass ? "var(--mr-cobalt-spark)" : "var(--mr-dark-scarlet-text)"}">
+              ${selectedRow.phys.connectPass ? "MATCH" : "MISMATCH"} (${esc(selectedRow.item.mount_type)})
+            </span>
+          </div>
+          <div class="bw-margin-row">
+            <span><strong>Power</strong> (Hydraulic Flow Envelope)</span>
+            <span class="mono" style="color:${selectedRow.phys.powerPass ? "var(--mr-cobalt-spark)" : "var(--mr-dark-scarlet-text)"}">
+              ${selectedRow.phys.powerRequired
+                ? `${selectedRow.item.min_gpm}-${selectedRow.item.max_gpm} GPM (margin ${selectedRow.phys.powerMarginGpm >= 0 ? "+" : ""}${selectedRow.phys.powerMarginGpm} GPM)`
+                : "PASSIVE (0 GPM needed)"}
+            </span>
+          </div>
+          <div class="bw-margin-row">
+            <span><strong>Lift</strong> (90% ROC Safety Margin)</span>
+            <span class="mono" style="color:${selectedRow.phys.liftPass ? "var(--mr-cobalt-spark)" : "var(--mr-dark-scarlet-text)"}">
+              ${selectedRow.item.loaded_weight_lbs.toLocaleString()} / ${selectedRow.phys.liftLimit.toLocaleString()} lbs (${selectedRow.phys.liftMarginLbs >= 0 ? "+" : ""}${selectedRow.phys.liftMarginLbs.toLocaleString()} lbs)
+            </span>
+          </div>
+          <p style="margin:0.65rem 0 0;font-size:0.78rem;color:var(--mr-dark-slate);line-height:1.48;">
+            ${selectedRow.status === "false_positive"
+              ? "Bloom filter returned TRUE at this loose FP rate, but exact physics rejects the attachment. Lowering target p toward 1e-6 eliminates false positives."
+              : selectedRow.phys.compatible
+                ? "Passes all three physics constraints (Connect, Power, Lift) and hashes into this product's storefront Bloom filter."
+                : "Excluded from the product's Bloom filter because one or more physical constraints failed."}
+          </p>
+        </div>
+      `;
 
       mount.querySelectorAll("#bwSampleTable tbody tr").forEach((tr) => {
         tr.addEventListener("click", () => {

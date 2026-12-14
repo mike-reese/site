@@ -999,9 +999,9 @@
         <div class="enamel-card" id="ciReceiptCard">
           <div class="enamel-card-label">
             <span>ED25519 SIGNED DEPLOY RECEIPT</span>
-            <span class="${isValid ? "enamel-cobalt" : "enamel-accent"}">${isValid ? "LOCALCI.TLA V-01..V-11" : "SIGNATURE MISMATCH"}</span>
+            <span id="ciReceiptStateTag" class="${isValid ? "enamel-cobalt" : "enamel-accent"}">${isValid ? "LOCALCI.TLA V-01..V-11" : "SIGNATURE MISMATCH"}</span>
           </div>
-          <div class="receipt-box ${isValid ? "" : "is-tampered"}">
+          <div class="receipt-box ${isValid ? "" : "is-tampered"}" id="ciReceiptBox">
             <div>{</div>
             <div>&nbsp;&nbsp;"commit": "<input type="text" class="receipt-input ${isValid ? "" : "is-tampered"}" id="ciShaInput" value="${escapeHtml(s.receiptSha)}" aria-label="Receipt commit SHA" />",</div>
             <div>&nbsp;&nbsp;"sandbox": "bwrap --unshare-net --ro-bind",</div>
@@ -1009,9 +1009,9 @@
             <div>}</div>
           </div>
           <div class="verdict-bar">
-            ${isValid
-              ? `<span class="verdict-ok"><span class="signal-jewel"></span>VERIFIED · DEPLOY PERMITTED</span>`
-              : `<span class="verdict-fail">TAMPER DETECTED · DEPLOY REJECTED</span>`}
+            <span id="ciVerdictSpan" class="${isValid ? "verdict-ok" : "verdict-fail"}">${isValid
+              ? `<span class="signal-jewel"></span>VERIFIED · DEPLOY PERMITTED`
+              : `TAMPER DETECTED · DEPLOY REJECTED`}</span>
             <button type="button" class="dark-btn" id="ciTamperBtn">${isValid ? "Flip 1 Byte" : "Restore Valid"}</button>
           </div>
         </div>
@@ -1071,17 +1071,42 @@
         }
       };
 
+      const syncCiReceiptDom = () => {
+        const valid = s.receiptSha === "9f4c2a8e11b7d0" && !s.tampered;
+        const tag = document.getElementById("ciReceiptStateTag");
+        const box = document.getElementById("ciReceiptBox");
+        const inp = document.getElementById("ciShaInput");
+        const verdict = document.getElementById("ciVerdictSpan");
+        const tamperBtn = document.getElementById("ciTamperBtn");
+        if (tag) {
+          tag.className = valid ? "enamel-cobalt" : "enamel-accent";
+          tag.textContent = valid ? "LOCALCI.TLA V-01..V-11" : "SIGNATURE MISMATCH";
+        }
+        if (box) box.classList.toggle("is-tampered", !valid);
+        if (inp) inp.classList.toggle("is-tampered", !valid);
+        if (verdict) {
+          verdict.className = valid ? "verdict-ok" : "verdict-fail";
+          verdict.innerHTML = valid
+            ? `<span class="signal-jewel"></span>VERIFIED · DEPLOY PERMITTED`
+            : `TAMPER DETECTED · DEPLOY REJECTED`;
+        }
+        if (tamperBtn) tamperBtn.textContent = valid ? "Flip 1 Byte" : "Restore Valid";
+      };
+
       document.getElementById("ciTamperBtn").addEventListener("click", () => {
+        const inp = document.getElementById("ciShaInput");
         if (s.receiptSha === "9f4c2a8e11b7d0" && !s.tampered) {
           s.receiptSha = "9f4c2a8e11b7d1";
           s.tampered = true;
-          renderCiInstrument(container);
+          if (inp) inp.value = s.receiptSha;
+          syncCiReceiptDom();
           SilkWave.updateTarget();
           triggerReceiptFeedback(false);
         } else {
           s.receiptSha = "9f4c2a8e11b7d0";
           s.tampered = false;
-          renderCiInstrument(container);
+          if (inp) inp.value = s.receiptSha;
+          syncCiReceiptDom();
           SilkWave.updateTarget();
           triggerReceiptFeedback(true);
         }
@@ -1090,13 +1115,8 @@
       document.getElementById("ciShaInput").addEventListener("input", (e) => {
         s.receiptSha = e.target.value;
         s.tampered = s.receiptSha !== "9f4c2a8e11b7d0";
-        renderCiInstrument(container);
+        syncCiReceiptDom();
         SilkWave.updateTarget();
-        const inp = document.getElementById("ciShaInput");
-        if (inp) {
-          inp.focus();
-          inp.setSelectionRange(inp.value.length, inp.value.length);
-        }
         triggerReceiptFeedback(!s.tampered);
       });
     }
@@ -1284,25 +1304,39 @@
 
     function renderHarnessInstrument(container) {
       const s = state.harness;
-      const mult = s.profile === "burst" ? 1.24 : 1.0;
-      const tokDay = ((s.crews * 90 * mult) / 1000).toFixed(2);
-      const units = Math.round(s.crews * 38.75 * (s.profile === "burst" ? 1.15 : 1));
-      const wave = Math.max(2, Math.round(s.crews * 0.75));
-      const psi = Math.min(94, Math.round(18 + s.crews * 5.6 * mult));
 
-      let laneBars = "";
-      for (let i = 1; i <= 12; i++) {
-        const active = i <= s.crews;
-        const load = active ? Math.min(96, 54 + ((i * 17) % 36)) : 0;
-        laneBars += `
-          <div class="mono" style="display:grid;grid-template-columns:34px 1fr 34px;align-items:center;gap:0.45rem;font-size:0.61rem;color:${active ? "var(--mr-dark-ink)" : "var(--mr-dark-slate)"};opacity:${active ? 1 : 0.35};">
-            <span>C${String(i).padStart(2, "0")}</span>
-            <div class="bar-track" style="margin:0;height:6px;"><div class="bar-fill ${i % 3 === 0 ? "fill-ruby" : "fill-cobalt"}" style="width:${load}%"></div></div>
-            <span style="text-align:right;">${active ? `${load}%` : "IDLE"}</span>
-          </div>
-        `;
+      function computeHarnessHtml() {
+        const mult = s.profile === "burst" ? 1.24 : 1.0;
+        const tokDay = ((s.crews * 90 * mult) / 1000).toFixed(2);
+        const units = Math.round(s.crews * 38.75 * (s.profile === "burst" ? 1.15 : 1));
+        const wave = Math.max(2, Math.round(s.crews * 0.75));
+        const psi = Math.min(94, Math.round(18 + s.crews * 5.6 * mult));
+
+        let laneBars = "";
+        for (let i = 1; i <= 12; i++) {
+          const active = i <= s.crews;
+          const load = active ? Math.min(96, 54 + ((i * 17) % 36)) : 0;
+          laneBars += `
+            <div class="mono" style="display:grid;grid-template-columns:34px 1fr 34px;align-items:center;gap:0.45rem;font-size:0.61rem;color:${active ? "var(--mr-dark-ink)" : "var(--mr-dark-slate)"};opacity:${active ? 1 : 0.35};">
+              <span>C${String(i).padStart(2, "0")}</span>
+              <div class="bar-track" style="margin:0;height:6px;"><div class="bar-fill ${i % 3 === 0 ? "fill-ruby" : "fill-cobalt"}" style="width:${load}%"></div></div>
+              <span style="text-align:right;">${active ? `${load}%` : "IDLE"}</span>
+            </div>
+          `;
+        }
+        return {
+          crewLabel: `CONCURRENT CREWS: ${s.crews}`,
+          telemetry: `
+            <div class="tele-box"><div class="tele-num">${tokDay}B / day</div><div class="tele-lbl">Token Throughput</div></div>
+            <div class="tele-box"><div class="tele-num">${units} units</div><div class="tele-lbl">Merged / Isolated Pods</div></div>
+            <div class="tele-box"><div class="tele-num">Wave x${wave}</div><div class="tele-lbl">Speculative Merge Batch</div></div>
+            <div class="tele-box"><div class="tele-num">${psi}% CPU</div><div class="tele-lbl">Cgroup Pressure Guard</div></div>
+          `,
+          laneBars
+        };
       }
 
+      const initData = computeHarnessHtml();
       container.innerHTML = `
         <div class="inst-header">
           <h2 class="inst-title">Multi-Agent Crew Concurrency &amp; Budget Dial</h2>
@@ -1311,19 +1345,14 @@
 
         <div class="enamel-card">
           <div class="enamel-card-label">
-            <span>CONCURRENT CREWS: ${s.crews}</span>
+            <span id="harnessCrewLabel">${initData.crewLabel}</span>
             <div class="pill-row">
               <button type="button" class="dark-btn ${s.profile === "balanced" ? "is-selected" : ""}" style="padding:0.2rem 0.5rem;font-size:0.64rem;" data-h-prof="balanced">Balanced</button>
               <button type="button" class="dark-btn ${s.profile === "burst" ? "is-ruby-selected" : ""}" style="padding:0.2rem 0.5rem;font-size:0.64rem;" data-h-prof="burst">Burst</button>
             </div>
           </div>
           <input type="range" min="2" max="12" step="1" value="${s.crews}" id="harnessSlider" class="horo-slider" aria-label="Concurrent agent crews" />
-          <div class="telemetry-grid" style="margin-top:0.6rem;">
-            <div class="tele-box"><div class="tele-num">${tokDay}B / day</div><div class="tele-lbl">Token Throughput</div></div>
-            <div class="tele-box"><div class="tele-num">${units} units</div><div class="tele-lbl">Merged / Isolated Pods</div></div>
-            <div class="tele-box"><div class="tele-num">Wave x${wave}</div><div class="tele-lbl">Speculative Merge Batch</div></div>
-            <div class="tele-box"><div class="tele-num">${psi}% CPU</div><div class="tele-lbl">Cgroup Pressure Guard</div></div>
-          </div>
+          <div class="telemetry-grid" id="harnessTelemetry" style="margin-top:0.6rem;">${initData.telemetry}</div>
         </div>
 
         <div class="enamel-card">
@@ -1331,21 +1360,35 @@
             <span>CREW LANE UTILIZATION</span>
             <span class="mcp-resp-title"><span class="signal-jewel"></span>100% ISOLATED</span>
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.32rem 0.85rem;">${laneBars}</div>
+          <div id="harnessLaneBars" style="display:grid;grid-template-columns:1fr 1fr;gap:0.32rem 0.85rem;">${initData.laneBars}</div>
         </div>
       `;
+
+      const updateHarnessDom = () => {
+        const d = computeHarnessHtml();
+        const lbl = document.getElementById("harnessCrewLabel");
+        const tel = document.getElementById("harnessTelemetry");
+        const lanes = document.getElementById("harnessLaneBars");
+        if (lbl) lbl.textContent = d.crewLabel;
+        if (tel) tel.innerHTML = d.telemetry;
+        if (lanes) lanes.innerHTML = d.laneBars;
+        container.querySelectorAll("[data-h-prof]").forEach((btn) => {
+          btn.classList.toggle("is-selected", btn.dataset.hProf === "balanced" && s.profile === "balanced");
+          btn.classList.toggle("is-ruby-selected", btn.dataset.hProf === "burst" && s.profile === "burst");
+        });
+      };
 
       document.getElementById("harnessSlider").addEventListener("input", (e) => {
         s.crews = Number(e.target.value);
         AudioEngine.tick();
-        renderHarnessInstrument(container);
+        updateHarnessDom();
         SilkWave.updateTarget();
       });
       container.querySelectorAll("[data-h-prof]").forEach((btn) => {
         btn.addEventListener("click", () => {
           s.profile = btn.dataset.hProf;
           AudioEngine.tick();
-          renderHarnessInstrument(container);
+          updateHarnessDom();
           SilkWave.updateTarget();
         });
       });
@@ -1499,20 +1542,25 @@
 
     function renderMcpInstrument(container) {
       const s = state.mcpInst;
-      const kvFactor = s.firstFit ? 0.69 : 1.0;
-      const kvGb = s.ctx * s.concurrency * 0.048 * kvFactor;
-      const totalVram = Math.min(16.0, 5.4 + kvGb);
-      const ttft = Math.round((42 + s.ctx * 5.8 + s.concurrency * 11) * (s.firstFit ? 0.88 : 1.0));
-      const itl = (8.4 + s.concurrency * 1.15 * kvFactor).toFixed(1);
-      const filledSegs = Math.min(8, Math.max(1, Math.round((totalVram / 16) * 8)));
 
-      let segHtml = "";
-      for (let i = 1; i <= 8; i++) {
-        let cls = "seg-cell";
-        if (i <= filledSegs) cls += i >= 7 ? " seg-ruby" : " seg-cobalt";
-        segHtml += `<span class="${cls}"></span>`;
+      function computeMcpMetrics() {
+        const kvFactor = s.firstFit ? 0.69 : 1.0;
+        const kvGb = s.ctx * s.concurrency * 0.048 * kvFactor;
+        const totalVram = Math.min(16.0, 5.4 + kvGb);
+        const ttft = Math.round((42 + s.ctx * 5.8 + s.concurrency * 11) * (s.firstFit ? 0.88 : 1.0));
+        const itl = (8.4 + s.concurrency * 1.15 * kvFactor).toFixed(1);
+        const filledSegs = Math.min(8, Math.max(1, Math.round((totalVram / 16) * 8)));
+
+        let segHtml = "";
+        for (let i = 1; i <= 8; i++) {
+          let cls = "seg-cell";
+          if (i <= filledSegs) cls += i >= 7 ? " seg-ruby" : " seg-cobalt";
+          segHtml += `<span class="${cls}"></span>`;
+        }
+        return { totalVram, ttft, itl, filledSegs, segHtml };
       }
 
+      const initM = computeMcpMetrics();
       container.innerHTML = `
         <div class="inst-header">
           <h2 class="inst-title">RTX 5060 Ti · TRT-LLM Roofline &amp; MCP</h2>
@@ -1521,20 +1569,20 @@
 
         <div class="enamel-card">
           <div class="enamel-card-label">
-            <span>CONTEXT: ${s.ctx}k · CONCURRENCY: ${s.concurrency}</span>
+            <span id="mcpHeaderSummary">CONTEXT: ${s.ctx}k · CONCURRENCY: ${s.concurrency}</span>
             <button type="button" class="dark-btn ${s.firstFit ? "is-selected" : ""}" style="padding:0.2rem 0.55rem;font-size:0.64rem;" id="mcpFirstFitBtn">first_fit: ${s.firstFit ? "ON (-31% KV)" : "OFF"}</button>
           </div>
 
           <div style="display:grid;gap:0.5rem;margin-bottom:0.7rem;">
             <div>
               <div class="mono" style="display:flex;justify-content:space-between;font-size:0.64rem;color:var(--mr-dark-slate);">
-                <span>Context Window</span><span>${s.ctx}k</span>
+                <span>Context Window</span><span id="mcpCtxVal">${s.ctx}k</span>
               </div>
               <input type="range" min="2" max="32" step="2" value="${s.ctx}" id="mcpCtxSlider" class="horo-slider" aria-label="Context length in thousands of tokens" />
             </div>
             <div>
               <div class="mono" style="display:flex;justify-content:space-between;font-size:0.64rem;color:var(--mr-dark-slate);">
-                <span>Batch Concurrency</span><span>${s.concurrency} reqs</span>
+                <span>Batch Concurrency</span><span id="mcpConcVal">${s.concurrency} reqs</span>
               </div>
               <input type="range" min="1" max="16" step="1" value="${s.concurrency}" id="mcpConcSlider" class="horo-slider" aria-label="Batch concurrency" />
             </div>
@@ -1542,38 +1590,64 @@
 
           <div class="enamel-card-label" style="margin-bottom:0.25rem;">
             <span>8-SEGMENT 16GB GDDR7 PRESSURE</span>
-            <span class="${filledSegs >= 7 ? "enamel-accent" : "enamel-cobalt"}">${totalVram.toFixed(1)} / 16.0 GB</span>
+            <span id="mcpVramVal" class="${initM.filledSegs >= 7 ? "enamel-accent" : "enamel-cobalt"}">${initM.totalVram.toFixed(1)} / 16.0 GB</span>
           </div>
-          <div class="seg-bar">${segHtml}</div>
+          <div class="seg-bar" id="mcpSegBar">${initM.segHtml}</div>
 
           <div class="telemetry-grid" style="margin-top:0.65rem;">
-            <div class="tele-box"><div class="tele-num">${ttft} ms</div><div class="tele-lbl">Prefill TTFT</div></div>
-            <div class="tele-box"><div class="tele-num">${itl} ms/tok</div><div class="tele-lbl">Decode ITL</div></div>
+            <div class="tele-box"><div class="tele-num" id="mcpTtftVal">${initM.ttft} ms</div><div class="tele-lbl">Prefill TTFT</div></div>
+            <div class="tele-box"><div class="tele-num" id="mcpItlVal">${initM.itl} ms/tok</div><div class="tele-lbl">Decode ITL</div></div>
           </div>
         </div>
 
         <div class="mcp-footer-row">
-          <span class="mono mcp-hint">10 executable tools live on /mcp</span>
+          <span class="mono mcp-hint">16 executable tools live on /mcp</span>
           <button type="button" class="dark-btn btn-ruby" id="openMcpConsoleBtn">Open MCP Console →</button>
         </div>
       `;
 
+      const updateMcpDom = () => {
+        const m = computeMcpMetrics();
+        const hdr = document.getElementById("mcpHeaderSummary");
+        const ffBtn = document.getElementById("mcpFirstFitBtn");
+        const ctxVal = document.getElementById("mcpCtxVal");
+        const concVal = document.getElementById("mcpConcVal");
+        const vramVal = document.getElementById("mcpVramVal");
+        const segBar = document.getElementById("mcpSegBar");
+        const ttftVal = document.getElementById("mcpTtftVal");
+        const itlVal = document.getElementById("mcpItlVal");
+        if (hdr) hdr.textContent = `CONTEXT: ${s.ctx}k · CONCURRENCY: ${s.concurrency}`;
+        if (ffBtn) {
+          ffBtn.classList.toggle("is-selected", s.firstFit);
+          ffBtn.textContent = `first_fit: ${s.firstFit ? "ON (-31% KV)" : "OFF"}`;
+        }
+        if (ctxVal) ctxVal.textContent = `${s.ctx}k`;
+        if (concVal) concVal.textContent = `${s.concurrency} reqs`;
+        if (vramVal) {
+          vramVal.className = m.filledSegs >= 7 ? "enamel-accent" : "enamel-cobalt";
+          vramVal.textContent = `${m.totalVram.toFixed(1)} / 16.0 GB`;
+        }
+        if (segBar) segBar.innerHTML = m.segHtml;
+        if (ttftVal) ttftVal.textContent = `${m.ttft} ms`;
+        if (itlVal) itlVal.textContent = `${m.itl} ms/tok`;
+      };
+
       document.getElementById("mcpCtxSlider").addEventListener("input", (e) => {
         s.ctx = Number(e.target.value);
         AudioEngine.tick();
-        renderMcpInstrument(container);
+        updateMcpDom();
         SilkWave.updateTarget();
       });
       document.getElementById("mcpConcSlider").addEventListener("input", (e) => {
         s.concurrency = Number(e.target.value);
         AudioEngine.tick();
-        renderMcpInstrument(container);
+        updateMcpDom();
         SilkWave.updateTarget();
       });
       document.getElementById("mcpFirstFitBtn").addEventListener("click", () => {
         s.firstFit = !s.firstFit;
         AudioEngine.chime();
-        renderMcpInstrument(container);
+        updateMcpDom();
         SilkWave.updateTarget();
       });
       document.getElementById("openMcpConsoleBtn").addEventListener("click", () => {

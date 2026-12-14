@@ -51,7 +51,10 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
+}
+
+[id] {
+  scroll-margin-top: calc(var(--ribbon-h, 60px) + 1rem);
 }
 
 body {
@@ -170,6 +173,8 @@ select:focus-visible,
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   padding: 4px;
   border-radius: 8px;
   text-decoration: none;
@@ -1056,9 +1061,11 @@ body[data-view="editorial"] .editorial-stage {
   color: var(--mr-dark-slate);
   font-size: 0.75rem;
   font-weight: 500;
+  min-height: 40px;
   padding: 0.45rem 0.65rem;
   border-radius: 7px;
   cursor: pointer;
+  white-space: nowrap;
   transition: color 200ms var(--mr-ease-silk), background-color 200ms var(--mr-ease-silk), border-color 200ms var(--mr-ease-silk);
 }
 
@@ -1402,6 +1409,7 @@ body[data-view="editorial"] .editorial-stage {
 
 .horo-slider {
   width: 100%;
+  min-height: 40px;
   accent-color: var(--mr-cobalt-spark);
   cursor: pointer;
 }
@@ -2928,6 +2936,91 @@ dialog.cmd-dialog::backdrop {
   }
 }
 
+@media (max-width: 900px), (pointer: coarse) {
+  .brand-meta .name {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 40px;
+    padding: 0.25rem 0.45rem;
+  }
+  .router-btn {
+    min-height: 40px;
+  }
+  .ctrl-btn {
+    min-width: 42px;
+    min-height: 40px;
+  }
+  .track-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 40px;
+    padding: 0.25rem 0.65rem;
+  }
+  .itab {
+    min-height: 42px;
+  }
+  .commit-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.45rem;
+  }
+  .commit-cell {
+    min-width: 42px;
+    min-height: 42px;
+  }
+  .stage-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.35rem;
+  }
+  .stage-btn {
+    min-height: 42px;
+  }
+  .dark-btn,
+  .dark-select,
+  .horo-slider,
+  .receipt-input {
+    min-height: 42px;
+  }
+  .receipt-input {
+    padding: 0.3rem 0.45rem;
+  }
+  .chip {
+    min-width: 44px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .reset {
+    min-width: 44px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .links a,
+  .t a,
+  .question a,
+  .tags a,
+  .exp-list .row a,
+  .crumbs a,
+  .next a,
+  .site-footer a,
+  .ed-link-btn {
+    display: inline-flex;
+    align-items: center;
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
+
 @media (max-width: 520px) {
   .brand-loc,
   .ctrl-kbd {
@@ -2938,6 +3031,9 @@ dialog.cmd-dialog::backdrop {
   }
   .ribbon-actions {
     justify-content: flex-start;
+  }
+  .inspector-tabs {
+    grid-template-columns: 1fr;
   }
 }
 

@@ -186,10 +186,10 @@
 
   function buildDeltaSvg(cells, keptKeys, threshold, pooledSd, pHack) {
     const width = 940;
-    const height = 270;
+    const height = 282;
     const padL = 56;
-    const padR = 24;
-    const padT = 22;
+    const padR = 28;
+    const padT = 32;
     const padB = 46;
     const chartW = width - padL - padR;
     const chartH = height - padT - padB;
@@ -246,14 +246,18 @@
       </g>`;
     }).join("");
 
+    const threshPillY = Math.max(padT + 2, threshY - 20);
     return `<svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="Quality delta vs decision threshold and pooled replicate standard deviation">
-      <rect x="${padL}" y="${noiseTop.toFixed(1)}" width="${chartW}" height="${Math.max(2, noiseBot - noiseTop).toFixed(1)}" fill="#5889FF" fill-opacity="0.12"/>
-      <text x="${width - padR - 4}" y="${(noiseTop + 13).toFixed(1)}" fill="#5889FF" font-family="Azeret Mono, monospace" font-size="9.5" text-anchor="end">Replicate noise band: +/-${pooledSd.toFixed(4)} pooled SD</text>
+      <rect x="${padL}" y="${noiseTop.toFixed(1)}" width="${chartW}" height="${Math.max(2, noiseBot - noiseTop).toFixed(1)}" fill="#5889FF" fill-opacity="0.14"/>
       ${grid}
       ${groupMarkers}
       <line x1="${padL}" y1="${threshY.toFixed(1)}" x2="${width - padR}" y2="${threshY.toFixed(1)}" stroke="#C80828" stroke-width="1.8" stroke-dasharray="6 4"/>
-      <text x="${padL + 6}" y="${(threshY - 6).toFixed(1)}" fill="#FF94A2" font-family="Azeret Mono, monospace" font-size="10.5">Decision threshold: +${threshold.toFixed(3)}</text>
       ${dots}
+      <rect x="${padL + 6}" y="${threshPillY.toFixed(1)}" width="198" height="17" rx="4" fill="#0D1016" fill-opacity="0.9" stroke="rgba(200, 8, 40, 0.45)" stroke-width="0.8"/>
+      <text x="${padL + 12}" y="${(threshPillY + 12).toFixed(1)}" fill="#FF94A2" font-family="Azeret Mono, monospace" font-size="10">Decision threshold: +${threshold.toFixed(3)}</text>
+      <rect x="${width - padR - 304}" y="6" width="304" height="18" rx="4" fill="#0D1016" fill-opacity="0.92" stroke="rgba(88, 137, 255, 0.4)" stroke-width="0.8"/>
+      <rect x="${width - padR - 296}" y="11" width="10" height="8" rx="2" fill="#5889FF" fill-opacity="0.45"/>
+      <text x="${width - padR - 8}" y="18.5" fill="#8FB0FF" font-family="Azeret Mono, monospace" font-size="9.5" text-anchor="end">Replicate noise band: +/-${pooledSd.toFixed(4)} pooled SD</text>
     </svg>`;
   }
 

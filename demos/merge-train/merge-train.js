@@ -185,12 +185,26 @@
           fill = "#C80828";
           stroke = "#F46A82";
         }
-        const label = st.status === "evicted"
+        const fullLabel = st.status === "evicted"
           ? `EVICT A${lo}`
           : `[${lo}..${hi}] ${st.status.toUpperCase()}`;
+        let label = "";
+        if (w >= 96) {
+          label = fullLabel;
+        } else if (w >= 58) {
+          label = st.status === "evicted"
+            ? `EVICT ${lo}`
+            : lo === hi
+              ? `A${lo} ${st.status === "passed" ? "OK" : "FAIL"}`
+              : `${lo}..${hi} ${st.status === "passed" ? "OK" : "X"}`;
+        } else if (w >= 34) {
+          label = st.status === "evicted" ? `!A${lo}` : `A${lo}`;
+        }
         return `<g>
-          <rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="26" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
-          ${w > 46 ? `<text x="${(x + w / 2).toFixed(1)}" y="${y + 16.5}" fill="#F1F3F8" font-family="Azeret Mono, monospace" font-size="10" text-anchor="middle">${esc(label)}</text>` : ""}
+          <rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="26" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="1.2">
+            <title>Round ${rNum}: ${esc(fullLabel)} — ${esc(st.detail || "")}</title>
+          </rect>
+          ${label ? `<text x="${(x + w / 2).toFixed(1)}" y="${y + 16.5}" fill="#F1F3F8" font-family="Azeret Mono, monospace" font-size="10" text-anchor="middle" style="pointer-events:none">${esc(label)}</text>` : ""}
         </g>`;
       }).join("");
       return `<text x="${padL - 10}" y="${y + 17}" fill="#9099AD" font-family="Azeret Mono, monospace" font-size="10.5" text-anchor="end">Round ${rNum}</text>${bars}`;
@@ -474,9 +488,17 @@
     const input = document.getElementById("receiptPayloadInput");
     const txt = input.value;
     if (!txt.length) return;
-    const targetIdx = Math.min(24, txt.length - 1);
+    // Flip a hex digit inside the commit SHA so the payload stays valid JSON while invalidating Ed25519.
+    const commitMarker = "\"commit\":\"";
+    const markerPos = txt.indexOf(commitMarker);
+    let targetIdx = markerPos >= 0 ? markerPos + commitMarker.length : Math.min(24, txt.length - 1);
+    if (receiptState.sample && txt !== receiptState.sample.payload_json) {
+      targetIdx = Math.min(targetIdx + 1, txt.length - 1);
+    }
     const ch = txt.charCodeAt(targetIdx);
-    const flipped = String.fromCharCode(ch ^ 0x01);
+    const hex = "0123456789abcdef";
+    const hexIdx = hex.indexOf(txt[targetIdx].toLowerCase());
+    const flipped = hexIdx >= 0 ? hex[(hexIdx + 1) % hex.length] : String.fromCharCode(ch ^ 0x01);
     input.value = txt.slice(0, targetIdx) + flipped + txt.slice(targetIdx + 1);
     runReceiptVerification(undefined, true);
   }
@@ -490,6 +512,8 @@
     waveSlider.addEventListener("input", () => {
       trainState.waveSize = parseInt(waveSlider.value, 10);
       document.getElementById("waveSizeVal").textContent = String(trainState.waveSize);
+      const titleEl = document.getElementById("inst1Title");
+      if (titleEl) titleEl.textContent = `${trainState.waveSize}-Agent Speculative Merge Train`;
       executeTrain();
     });
     depthSlider.addEventListener("input", () => {

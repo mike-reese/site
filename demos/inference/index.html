@@ -224,7 +224,12 @@
     flex: 1 1 240px;
     accent-color: var(--mr-scarlet);
     cursor: pointer;
-    min-height: 36px;
+    min-height: 44px;
+  }
+  .scrubber-bar .dark-btn,
+  .iframe-toolbar .dark-btn {
+    min-height: 44px;
+    padding: 0.5rem 0.95rem;
   }
   .scrubber-readout {
     font-family: var(--mr-font-mono);
@@ -309,11 +314,17 @@
     margin-bottom: 0.85rem;
   }
   .iframe-frame {
+    display: block;
     width: 100%;
-    height: min(82vh, 880px);
+    min-height: 920px;
+    height: 1060px;
     border: 1px solid var(--mr-dark-rule);
     border-radius: 10px;
-    background: #FFFFFF;
+    color-scheme: dark;
+    background: #181818;
+  }
+  .chamber[hidden] .iframe-frame {
+    display: none;
   }
   .owner-dot {
     display: inline-block;
@@ -381,8 +392,8 @@
     </section>
 
     <div class="demo-tabs" role="tablist" aria-label="Inference views">
-      <button type="button" class="demo-tab" role="tab" id="tab-traces" aria-controls="panel-traces" aria-selected="true">1. Measured GPU Trace Replay (I02A-L1 &amp; I02C-L1)</button>
-      <button type="button" class="demo-tab" role="tab" id="tab-comparison" aria-controls="panel-comparison" aria-selected="false">2. CS-4 vs GB300 Comparison Simulator</button>
+      <button type="button" class="demo-tab" role="tab" id="tab-traces" aria-controls="panel-traces" aria-selected="true">1. GPU Trace Replay (I02A &amp; I02C)</button>
+      <button type="button" class="demo-tab" role="tab" id="tab-comparison" aria-controls="panel-comparison" aria-selected="false">2. CS-4 vs GB300 Comparison</button>
       <button type="button" class="demo-tab" role="tab" id="tab-economics" aria-controls="panel-economics" aria-selected="false">3. CS-4 vs GB300 Unit Economics</button>
     </div>
 
