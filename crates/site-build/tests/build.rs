@@ -104,6 +104,21 @@ fn resume_and_structured_data_are_valid() {
     assert_eq!(resume["work"].as_array().unwrap().len(), 4);
     assert_eq!(resume["projects"].as_array().unwrap().len(), 8);
     assert_eq!(resume["basics"]["profiles"][0]["username"], "mike-reese");
+    assert_eq!(resume["basics"]["profiles"][2]["network"], "X");
+    assert_eq!(resume["basics"]["profiles"][2]["url"], "https://x.com/MikeReeseX");
+    assert_eq!(resume["basics"]["profiles"][2]["username"], "MikeReeseX");
+
+    let home_html = read(&out, "index.html").replace("&#x2f;", "/");
+    assert!(home_html.contains(r#"<a href="https://x.com/MikeReeseX">X</a>"#));
+    assert!(home_html.contains("Résumé (PDF)"));
+    assert!(!home_html.contains("Résumé (Word)"));
+    assert!(!home_html.contains("Résumé (JSON)"));
+    assert!(!home_html.contains("Mike_Reese_Context_Research_Resume.docx"));
+    assert!(
+        !out.join("static/resume/Mike_Reese_Context_Research_Resume.docx")
+            .exists()
+    );
+    assert!(read(&out, "llms.txt").contains("[X](https://x.com/MikeReeseX)"));
 
     let home = jsonld(&read(&out, "index.html"));
     assert_eq!(
@@ -111,6 +126,13 @@ fn resume_and_structured_data_are_valid() {
         (Some("https://schema.org"), Some("ProfilePage"))
     );
     assert_eq!(home["mainEntity"]["name"], "Mike Reese");
+    assert!(
+        home["mainEntity"]["sameAs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|u| u == "https://x.com/MikeReeseX")
+    );
     for page in ["experiments/e022-e023/index.html", "experiments/g001/index.html"] {
         let report = jsonld(&read(&out, page));
         assert_eq!(report["@type"], "Report");

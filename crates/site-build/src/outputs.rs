@@ -181,6 +181,7 @@ pub fn resume(site: &Site) -> Value {
             let url = unmark(&l.url);
             let username = url
                 .strip_prefix("https://github.com/")
+                .or_else(|| url.strip_prefix("https://x.com/"))
                 .map(|u| u.trim_end_matches('/').to_string());
             json!({"network": l.label, "url": url, "username": username})
         })
