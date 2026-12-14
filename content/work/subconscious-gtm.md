@@ -244,6 +244,26 @@ Live screenshots from the single-window GTM Command Center and pure-Rust Weekly 
 
 [![GTM Command Center Marketing Studio Creative Testing Calendar showing a 4-week Pacific publishing schedule across X and LinkedIn posts, banked asset rail, VoC trigger count, and six studio sub-tabs.](/static/img/subconscious-gtm-cc-marketing.png)](/static/img/subconscious-gtm-cc-marketing.png)
 
+### Content Engine and Marketing Studio walkthrough
+
+End-to-end screenshots of the 55.1k-line Content Engine inside Marketing Studio (captured in isolated test mode for slicing, QA review, and media so live publishing stays locked):
+
+[![Marketing Studio Research and Signals view showing five research stream cards (VoC, Trends, GSC, Loop, Swipe File), URL and idea capture into the Swipe File or Component Vault, tabs for Winners and Fatigue and SEO/GSC Index Watch, two-stage topic sweep into Workshop, and P1 Voice of the Customer blocker overrides.](/static/img/subconscious-gtm-mkt-research.png)](/static/img/subconscious-gtm-mkt-research.png)
+
+[![Marketing Studio Workshop 1-to-N multi-platform slicer turning one anchor blog post into 24 platform-native drafts across Blog MDX, Direct Community Seeding, Email Newsletter, Hacker News, LinkedIn Company, and LinkedIn Personal, with structured Hook, Meat, CTA with tracked link, link placement, first comment, and live rendered preview.](/static/img/subconscious-gtm-mkt-workshop.png)](/static/img/subconscious-gtm-mkt-workshop.png)
+
+[![Marketing Studio Workshop Inspector showing pillar and launch mode classification, Pacific scheduling, verbatim Source and evidence quote with canonical URL, Claim and references verification, and Pinned patterns and skills bound to immutable component revisions.](/static/img/subconscious-gtm-mkt-workshop-inspector.png)](/static/img/subconscious-gtm-mkt-workshop-inspector.png)
+
+[![Marketing Studio Gate 1 and Gate 2 Review Drawer inspecting a 25-piece, 24-slice bundle with per-slice QA badges (QA passed, 1 QA Fail, 2 QA Fail across blog_mdx, community_seed, email_newsletter, hacker_news, and linkedin_company), Hook/Body/CTA/First Comment review, SHA-256 Saved version hash, tracked UTM link, and Unified Draft Diff.](/static/img/subconscious-gtm-mkt-qa-review.png)](/static/img/subconscious-gtm-mkt-qa-review.png)
+
+[![Marketing Studio Publishing Accounts and Controls showing registered platform adapters across MDX Git PR, native APIs (Resend, LinkedIn Company pending audit, LinkedIn Personal), and human-assisted packets (Hacker News, Product Hunt, Reddit, Direct Community Seeding) alongside the 3-level Emergency kill switch.](/static/img/subconscious-gtm-mkt-platforms-controls.png)](/static/img/subconscious-gtm-mkt-platforms-controls.png)
+
+[![Marketing Studio Plan and Schedule Sheet grouping 25 sliced campaign assets across x_thread, blog, blog_mdx, community_seed, email_newsletter, hacker_news, linkedin_company, and linkedin_personal with QA status alongside Impressions, Clicks, CTR, vs. median, and Pattern CTR section-tracking columns.](/static/img/subconscious-gtm-mkt-plan-sheet.png)](/static/img/subconscious-gtm-mkt-plan-sheet.png)
+
+[![Marketing Studio Hormozi Component Vault showing Shelf 1 (Patterns, frameworks and skills) and Shelf 2 (Media clips, visuals and sales cards), prefix-enforced filter pills (H Hooks, M Meats, C CTAs, G Angles, TO Overlays, SC Templates), immutable revision tags (r1), usage counts, and revision controls.](/static/img/subconscious-gtm-mkt-vault.png)](/static/img/subconscious-gtm-mkt-vault.png)
+
+[![Marketing Studio Media Studio showing Chop and Inbox, Permutation Stitcher, and Brand Visuals sub-tabs, 512 MiB footage upload, 9:16 and 16:9 crop controls, In/Out scrubber, dead-air and hook speech readouts, word-timestamp transcription and Clip Finder, Vault proof-clip routing, and the 6-point video audit gate.](/static/img/subconscious-gtm-mkt-media.png)](/static/img/subconscious-gtm-mkt-media.png)
+
 [![GTM Command Center Analytics Explorer filtered to live Operations metrics, showing the 144-metric catalog, section and regime filters, dimensional slicers, and live Working Backwards 6-week and 12-month SVG charts.](/static/img/subconscious-gtm-cc-analytics.png)](/static/img/subconscious-gtm-cc-analytics.png)
 
 [![GTM Command Center drag-and-drop WBR Layout Builder showing the searchable 144-metric palette and page-insertion controls on the left beside the live WYSIWYG 7-section WBR slide canvas on the right.](/static/img/subconscious-gtm-cc-wbr-builder.png)](/static/img/subconscious-gtm-cc-wbr-builder.png)
