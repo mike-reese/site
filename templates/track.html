@@ -8,7 +8,7 @@
     gap: 0.4rem 0.55rem;
     margin-bottom: 1.35rem;
     padding: 0.65rem 0.85rem;
-    background: var(--mr-surface);
+    background: rgba(255, 255, 255, 0.96);
     border: 1px solid var(--mr-rule);
     border-radius: 12px;
   }
@@ -87,25 +87,65 @@
 </style>
 
 <article class="doc-article track-page" data-track-slug="{{ track.slug }}">
-  <div class="crumbs"><a href="/">Home</a> / Role track / {{ track.slug }}</div>
+  <header class="doc-hero">
+    <div class="doc-hero-wash" aria-hidden="true">
+      <svg class="grid-gradient-svg" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="trackHeroSweep" x1="0%" y1="15%" x2="100%" y2="85%">
+            <stop offset="0%" stop-color="#1848CA" />
+            <stop offset="40%" stop-color="#5E6778" />
+            <stop offset="76%" stop-color="#C80828" />
+            <stop offset="100%" stop-color="#F46A82" />
+          </linearGradient>
+          <linearGradient id="trackHeroFade" x1="0%" y1="50%" x2="100%" y2="20%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+            <stop offset="44%" stop-color="#FFFFFF" stop-opacity="0.18" />
+            <stop offset="78%" stop-color="#FFFFFF" stop-opacity="0.68" />
+            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1" />
+          </linearGradient>
+          <pattern id="trackMinorGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+            <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#FFFFFF" stroke-width="0.75" stroke-opacity="0.55" />
+          </pattern>
+          <pattern id="trackMajorGrid" width="140" height="140" patternUnits="userSpaceOnUse">
+            <path d="M 140 0 L 0 0 0 140" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.85" />
+            <path d="M -3.5 0 H 3.5 M 0 -3.5 V 3.5 M 136.5 0 H 143.5 M 140 -3.5 V 3.5" fill="none" stroke="#FFFFFF" stroke-width="1.15" stroke-opacity="1" />
+          </pattern>
+          <mask id="trackLinesMask">
+            <rect width="100%" height="100%" fill="url(#trackMinorGrid)" />
+            <rect width="100%" height="100%" fill="url(#trackMajorGrid)" />
+          </mask>
+          <mask id="trackFadeMask">
+            <rect width="100%" height="100%" fill="url(#trackHeroFade)" />
+          </mask>
+        </defs>
+        <g mask="url(#trackFadeMask)">
+          <rect width="100%" height="100%" fill="url(#trackHeroSweep)" mask="url(#trackLinesMask)" />
+        </g>
+      </svg>
+    </div>
 
-  <nav class="track-switcher track-links" aria-label="Switch role track">
-    <span class="subribbon-label">Role doors</span>
-    {% for item in all_tracks %}
-    <a href="{{ item.url }}"{% if item.slug == track.slug %} class="is-current" aria-current="page"{% endif %}>{{ item.short_label }}</a>
-    {% endfor %}
-  </nav>
+    <div class="doc-hero-inner">
+      <div class="crumbs"><a href="/">Home</a> / Role track / {{ track.slug }}</div>
 
-  <h1>{{ track.title }}</h1>
-  <p class="meta">{{ track.headline }} · Audience: {{ track.audience }}</p>
-  <p class="prose-lead">{{ track.summary | c }}</p>
+      <nav class="track-switcher track-links" aria-label="Switch role track">
+        <span class="subribbon-label">Role doors</span>
+        {% for item in all_tracks %}
+        <a href="{{ item.url }}"{% if item.slug == track.slug %} class="is-current" aria-current="page"{% endif %}>{{ item.short_label }}</a>
+        {% endfor %}
+      </nav>
 
-  <div class="track-header-actions">
-    <a class="track-btn-primary" href="{{ track.resume_url }}">Download Résumé (PDF)</a>
-    <a class="ctrl-btn" href="mailto:{{ profile.email | u }}">Email {{ profile.email | u }}</a>
-    <a class="ctrl-btn" href="{{ track.markdown_url }}"><span class="mono">.md</span> Markdown dossier</a>
-    <a class="ctrl-btn" href="/agents/"><span class="mono">MCP</span> Query via agent</a>
-  </div>
+      <h1>{{ track.title }}</h1>
+      <p class="meta">{{ track.headline }} · Audience: {{ track.audience }}</p>
+      <p class="prose-lead">{{ track.summary | c }}</p>
+
+      <div class="track-header-actions">
+        <a class="track-btn-primary" href="{{ track.resume_url }}">Download Résumé (PDF)</a>
+        <a class="ctrl-btn" href="mailto:{{ profile.email | u }}">Email {{ profile.email | u }}</a>
+        <a class="ctrl-btn" href="{{ track.markdown_url }}"><span class="mono">.md</span> Markdown dossier</a>
+        <a class="ctrl-btn" href="/agents/"><span class="mono">MCP</span> Query via agent</a>
+      </div>
+    </div>
+  </header>
 
   <section class="agents-console-shell" aria-label="Verified proof points and honest gaps">
     <div class="inspector-head">

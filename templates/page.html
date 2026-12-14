@@ -1,10 +1,50 @@
 {% extends "base.html" %}
 {% block main %}
 <article class="doc-article{% if kind %} {{ kind }}{% endif %}">
-  <div class="crumbs"><a href="{{ crumb_url }}">{{ crumb }}</a></div>
-  <h1>{{ heading | c }}</h1>
-  <p class="meta">{{ meta }}{% if role %} · {{ role | c }}{% endif %}</p>
-  {% if context %}<p class="meta">Question: <a href="{{ context_url or "/#experiments" }}">{{ context }}</a></p>{% endif %}
+  <header class="doc-hero">
+    <div class="doc-hero-wash" aria-hidden="true">
+      <svg class="grid-gradient-svg" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="pageHeroSweep" x1="0%" y1="15%" x2="100%" y2="85%">
+            <stop offset="0%" stop-color="#1848CA" />
+            <stop offset="40%" stop-color="#5E6778" />
+            <stop offset="76%" stop-color="#C80828" />
+            <stop offset="100%" stop-color="#F46A82" />
+          </linearGradient>
+          <linearGradient id="pageHeroFade" x1="0%" y1="50%" x2="100%" y2="20%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+            <stop offset="44%" stop-color="#FFFFFF" stop-opacity="0.18" />
+            <stop offset="78%" stop-color="#FFFFFF" stop-opacity="0.68" />
+            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1" />
+          </linearGradient>
+          <pattern id="pageMinorGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+            <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#FFFFFF" stroke-width="0.75" stroke-opacity="0.55" />
+          </pattern>
+          <pattern id="pageMajorGrid" width="140" height="140" patternUnits="userSpaceOnUse">
+            <path d="M 140 0 L 0 0 0 140" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.85" />
+            <path d="M -3.5 0 H 3.5 M 0 -3.5 V 3.5 M 136.5 0 H 143.5 M 140 -3.5 V 3.5" fill="none" stroke="#FFFFFF" stroke-width="1.15" stroke-opacity="1" />
+          </pattern>
+          <mask id="pageLinesMask">
+            <rect width="100%" height="100%" fill="url(#pageMinorGrid)" />
+            <rect width="100%" height="100%" fill="url(#pageMajorGrid)" />
+          </mask>
+          <mask id="pageFadeMask">
+            <rect width="100%" height="100%" fill="url(#pageHeroFade)" />
+          </mask>
+        </defs>
+        <g mask="url(#pageFadeMask)">
+          <rect width="100%" height="100%" fill="url(#pageHeroSweep)" mask="url(#pageLinesMask)" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="doc-hero-inner">
+      <div class="crumbs"><a href="{{ crumb_url }}">{{ crumb }}</a></div>
+      <h1>{{ heading | c }}</h1>
+      <p class="meta">{{ meta }}{% if role %} · {{ role | c }}{% endif %}</p>
+      {% if context %}<p class="meta">Question: <a href="{{ context_url or "/#experiments" }}">{{ context }}</a></p>{% endif %}
+    </div>
+  </header>
   <div class="prose">
 {{ body | safe }}
   </div>

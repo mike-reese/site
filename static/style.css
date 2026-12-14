@@ -184,11 +184,16 @@ select:focus-visible,
 }
 
 .sheared-mark .sheared-lower {
-  transition: transform 320ms var(--mr-ease-silk);
+  transition: transform 340ms var(--mr-ease-silk);
+}
+
+.sheared-mark .sheared-reticle {
+  transform-origin: 57.5px 32px;
+  transition: transform 340ms var(--mr-ease-silk);
 }
 
 .sheared-mark .sheared-laser {
-  transition: filter 260ms var(--mr-ease-silk);
+  transition: filter 320ms var(--mr-ease-silk);
 }
 
 .brand-lockup:hover .sheared-lower,
@@ -196,9 +201,14 @@ select:focus-visible,
   transform: translateX(-6px);
 }
 
+.brand-lockup:hover .sheared-reticle,
+.brand-lockup:focus-within .sheared-reticle {
+  transform: rotate(90deg);
+}
+
 .brand-lockup:hover .sheared-laser,
 .brand-lockup:focus-within .sheared-laser {
-  filter: brightness(1.18);
+  filter: drop-shadow(0 0 3px rgba(200, 8, 40, 0.48));
 }
 
 .brand-meta {
@@ -480,11 +490,11 @@ body[data-view="editorial"] .editorial-stage {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ==================== LEFT 58%: ILLUMINATED ARCHITECTURAL SCHEMATIC ==================== */
+/* ==================== LEFT 58%: HOROLOGY STUDIES ARCHITECTURAL SCHEMATIC ==================== */
 .schematic-panel {
   position: relative;
   z-index: 2;
-  background-color: var(--mr-bg);
+  background-color: #F8F9FB;
   border: 1px solid var(--mr-rule);
   border-radius: 18px;
   padding: clamp(1.25rem, 2.2vw, 1.85rem);
@@ -492,34 +502,82 @@ body[data-view="editorial"] .editorial-stage {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background-image:
-    linear-gradient(to right, rgba(210, 214, 224, 0.34) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(210, 214, 224, 0.34) 1px, transparent 1px);
-  background-size: 32px 32px;
-  background-position: -1px -1px;
 }
 
 .schematic-panel::before {
-  content: "CAL. MR-2026 · EXHIBITION SCHEMATIC";
+  content: "STUDY I · BM 1525 · HOROLOGY SCHEMATIC";
   position: absolute;
   top: 10px;
   right: 16px;
+  z-index: 4;
   font-family: var(--mr-font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
+  font-size: 0.61rem;
+  letter-spacing: 0.1em;
   color: var(--mr-slate);
-  opacity: 0.72;
+  background: rgba(248, 249, 251, 0.88);
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(210, 214, 224, 0.72);
   pointer-events: none;
+}
+
+/* Clipped background layer so gradient grid & Michelangelo study respect border-radius
+   while .schematic-panel keeps overflow:visible for silk wires arching to #inspectorPort */
+.schematic-backdrop {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  background-color: #F8F9FB;
+}
+
+.grid-gradient-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Michelangelo 1525 British Museum Study of an Ideal Head (pure architectural art) */
+.study-watermark {
+  position: absolute;
+  top: 38px;
+  right: 12px;
+  margin: 0;
+  width: clamp(190px, 27%, 248px);
+  height: 266px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.94) 72%, rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.94) 72%, rgba(0, 0, 0, 0) 100%);
+}
+
+.study-watermark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: right top;
+  mix-blend-mode: multiply;
+  opacity: 0.27;
+  filter: contrast(1.04) saturate(1.02);
+  user-select: none;
 }
 
 .dial-header {
   position: relative;
   z-index: 3;
-  padding-bottom: 1.2rem;
-  margin-bottom: 1.15rem;
+  padding-bottom: 1.15rem;
+  margin-bottom: 1.05rem;
   border-bottom: 1px solid var(--mr-rule);
-  background: linear-gradient(180deg, rgba(245, 246, 249, 0.94) 0%, rgba(245, 246, 249, 0.84) 100%);
-  border-radius: 10px;
+}
+
+.dial-header-copy {
+  max-width: 71%;
 }
 
 .dial-eyebrow {
@@ -537,9 +595,9 @@ body[data-view="editorial"] .editorial-stage {
 
 .dial-eyebrow-rule {
   width: 18px;
-  height: 1px;
-  background: var(--mr-cobalt);
-  opacity: 0.65;
+  height: 1.5px;
+  background: linear-gradient(90deg, var(--mr-cobalt), var(--mr-scarlet));
+  opacity: 0.85;
 }
 
 .dial-h1 {
@@ -558,7 +616,7 @@ body[data-view="editorial"] .editorial-stage {
   font-size: 0.97rem;
   line-height: 1.54;
   color: var(--mr-ink-body);
-  max-width: 62ch;
+  max-width: 58ch;
 }
 
 .kpi-strip {
@@ -568,13 +626,14 @@ body[data-view="editorial"] .editorial-stage {
 }
 
 .kpi-cell {
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid var(--mr-rule);
   border-radius: 10px;
   padding: 0.58rem 0.78rem;
   display: flex;
   flex-direction: column;
   gap: 0.14rem;
+  box-shadow: 0 1px 2px rgba(18, 22, 29, 0.03);
   transition: border-color 260ms var(--mr-ease-silk), background-color 260ms var(--mr-ease-silk);
 }
 
@@ -595,6 +654,7 @@ body[data-view="editorial"] .editorial-stage {
 /* Schematic Graph Canvas */
 .schematic-canvas {
   position: relative;
+  z-index: 2;
   flex: 1;
   min-height: 445px;
   display: grid;
@@ -678,7 +738,10 @@ body[data-view="editorial"] .editorial-stage {
   text-transform: uppercase;
   color: var(--mr-slate);
   margin-bottom: 0.15rem;
-  padding-left: 0.2rem;
+  padding: 0.14rem 0.42rem;
+  background: rgba(248, 249, 251, 0.9);
+  border-radius: 5px;
+  width: fit-content;
   display: flex;
   align-items: center;
   gap: 0.4rem;
@@ -687,8 +750,9 @@ body[data-view="editorial"] .editorial-stage {
 .col-heading::before {
   content: "";
   width: 6px;
-  height: 1px;
-  background: var(--mr-rule-strong);
+  height: 1.5px;
+  background: var(--mr-cobalt);
+  opacity: 0.72;
 }
 
 /* Sculptural Node Plates */
@@ -697,7 +761,7 @@ body[data-view="editorial"] .editorial-stage {
   appearance: none;
   width: 100%;
   text-align: left;
-  background: var(--mr-surface-hi);
+  background: rgba(255, 255, 255, 0.97);
   border: 1px solid var(--mr-rule);
   border-radius: var(--radius-plate);
   padding: 0.85rem 0.95rem 0.82rem;
@@ -715,11 +779,13 @@ body[data-view="editorial"] .editorial-stage {
 .node-plate:hover {
   transform: translateY(-2px);
   border-color: var(--mr-rule-strong);
+  background: #FFFFFF;
   box-shadow: var(--shadow-plate-hover);
 }
 
 .node-plate.is-active {
   border-color: var(--mr-scarlet);
+  background: #FFFFFF;
   box-shadow: 0 0 0 1px var(--mr-scarlet), 0 14px 32px -18px rgba(200, 8, 40, 0.34);
 }
 
@@ -729,7 +795,7 @@ body[data-view="editorial"] .editorial-stage {
 
 .node-plate.is-track-off {
   opacity: 0.36;
-  background: rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.78);
 }
 
 .node-plate.is-track-off:hover {
@@ -2130,6 +2196,42 @@ p {
 }
 
 /* ==================== ARTICLE / PAGE / FRAMED GALLERY PLATES ==================== */
+.doc-article {
+  position: relative;
+  background: rgba(250, 251, 253, 0.96);
+  border: 1px solid var(--mr-rule);
+  border-radius: 18px;
+  padding: clamp(1.35rem, 2.8vw, 2.25rem);
+  box-shadow: var(--shadow-plate);
+}
+
+.doc-hero {
+  position: relative;
+  overflow: hidden;
+  background: #FFFFFF;
+  border: 1px solid var(--mr-rule);
+  border-radius: 14px;
+  padding: clamp(1.2rem, 2.4vw, 1.75rem) clamp(1.15rem, 2.4vw, 1.85rem);
+  margin-bottom: 1.65rem;
+}
+
+.doc-hero-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.11;
+}
+
+.doc-hero-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.doc-hero-inner > :last-child {
+  margin-bottom: 0;
+}
+
 .doc-article h1 {
   font-family: var(--mr-font-display);
   font-weight: 500;
@@ -2773,13 +2875,36 @@ dialog.cmd-dialog::backdrop {
     padding: 0.34rem 0.72rem;
   }
   .schematic-panel {
-    padding-top: 2rem;
+    padding-top: 2.15rem;
   }
   .schematic-panel::before {
     top: 8px;
     left: 16px;
     right: auto;
     font-size: 0.56rem;
+  }
+  .dial-header-copy {
+    max-width: 100%;
+  }
+  .dial-eyebrow,
+  .dial-h1 {
+    padding-right: 102px;
+  }
+  .study-watermark {
+    top: 42px;
+    right: 10px;
+    width: 90px;
+    height: 110px;
+  }
+  .study-watermark img {
+    opacity: 0.2;
+  }
+  .doc-article {
+    padding: 1.1rem;
+    border-radius: 14px;
+  }
+  .doc-hero {
+    padding: 1.1rem;
   }
   .schematic-canvas {
     grid-template-columns: 1fr;
@@ -2826,6 +2951,22 @@ dialog.cmd-dialog::backdrop {
 }
 
 @media (max-width: 560px) {
+  .dial-eyebrow,
+  .dial-h1 {
+    padding-right: 84px;
+  }
+  .dial-h1 {
+    font-size: clamp(1.85rem, 6.2vw, 2.25rem);
+  }
+  .study-watermark {
+    top: 42px;
+    right: 10px;
+    width: 74px;
+    height: 92px;
+  }
+  .study-watermark img {
+    opacity: 0.18;
+  }
   .row { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
   .filter-row { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
   .exp-list { padding-left: 14px; }

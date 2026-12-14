@@ -49,15 +49,76 @@
   <!-- VIEWPORT 1: SPATIAL SCHEMATIC (58%) + MIDNIGHT-COBALT INSPECTOR (42%) -->
   <section class="spatial-stage" id="spatialStage" aria-label="Interactive Systems Schematic and Atelier Inspector">
     <div class="schematic-panel" id="schematicPanel">
+      <div class="schematic-backdrop" aria-hidden="true">
+        <svg class="grid-gradient-svg" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="homeGridChromaSweep" x1="0%" y1="12%" x2="100%" y2="88%">
+              <stop offset="0%" stop-color="#1848CA" />
+              <stop offset="38%" stop-color="#5E6778" />
+              <stop offset="72%" stop-color="#C80828" />
+              <stop offset="100%" stop-color="#F46A82" />
+            </linearGradient>
+
+            <radialGradient id="homeGridReadabilityRadial" cx="44%" cy="50%" r="64%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32" />
+              <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.44" />
+              <stop offset="80%" stop-color="#FFFFFF" stop-opacity="0.78" />
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.96" />
+            </radialGradient>
+
+            <linearGradient id="homeGridProseVeil" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.54" />
+              <stop offset="36%" stop-color="#FFFFFF" stop-opacity="0.42" />
+              <stop offset="72%" stop-color="#FFFFFF" stop-opacity="0.82" />
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1" />
+            </linearGradient>
+
+            <pattern id="homeMinorGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+              <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#FFFFFF" stroke-width="0.75" stroke-opacity="0.13" />
+            </pattern>
+
+            <pattern id="homeMajorGrid" width="140" height="140" patternUnits="userSpaceOnUse">
+              <path d="M 140 0 L 0 0 0 140" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.21" />
+              <path d="M -3.5 0 H 3.5 M 0 -3.5 V 3.5 M 136.5 0 H 143.5 M 140 -3.5 V 3.5 M -3.5 140 H 3.5 M 0 136.5 V 143.5" fill="none" stroke="#FFFFFF" stroke-width="1.15" stroke-opacity="0.28" />
+            </pattern>
+
+            <mask id="homeGridLinesMask">
+              <rect width="100%" height="100%" fill="url(#homeMinorGrid)" />
+              <rect width="100%" height="100%" fill="url(#homeMajorGrid)" />
+            </mask>
+
+            <mask id="homeGridFadeMask">
+              <rect width="100%" height="100%" fill="url(#homeGridReadabilityRadial)" />
+            </mask>
+
+            <mask id="homeGridProseMask">
+              <rect width="100%" height="100%" fill="url(#homeGridProseVeil)" />
+            </mask>
+          </defs>
+
+          <g mask="url(#homeGridFadeMask)">
+            <g mask="url(#homeGridProseMask)">
+              <rect width="100%" height="100%" fill="url(#homeGridChromaSweep)" mask="url(#homeGridLinesMask)" />
+            </g>
+          </g>
+        </svg>
+
+        <figure class="study-watermark" aria-hidden="true">
+          <img src="/static/img/studies/michelangelo-ideal-head-scarlet.png" alt="" loading="eager" decoding="async">
+        </figure>
+      </div>
+
       <div class="dial-header">
-        <div class="dial-eyebrow">
-          <span class="dial-eyebrow-rule"></span>
-          <span id="trackEyebrow">FULL ARCHITECTURE · ALL 7 CALIBERS ENERGIZED</span>
+        <div class="dial-header-copy">
+          <div class="dial-eyebrow">
+            <span class="dial-eyebrow-rule"></span>
+            <span id="trackEyebrow">FULL ARCHITECTURE · ALL 7 CALIBERS ENERGIZED</span>
+          </div>
+          <h1 class="dial-h1">{{ profile.name }}: Systems &amp; AI Infrastructure</h1>
+          <p class="dial-lead" id="trackLead">
+            Verified Rust runtimes, TLA+ speculative merge trains, and preregistered Docker eval harnesses built end-to-end from bare-metal inference to $4.25M bootstrapped revenue.
+          </p>
         </div>
-        <h1 class="dial-h1">{{ profile.name }}: Systems &amp; AI Infrastructure</h1>
-        <p class="dial-lead" id="trackLead">
-          Verified Rust runtimes, TLA+ speculative merge trains, and preregistered Docker eval harnesses built end-to-end from bare-metal inference to $4.25M bootstrapped revenue.
-        </p>
         <div class="kpi-strip" aria-live="polite">
           <div class="kpi-cell">
             <span class="kpi-val" id="kpiVal0">132.6 touches/hr</span>
