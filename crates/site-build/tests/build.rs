@@ -115,7 +115,10 @@ fn resume_and_structured_data_are_valid() {
     assert!(home_html.contains(r#"<a href="/static/resume/Mike_Reese_Master_Resume.pdf">Résumé (PDF)</a>"#));
     assert!(out.join("static/resume/Mike_Reese_Master_Resume.pdf").exists());
     assert!(!home_html.contains("Mike_Reese_Context_Research_Resume"));
-    assert!(!out.join("static/resume/Mike_Reese_Context_Research_Resume.pdf").exists());
+    assert!(
+        !out.join("static/resume/Mike_Reese_Context_Research_Resume.pdf")
+            .exists()
+    );
     assert!(!home_html.contains("Résumé (Word)"));
     assert!(!home_html.contains("Résumé (JSON)"));
     assert!(!home_html.contains(r#"<a href="/agents/">For agents</a>"#));
@@ -561,10 +564,7 @@ fn selected_work_follows_explicit_order() {
             .count(),
         1
     );
-    assert!(
-        read(&out, "llms.txt")
-            .contains("(Software factories · AWS, Containers, Python, Graph data, Skills)")
-    );
+    assert!(read(&out, "llms.txt").contains("(Software factories · AWS, Containers, Python, Graph data, Skills)"));
     assert!(
         read(&out, "work/telos/index.html")
             .replace("&#x2f;", "/")
