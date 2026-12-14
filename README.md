@@ -57,12 +57,12 @@ uv run --extra observer python notebooks/export_findings.py notebooks/findings/G
 
 ## Ship it
 
-GitHub Actions (`.github/workflows/site.yml`) runs formatting, lints and tests on every push and pull request. Once deploys are switched on:
+GitHub Actions (`.github/workflows/site.yml`) runs formatting, lints and tests on pushes to main, pull requests within this repository and manual runs. When deployment is enabled, the event selects the environment.
 
 - A push to `main` builds with `--release` and deploys to production. Drafts block the deploy.
 - A pull request from this repository deploys a preview with its own URL, shown in the run summary. Previews show drafts and are not indexed. They use a separate D1 database. A preview contact request may still notify Mike's inbox.
 
-To switch deploys on: finish the Cloudflare steps below, then add the repository secrets `CLOUDFLARE_API_TOKEN` (a token with the "Edit Cloudflare Workers" template plus D1 edit) and `CLOUDFLARE_ACCOUNT_ID`, and set the repository variable `CLOUDFLARE_DEPLOY` to `true`. Pull requests from forks run checks but do not deploy previews because GitHub does not provide repository secrets to those runs.
+To switch deploys on: finish the Cloudflare steps below, then add the repository secrets `CLOUDFLARE_API_TOKEN` (a token with the "Edit Cloudflare Workers" template plus D1 edit) and `CLOUDFLARE_ACCOUNT_ID`, and set the repository variable `CLOUDFLARE_DEPLOY` to `true`. Forks cannot run jobs on the workstation. Manual runs only run checks.
 
 ## Deploy to Cloudflare
 
