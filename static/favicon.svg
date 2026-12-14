@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Mike Reese — Sheared Didone">
+  <title>Mike Reese</title>
+  <style>
+    :root { --mr-ink: #12161D; --mr-scarlet: #C80828; --mr-cobalt: #1848CA; }
+    @media (prefers-color-scheme: dark) {
+      :root { --mr-ink: #F1F3F8; --mr-scarlet: #E5193B; --mr-cobalt: #5889FF; }
+    }
+  </style>
+  <path d="M4 8H17L27 27H20L12 13V27H8V13Q8 11 4 11Z" fill="var(--mr-ink)"/>
+  <path d="M31 27L40 8H52V11Q48 11 48 14V27H39V17L35 27Z" fill="var(--mr-ink)"/>
+  <path d="M4 30H50V34H4Z" fill="var(--mr-scarlet)"/>
+  <path d="M54 29H60V35H54Z" fill="var(--mr-cobalt)"/>
+  <path d="M14 37H18V51Q18 53 22 53V56H10V53Q14 53 14 51Z" fill="var(--mr-ink)"/>
+  <path d="M26 37H41L34 50Z" fill="var(--mr-ink)"/>
+  <path d="M45 37H54V51Q54 53 58 53V56H41V53Q45 53 45 51Z" fill="var(--mr-ink)"/>
+</svg>

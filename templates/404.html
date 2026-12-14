@@ -1,7 +1,17 @@
 {% extends "base.html" %}
 {% block main %}
-<article>
-  <h1>Not found</h1>
-  <p class="meta">That page does not exist. Start from the <a href="/">home page</a>, or ask an assistant to read <a href="/llms.txt">llms.txt</a>.</p>
+<article class="doc-article not-found-article">
+  <div class="not-found-plate">
+    <div class="closing-eyebrow">
+      <span class="signal-jewel" aria-hidden="true"></span>
+      <span class="mono">HTTP 404 · CALIBRATION NOT FOUND</span>
+    </div>
+    <h1 class="closing-title">Not found</h1>
+    <p class="closing-sub">That page does not exist. Start from the <a href="/">home page</a>, or ask an assistant to read <a href="/llms.txt">llms.txt</a>.</p>
+    <div class="not-found-actions">
+      <a class="dark-btn btn-ruby" href="/">Return to Horology OS</a>
+      <a class="dark-btn" href="/agents/">Open MCP Console</a>
+    </div>
+  </div>
 </article>
 {% endblock %}

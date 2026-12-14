@@ -1,0 +1,69 @@
+/* Mike Reese Personal Brand System — Single Source of Truth
+ * Palette: Asymmetric Triadic Horology (OKLCH Anchor #C80828, H = 23.46°)
+ * Typography: Upright Newsreader (NO ITALICS) + Schibsted Grotesk + Azeret Mono
+ * Mark: Sheared Didone
+ */
+
+:root {
+  /* Light Dial Neutrals */
+  --mr-bg: #F5F6F9;
+  --mr-surface: #EAECEF;
+  --mr-surface-hi: #FFFFFF;
+  --mr-ink: #12161D;
+  --mr-ink-body: #202632;
+  --mr-slate: #5E6778;
+  --mr-rule: #D2D6E0;
+  --mr-rule-strong: #7E8799;
+
+  /* Sovereign Scarlet Anchor (1%–5% viewport budget) */
+  --mr-scarlet: #C80828;
+  --mr-scarlet-deep: #99001A;
+  --mr-scarlet-silk: #F46A82;
+  --mr-scarlet-mist: rgba(200, 8, 40, 0.14);
+
+  /* +240° Heat-Blued Steel Cobalt */
+  --mr-cobalt: #1848CA;
+  --mr-cobalt-spark: #5889FF;
+  --mr-cobalt-mist: rgba(24, 72, 202, 0.12);
+
+  /* +120° Verified Green (Jewel capped <= 0.1% inside dark glass) */
+  --mr-signal-ink: #0C7A3A;
+  --mr-signal-jewel: #03D625;
+  --mr-signal-mist: rgba(3, 214, 37, 0.16);
+
+  /* Midnight-Cobalt Dark Chambers */
+  --mr-dark-bg: #12161D;
+  --mr-dark-surface: #1A202B;
+  --mr-dark-ink: #F1F3F8;
+  --mr-dark-slate: #9099AD;
+  --mr-dark-rule: #2A3242;
+  --mr-dark-scarlet-text: #FF94A2;
+
+  /* Typography (STRICTLY UPRIGHT — ZERO ITALICS ON DISPLAY/HEADINGS) */
+  --mr-font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --mr-font-body: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mr-font-mono: "Azeret Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Type Scale */
+  --mr-size-display: clamp(2.75rem, 4.2vw, 3.85rem);
+  --mr-size-h2: clamp(1.85rem, 2.8vw, 2.45rem);
+  --mr-size-h3: 1.25rem;
+  --mr-size-body: 1.0625rem;
+  --mr-size-ui: 0.9375rem;
+  --mr-size-eyebrow: 0.75rem;
+  --mr-size-mono: 0.84rem;
+  --mr-measure: 64ch;
+
+  /* Radii & Spacing */
+  --mr-radius-sm: 6px;
+  --mr-radius-md: 10px;
+  --mr-radius-lg: 14px;
+
+  /* Regal Motion Physics (Zero Bounce) */
+  --mr-ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
+  --mr-ease-escapement: cubic-bezier(0.22, 1, 0.36, 1);
+  --mr-t-touch: 50ms;
+  --mr-t-recoil: 260ms;
+  --mr-t-glide: 340ms;
+  --mr-t-sweep: 440ms;
+}

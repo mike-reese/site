@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block main %}
-<article{% if kind %} class="{{ kind }}"{% endif %}>
+<article class="doc-article{% if kind %} {{ kind }}{% endif %}">
   <div class="crumbs"><a href="{{ crumb_url }}">{{ crumb }}</a></div>
   <h1>{{ heading | c }}</h1>
   <p class="meta">{{ meta }}{% if role %} · {{ role | c }}{% endif %}</p>

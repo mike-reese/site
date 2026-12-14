@@ -1,8 +1,63 @@
 {% extends "base.html" %}
 {% block main %}
-<article>
+<article class="doc-article agents-page">
+  <div class="crumbs"><a href="/">Home</a></div>
   <h1>For AI agents</h1>
   <p class="meta">This site is built to be read by assistants as well as people.</p>
+
+  <section class="agents-console-shell" data-mcp-console="standalone" aria-label="Interactive MCP JSON-RPC Console">
+    <div class="inspector-head">
+      <div class="inspector-meta-row">
+        <span class="caliber-stamp">STREAMABLE HTTP · JSON-RPC 2.0</span>
+        <span class="live-badge">
+          <span class="signal-jewel" aria-hidden="true"></span>
+          <span>LIVE WORKER ENDPOINT</span>
+        </span>
+      </div>
+    </div>
+    <div class="inspector-body">
+      <div class="inst-header">
+        <h2 class="inst-title">Live MCP Proof Console</h2>
+        <p class="inst-sub">Send real JSON-RPC 2.0 requests directly to <span class="mono enamel-cobalt">{{ files.mcp }}</span>.</p>
+      </div>
+
+      <div class="enamel-card">
+        <div class="enamel-card-label">
+          <span>SELECT READ-ONLY TOOL</span>
+          <span class="enamel-cobalt">PROTOCOL 2025-11-25</span>
+        </div>
+        <div class="pill-row" data-mcp-pills>
+          <button type="button" class="dark-btn is-selected" data-mcp-tool="get_profile">get_profile</button>
+          <button type="button" class="dark-btn" data-mcp-tool="list_work">list_work</button>
+          <button type="button" class="dark-btn" data-mcp-tool="list_experiments">list_experiments</button>
+          <button type="button" class="dark-btn" data-mcp-tool="get_experiment">get_experiment</button>
+          <button type="button" class="dark-btn" data-mcp-tool="list_self_study">list_self_study</button>
+          <button type="button" class="dark-btn" data-mcp-tool="search">search</button>
+        </div>
+        <div class="mcp-dispatch-row">
+          <span class="mono mcp-hint" data-mcp-hint>tools/call → get_profile({})</span>
+          <button type="button" class="dark-btn btn-ruby" data-mcp-send>Send JSON-RPC</button>
+        </div>
+      </div>
+
+      <div class="enamel-card">
+        <div class="enamel-card-label">
+          <span class="mcp-resp-title">
+            <span class="signal-jewel" aria-hidden="true"></span>
+            <span>RESPONSE PAYLOAD</span>
+          </span>
+          <span class="mono enamel-cobalt" data-mcp-status>READY · POST /mcp</span>
+        </div>
+        <pre class="json-out" data-mcp-output></pre>
+      </div>
+
+      <div class="mcp-footer-row">
+        <span class="mono mcp-hint">CLI handshake: <code>claude mcp add --transport http mike-reese {{ files.mcp }}</code></span>
+        <button type="button" class="dark-btn" data-copy-text="claude mcp add --transport http mike-reese {{ files.mcp }}" data-copy-reset="Copy command">Copy command</button>
+      </div>
+    </div>
+  </section>
+
   <div class="prose">
     <h2>Connect over MCP</h2>
     <p>The MCP server at <code>{{ files.mcp }}</code> speaks Streamable HTTP with JSON responses and needs no sign-in. Every tool is read-only except <code>contact_me</code>.</p>
@@ -13,8 +68,10 @@
     <h2>Tools</h2>
     <dl class="tools">
     {% for t in tools %}
-      <dt><code>{{ signatures[loop.index0] }}</code></dt>
-      <dd>{{ t.description }}</dd>
+      <div class="tool-entry">
+        <dt><code>{{ signatures[loop.index0] }}</code></dt>
+        <dd>{{ t.description }}</dd>
+      </div>
     {% endfor %}
     </dl>
     <h2>Read without MCP</h2>

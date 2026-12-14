@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/png" sizes="64x64" href="/static/favicon.png">
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 <title>{{ title }}</title>
 <meta name="description" content="{{ description }}">
 <link rel="canonical" href="{{ canonical }}">
@@ -18,23 +19,83 @@
 <meta property="og:type" content="{{ og_type }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@600&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/static/brand/tokens.css">
 <link rel="stylesheet" href="/static/style.css">
 <script type="application/ld+json">{{ jsonld | safe }}</script>
 </head>
-<body>
-<div class="wrap">
-  <header class="nav">
-    <a class="name" href="/">Mike Reese</a>
-    <nav aria-label="Site"><a href="/#work">Work</a><a href="/#experiments">Experiments</a><a href="/#self-study">Self-study</a></nav>
+<body{% block body_attrs %} class="page-doc"{% endblock %} data-mcp-url="{{ files.mcp }}" data-email="{{ profile.email | u }}">
+  <header class="ribbon">
+    <div class="ribbon-inner">
+      <div class="brand-lockup">
+        <a class="brand-mark-link" href="/" aria-label="Mike Reese Home">
+          <svg class="sheared-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-hidden="true">
+            <path d="M4 8H17L27 27H20L12 13V27H8V13Q8 11 4 11Z" fill="var(--mr-ink)"/>
+            <path d="M31 27L40 8H52V11Q48 11 48 14V27H39V17L35 27Z" fill="var(--mr-ink)"/>
+            <path class="sheared-laser" d="M4 30H50V34H4Z" fill="var(--mr-scarlet)"/>
+            <path d="M54 29H60V35H54Z" fill="var(--mr-cobalt)"/>
+            <g class="sheared-lower">
+              <path d="M14 37H18V51Q18 53 22 53V56H10V53Q14 53 14 51Z" fill="var(--mr-ink)"/>
+              <path d="M26 37H41L34 50Z" fill="var(--mr-ink)"/>
+              <path d="M45 37H54V51Q54 53 58 53V56H41V53Q45 53 45 51Z" fill="var(--mr-ink)"/>
+            </g>
+          </svg>
+        </a>
+        <span class="brand-meta">
+          <a class="name" href="/">Mike Reese</a>
+          <span class="brand-loc">{{ profile.location | u }}</span>
+        </span>
+      </div>
+
+      {% block ribbon_center %}
+      <nav class="site-nav" aria-label="Site">
+        <a href="/#work">Work</a>
+        <a href="/#experiments">Experiments</a>
+        <a href="/#self-study">Self-study</a>
+        <a href="/static/resume/Mike_Reese_Master_Resume.pdf">Résumé (PDF)</a>
+      </nav>
+      {% endblock %}
+
+      <div class="ribbon-actions">
+        {% block ribbon_actions %}
+        <button type="button" class="ctrl-btn" id="cmdOpenBtn" title="Open Command Palette">
+          <span class="mono">⌘K</span>
+        </button>
+        {% endblock %}
+      </div>
+    </div>
   </header>
-  <main>
+
+  {% block main_wrap %}
+  <div class="wrap">
+    <main>
 {% block main %}{% endblock %}
-  </main>
-  <footer>
-    <span>For AI agents: <a href="/agents/">How to connect</a> · <a href="/llms.txt">llms.txt</a> · <a href="/resume.json">resume.json</a> · MCP at <code>{{ files.mcp }}</code></span>
-    {% if markdown_url %}<a href="{{ markdown_url }}">This page as Markdown</a>{% endif %}
+    </main>
+  </div>
+  {% endblock %}
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <span>For AI agents: <a href="/agents/">How to connect</a> · <a href="/llms.txt">llms.txt</a> · <a href="/resume.json">resume.json</a> · MCP at <code>{{ files.mcp }}</code></span>
+      <span class="footer-right">
+        {% if markdown_url %}<a href="{{ markdown_url }}">This page as Markdown</a>{% endif %}
+        <span class="footer-kbd-hint">Press <span class="mono">⌘K</span> for palette</span>
+      </span>
+    </div>
   </footer>
-</div>
+
+  <dialog class="cmd-dialog" id="cmdDialog" aria-label="Command Palette">
+    <div class="cmd-input-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M20 20l-3.5-3.5"></path>
+      </svg>
+      <input type="text" class="cmd-input" id="cmdInput" placeholder="Jump to caliber, role track, demo, MCP tool, or page..." autocomplete="off">
+      <span class="ctrl-kbd">ESC</span>
+    </div>
+    <div class="cmd-list" id="cmdList" role="listbox"></div>
+  </dialog>
+
+  <script src="/static/horology.js" defer></script>
 </body>
 </html>
