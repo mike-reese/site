@@ -4,6 +4,7 @@
 //! the same types, so the two cannot drift apart.
 
 pub mod contact;
+pub mod ed25519;
 pub mod mcp;
 pub mod model;
 pub mod proof;
