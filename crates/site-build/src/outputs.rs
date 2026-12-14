@@ -25,19 +25,24 @@ pub fn llms_txt(site: &Site, spec: &ServerSpec) -> String {
             unmark(&w.headline)
         ));
     }
-    s.push_str("## Selected work\n\nOrdered from most agentic (1.0) to fully deterministic (0.0).\n\n");
+    s.push_str("## Selected work\n\n");
     for w in &site.work {
-        let group = w.group.as_deref().map(|g| format!(" · {g}")).unwrap_or_default();
-        let tags = if w.tags.is_empty() {
+        let mut meta_parts = Vec::new();
+        if let Some(g) = w.group.as_deref() {
+            meta_parts.push(g.to_string());
+        }
+        if !w.tags.is_empty() {
+            meta_parts.push(w.tags.join(", "));
+        }
+        let meta = if meta_parts.is_empty() {
             String::new()
         } else {
-            format!(" · {}", w.tags.join(", "))
+            format!(" ({})", meta_parts.join(" · "))
         };
         s.push_str(&format!(
-            "- [{}]({}) (agentic {:.1}{group}{tags}): {}\n",
+            "- [{}]({}){meta}: {}\n",
             w.title,
             w.markdown_url,
-            w.agentic,
             unmark(&w.summary)
         ));
     }

@@ -139,7 +139,7 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
 
     for (i, (w, html)) in site.work.iter().zip(&bodies.work).enumerate() {
         let meta = format!("{} · {} · {}", w.org, w.period, w.stack.join(", "));
-        // Next along the spectrum, from agentic toward deterministic.
+        // Next project in display order.
         let next = site.work.get(i + 1).map(|x| json!({"title": x.title, "url": x.url}));
         write(
             &format!("work/{}/index.html", w.slug),

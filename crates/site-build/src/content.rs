@@ -52,7 +52,11 @@ pub struct ProjectMeta {
     pub stack: Vec<String>,
     pub summary: String,
     /// Where the project sits between fully deterministic (0) and fully agentic (1).
+    #[serde(default)]
     pub agentic: f64,
+    /// Explicit display order on the home page (lowest first, ties by title).
+    #[serde(default)]
+    pub order: u32,
     /// Projects that share a group are listed together under its name.
     pub group: Option<String>,
     /// Tags; each must appear in one of the `[[work.filters]]` rows in `content/profile.toml`.
@@ -184,11 +188,11 @@ pub fn load(root: &Path) -> Result<Content> {
         }
         p.meta.tags.sort_by_key(|t| known.iter().position(|x| *x == t));
     }
-    // Most agentic first; ties by title.
+    // Explicit display order first; ties by title.
     work.sort_by(|a, b| {
-        b.meta
-            .agentic
-            .total_cmp(&a.meta.agentic)
+        a.meta
+            .order
+            .cmp(&b.meta.order)
             .then_with(|| a.meta.title.cmp(&b.meta.title))
     });
 

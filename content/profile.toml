@@ -20,13 +20,9 @@ tags = ["MCP", "Hooks", "Skills", "Evals"]
 
 [profile]
 name = "Mike Reese"
-headline = "Independent systems engineer and builder. I build custom GTM infrastructure, formally verified local CI and VCS tooling, agentic systems, and business units from zero."
+headline = "Systems engineer, applied AI builder, and two-time founder shipping production infrastructure, multi-agent systems, and go-to-market engines from zero."
 about = """
-Most recently, I worked as a GTM Engineer at Subconscious (November to December 2026), building and operating the GTM business unit from zero on $0 SaaS budget. Working solo with one Gmail mailbox and zero paid CRM, enrichment, or sequencing tools, I scaled weekly outreach from 179 manual touches in week one to 375 card touches in 7.0 human hours in week four (53.6 touches/human-hour) and 484 card touches in 3.65 human hours in week five (132.6 touches/human-hour; 445 acquisition touches reaching 362 unique people across 363 companies and 557 total 1:1 GTM touches, exceeding the 400/week two-person team plan solo). Across the five-week engagement, I logged 1,219 outbound touches (1,424 total 1:1 GTM touches) across 466 unique people and 408 companies, scaled published posts from 7 to 23/week (59 cumulative), and closed the weekly feedback loop with formally verified Weekly Capacity Cards (57.76 human hours paired with 348.26 parallel agent hours shipping 148 projects/tasks in week five; 307 completed items and 536.7 cumulative parallel agent hours total). To sustain that pace on $0 software spend, I built the entire stack in-house in Rust, SQLite WAL, TypeScript, Preact, SVG, and Three.js (3,622 commits, 541.0k lines of Rust across 13 crates, 80.2k lines of TypeScript and CSS, 182 migrations, 68 TLA+ models, 518 formal binding tests, 0.005 ms p95 lookups), audited 50 competing providers, wrote the Theory of Constraints GTM operating plan, and replaced GitHub Actions across four repositories with a bubblewrap-isolated local CI daemon, Ed25519 receipts, offline Git mirrors, and a speculative merge train.
-
-Before Subconscious, I founded two companies, invented a physics-based universal heavy-equipment compatibility engine on a 25M-node graph, and built Telos and its controlled experiment harness to test context systems for long-running coding agents.
-
-Big proponent of thinking from first principles, removing friction, questioning the status quo, and reducing complex systems down to quantifiable, pure-signal experiments. AKA, just cut the Gordian Knot."""
+I build production distributed systems, autonomous agent workflows, and customer-facing products in Rust, Python, TypeScript, and Go. Previously I bootstrapped Attachments King from $0 to $4.25M in annual revenue with over 100% YoY growth every year, founded Matchpoint Intelligence to build a 25M-node physics-based compatibility graph on AWS and a multi-agent refactoring pipeline, and built Subconscious's GTM engineering stack from zero on a $0 SaaS budget. My work centers on first-principles systems design, formal verification, and controlled experiments with honest published results."""
 email = "mike.reese1212@gmail.com"
 location = "San Francisco, CA"
 
@@ -47,35 +43,44 @@ org = "Subconscious"
 role = "GTM Engineer"
 start = "2026-11"
 end = "2026-12"
-summary = "Built and operated the GTM business unit and its full software stack from zero on $0 SaaS budget (Nov 10 to Dec 14, 2026), scaling solo outreach from 179 manual touches in week one to 375 card touches in week four (53.6 touches/human-hour) and 484 card touches in week five (132.6 touches/human-hour; 445 acquisition touches reaching 362 people across 363 companies, 557 total 1:1 GTM touches, exceeding the 400/week two-person team plan solo) while closing the weekly operating loop via Weekly Capacity Cards for Subconscious.dev."
+summary = "Built and operated the GTM business unit and its supporting Rust, SQLite WAL, and TypeScript stack from zero under a strict $0 SaaS budget on one Gmail mailbox."
 highlights = [
-  "Week-over-week GTM outreach scale-up and final growth tally on $0 SaaS budget. Scaled solo outreach from 179 manual touches (121 people, 90 companies; 7 posts) in week one to 375 card touches in 7.0 human hours in week four (53.6 touches/hr; 338 acquisition touches, 422 total 1:1 touches, 236 people, 238 companies; 15 posts; 30 shipped projects/tasks; 47.4 human hours + 120.9 agent hours) and 484 card touches in 3.65 human hours in week five (132.6 touches/hr, 2.47x higher hourly output; 445 acquisition touches, 557 total 1:1 touches, 362 people, 363 companies; 23 posts at 100% publishing consistency; 148 shipped projects/tasks; 57.8 human hours + 348.3 agent hours). Finished the five-week engagement with 1,219 logged outbound touches (1,424 total 1:1 GTM touches) across 466 unique people and 408 companies, 98.3% active target list coverage (178 accounts), 59 net-new published posts, 307 completed projects/tasks, 536.7 cumulative parallel agent hours (1,621 sessions), 1,967 curated accounts, 5,062 contacts, 56 VoC observations, and 217 research signals, all on one Gmail mailbox while LinkedIn/X APIs, company social OAuth, external web/product/billing telemetry (32 of 158 metrics), and hosted multi-user access remained unprovisioned at handoff.",
-  "Autonomous outbound autopilot, nurture, and zero-sudo recovery. Shipped native Rust outbound prep, queue, and workbench commands, a detached idempotent Gmail API sender with staggered pacing and seed placement probes (781 campaign touches sent across 486 enrolled members in 3 active campaigns), 6 canonical dispositions with TurnOwnership and 30-day closeout / 90-day re-enrollment lifecycles, 339x faster warm Gmail batch sync, >100x faster two-way Notion delta sync, and autonomous multi-seat incident recovery over isolated Codex and Claude model-only brokers with zero-sudo bubblewrap landing backed by 11 recovery TLA+ models.",
-  "In-house GTM Command Center, pure-Rust verification, and vertical crate architecture. Went from idea to v0.01 Rust + Three.js CRM in 48 hours and scaled it to 3,622 commits, 541.0k lines of Rust across 13 workspace crates (including the 88.2k-line pure-Rust gtm-checks crate and a 6-crate vertical split of gtm-domain), 80.2k lines of TypeScript and CSS, 182 SQL migrations, 68 TLA+ models, 518 formal binding tests (2,267 Rust tests), 0.005 ms p95 lookups, a 7-workspace SPA shell (Operations, CRM, Signals, Outbound, Marketing, Analytics, WBR) with the Mega-Complex Operating Map and live 3D Factory view, and an eval-certified local Kev-4B model (13/13 live invocations).",
-  "Native local CI, Ed25519 receipts, offline Git mirrors, and zero-conflict speculative merge train. Retired GitHub Actions across four repositories in favor of a root-owned local-ci daemon and unprivileged bubblewrap worker fleet signing immutable Ed25519 receipts over canonical warm Cargo and sccache caches (formally verified with 11 TLA+ invariants and 17 caught broken-variant mutations in everystate), paired with offline Git mirror/bundle verification and the pure-domain MergeTrainEngine (gtm-ci-core) using immutable ref admission, multi-task stacks, speculative git merge-tree waves, O(log B) failure bisection, and decoupled pending_seal.",
-  "Multi-platform Content Engine (55.1k Rust LOC), 1-to-N slicing, QA gates, and section-specific tracking. Built a 16-platform distribution engine across 3 adapter classes (8 native APIs for X posts/threads/video, LinkedIn personal/company, YouTube long/Shorts with pre-flight audit and quota guards, and Resend; 2 Git MDX PR adapters for blog and landing pages with live HTTP 200 watch; 6 human-assisted packets for HN, Reddit, Product Hunt, Substack, X Articles, and community seeding) with Launch Wave dependency DAGs, a 10-kind Hormozi Component Vault (h-/m-/c-/g-/to-/a-/p-/pf-/v-/sc-), 1-to-N Workshop slicing, faster-whisper video chopping with SHA-256 PermutationStitcher and brand-locked Remotion, an 8-stage ContentSlingEngine DAG with Gate 1 claim hash clearance, deterministic unslop/AEO/UTM QA, a pure-Rust 6-point video audit quarantine (geometry/FPS, -14 LUFS loudness, dead-air/hook speech velocity, safe margins, word-boundary cuts, brand tokens), zero-self-approval Gate 2 locks with post-edit auto-demotion (ContentSling.tla, ContentPublish.tla), and section-specific component revision tracking with Wilson 95% CI scoring and automated Winners & Fatigue feedback.",
-  "Automated pure-Rust Medallion WBR, Signals, and Voice of the Customer. Built a Signals workspace with 11 attribution charts, a 158-metric Medallion OLAP pipeline (126 live, 32 awaiting external telemetry) with per-metric go-live boundaries and SCD Type 2 plan targets, OBS call recording ingest with Whisper transcription, row-level Voice of the Customer marts, and a pure-Rust SVG/HTML renderer exporting the frozen 7-section WBR deck (52 slides in Week 50, 70 charts) from append-only logs.",
+  "Scaled solo outreach from 179 manual touches in week one to 484 card touches in 3.65 human hours in week five (132.6 touches/hr; 1,219 outbound touches across 466 people and 408 companies, exceeding the 400/week two-person plan solo) and grew published content from 7 to 23 posts/week.",
+  "Built a 13-crate Rust and Preact Command Center with 68 TLA+ formal models, 518 binding tests, 0.005 ms p95 SQLite WAL lookups, 339x faster Gmail Batch API sync, an eval-certified local Kev-4B classifier (llama.cpp), a 158-metric Medallion OLAP pipeline, and detached idempotent outbound and content publishing.",
 ]
-
-[[profile.experience]]
-org = "Telos"
-role = "Independent research"
-start = "2026-08"
-summary = "A context and application layer for agentic work, prioritizing epistemic understanding in an evolving system for declarative, long-running tasks. Designing via an experiment harness that validates agent techniques with controlled experiments."
 
 [[profile.experience]]
 org = "Matchpoint Intelligence"
 role = "Founder"
 start = "2026-02"
 end = "2026-09"
-summary = "Invented and built a physics-based, universal heavy-equipment compatibility platform, its agent data API, and the agent crews that maintained it."
+summary = "Founded a B2B SaaS platform for heavy-equipment fitment intelligence across an 88-repository estate. Owned architecture, AWS infrastructure, outbound sales, contracts, and customer delivery."
+highlights = [
+  "Invented a physics-based compatibility engine on AWS (Python, CDK, Step Functions, Lambda, ECS Fargate, Amazon Bedrock, DynamoDB, Neptune) scaling to 25M nodes, 100M edges, and 13.99M validated fit edges across 230+ manufacturers with <1 minute single-entity recompute.",
+  "Architected bounded-context client platform services for Cognito multi-tenant JWT/OIDC identity, a Next.js and React portal, DynamoDB CQRS reads, metered Stripe billing, and OpenAPI-generated REST, Streamable HTTP MCP, and CLI access.",
+  "Built an autonomous multi-agent refactoring factory (465 merged work units across ~20 repos at 1B tokens/day) and hosted ~12 agent crews on AWS EKS with Karpenter, Dolt, and Beads (plus 3 merged upstream Go PRs in gastownhall/gascity).",
+]
 
 [[profile.experience]]
 org = "Attachments King"
 role = "Founder"
 start = "2023-12"
 end = "2026-01"
-summary = "E-commerce company for heavy machinery attachments. Bootstrapped to $4.21M in annual revenue."
+summary = "Bootstrapped a heavy-machinery attachment e-commerce business from $0 with zero outside capital, growing >100% YoY every year to $4.25M in annual revenue with a team of 5."
+highlights = [
+  "Hired, trained, and led a team of 5 across sales, operations, and fulfillment while building the technical systems that shifted buyers from phone quotes to self-serve checkout.",
+  "Rewrote the Shopify storefront (Liquid, TypeScript, GraphQL, IndexedDB, Checkout UI extensions, per-product Bloom filters at 1e-6 false-positive rate over 5,000+ configs) paired with a serverless AWS CDK/Lambda/DynamoDB/HMAC proxy, lifting month-1 online sales +99% to $245K and cutting sales-team draft orders 42%.",
+]
+
+[[profile.experience]]
+org = "Telos"
+role = "Independent research"
+start = "2026-08"
+summary = "Context management prototypes, formally verified local CI, and controlled coding-agent evaluation harnesses."
+highlights = [
+  "Built isolated Docker experiment harnesses (21 experiments, 27 runs across 6 conditions with mechanical checks, frozen LLM-judge rubrics, and Z3 proofs) and published null results when algebraic specs missed the preset quality margin.",
+  "Built pure-Rust Local CI with bubblewrap sandboxes, Ed25519 signed receipts, and a speculative git merge-tree merge train verified by 11 TLA+ invariants catching 17 of 17 broken-variant mutations.",
+]
 
 [[profile.skills]]
 name = "Agents"
@@ -91,12 +96,12 @@ keywords = ["graph modeling", "Neptune (Gremlin, OpenCypher)", "Dolt", "SQLite",
 
 [[profile.skills]]
 name = "Cloud"
-keywords = ["AWS Step Functions", "Lambda", "SQS", "DynamoDB", "EKS", "Karpenter", "CDK", "Cloudflare Workers"]
+keywords = ["AWS Step Functions", "Lambda", "SQS", "DynamoDB", "EKS", "Karpenter", "CDK", "Cognito", "Cloudflare Workers"]
 
 [[profile.skills]]
 name = "Frontend"
-keywords = ["Three.js", "Shopify themes and checkout extensions", "IndexedDB", "Next.js"]
+keywords = ["React", "Next.js", "Preact", "Three.js", "Shopify themes and checkout extensions", "IndexedDB"]
 
 [[profile.skills]]
 name = "Languages"
-keywords = ["Rust", "Python", "TypeScript"]
+keywords = ["Rust", "Python", "TypeScript", "Go", "SQL"]

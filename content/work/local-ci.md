@@ -7,6 +7,7 @@ role = "Sole author"
 stack = ["Rust", "bubblewrap (bwrap)", "systemd", "nftables", "Ed25519 (ring)", "TLA+ (everystate)", "Git (merge-tree)", "btrfs / LUKS2", "sccache"]
 summary = "Built a native Rust local CI coordinator, unprivileged bubblewrap worker fleet, offline Git mirror and bundle manager, and speculative merge train that retired GitHub Actions across four repositories (subconscious-gtm, pstack, choose-greatness, and this site). Root signs immutable Ed25519 receipts pinning exact commits, trees, policies, and sealed deploy digests, formally verified with 11 TLA+ invariants and 17 caught broken-variant mutations in everystate."
 agentic = 0.35
+order = 3
 tags = ["Rust", "Hooks", "Skills"]
 +++
 

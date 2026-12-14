@@ -25,14 +25,14 @@
 <body>
 <div class="wrap">
   <header class="nav">
-    <a class="name" href="/">Personal Portfolio</a>
-    <nav aria-label="Site"><a href="/#work">Work</a><a href="/#experiments">Experiments</a><a href="/#self-study">Self-study</a><a href="/agents/">For agents</a></nav>
+    <a class="name" href="/">Mike Reese</a>
+    <nav aria-label="Site"><a href="/#work">Work</a><a href="/#experiments">Experiments</a><a href="/#self-study">Self-study</a></nav>
   </header>
   <main>
 {% block main %}{% endblock %}
   </main>
   <footer>
-    <span>For agents: <a href="/llms.txt">llms.txt</a> · <a href="/resume.json">resume.json</a> · MCP at <code>{{ files.mcp }}</code></span>
+    <span>For AI agents: <a href="/agents/">How to connect</a> · <a href="/llms.txt">llms.txt</a> · <a href="/resume.json">resume.json</a> · MCP at <code>{{ files.mcp }}</code></span>
     {% if markdown_url %}<a href="{{ markdown_url }}">This page as Markdown</a>{% endif %}
   </footer>
 </div>

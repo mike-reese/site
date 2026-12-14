@@ -109,10 +109,18 @@ fn resume_and_structured_data_are_valid() {
     assert_eq!(resume["basics"]["profiles"][2]["username"], "MikeReeseX");
 
     let home_html = read(&out, "index.html").replace("&#x2f;", "/");
+    assert!(home_html.contains(r#"<a class="name" href="/">Mike Reese</a>"#));
+    assert!(!home_html.contains("Personal Portfolio"));
     assert!(home_html.contains(r#"<a href="https://x.com/MikeReeseX">X</a>"#));
-    assert!(home_html.contains("Résumé (PDF)"));
+    assert!(home_html.contains(r#"<a href="/static/resume/Mike_Reese_Master_Resume.pdf">Résumé (PDF)</a>"#));
+    assert!(out.join("static/resume/Mike_Reese_Master_Resume.pdf").exists());
+    assert!(!home_html.contains("Mike_Reese_Context_Research_Resume"));
+    assert!(!out.join("static/resume/Mike_Reese_Context_Research_Resume.pdf").exists());
     assert!(!home_html.contains("Résumé (Word)"));
     assert!(!home_html.contains("Résumé (JSON)"));
+    assert!(!home_html.contains(r#"<a href="/agents/">For agents</a>"#));
+    assert!(!home_html.contains("<h2>For AI agents</h2>"));
+    assert!(home_html.contains(r#"For AI agents: <a href="/agents/">How to connect</a>"#));
     assert!(!home_html.contains("Mike_Reese_Context_Research_Resume.docx"));
     assert!(
         !out.join("static/resume/Mike_Reese_Context_Research_Resume.docx")
@@ -514,34 +522,40 @@ fn url_and_noindex_make_local_and_preview_builds() {
 }
 
 #[test]
-fn selected_work_runs_from_agentic_to_deterministic() {
+fn selected_work_follows_explicit_order() {
     let (_dir, out) = built();
     let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
-    let scores: Vec<f64> = site.work.iter().map(|w| w.agentic).collect();
-    assert!(
-        scores.windows(2).all(|p| p[0] >= p[1]),
-        "not sorted from agentic to deterministic: {scores:?}"
+    let slugs: Vec<&str> = site.work.iter().map(|w| w.slug.as_str()).collect();
+    assert_eq!(
+        slugs,
+        [
+            "compatibility-engine",
+            "storefront-fitment-filter",
+            "local-ci",
+            "loop-harness",
+            "gas-city",
+            "experiment-harness",
+            "telos",
+            "subconscious-gtm",
+        ]
     );
-    assert_eq!((scores[0], *scores.last().unwrap()), (1.0, 0.0));
     let factories: Vec<&str> = site
         .work
         .iter()
         .filter(|w| w.group.as_deref() == Some("Software factories"))
         .map(|w| w.slug.as_str())
         .collect();
-    assert_eq!(factories, ["gas-city", "loop-harness"]);
+    assert_eq!(factories, ["loop-harness", "gas-city"]);
 
     // The template engine writes `/` in attributes as `&#x2f;`, which browsers decode.
     let home = read(&out, "index.html").replace("&#x2f;", "/");
-    let (top, bottom) = (home.find(">Agentic<").unwrap(), home.find(">Deterministic<").unwrap());
+    assert!(!home.contains(">Agentic<"));
+    assert!(!home.contains(">Deterministic<"));
     let (first, last) = (
-        home.find("/work/gas-city/").unwrap(),
-        home.find("/work/storefront-fitment-filter/").unwrap(),
+        home.find("/work/compatibility-engine/").unwrap(),
+        home.find("/work/subconscious-gtm/").unwrap(),
     );
-    assert!(
-        top < first && first < last && last < bottom,
-        "the spectrum labels do not frame the list"
-    );
+    assert!(first < last, "selected work does not follow explicit order");
     assert_eq!(
         home.matches(r#"<li class="group" data-group="software-factories">Software factories</li>"#)
             .count(),
@@ -549,9 +563,8 @@ fn selected_work_runs_from_agentic_to_deterministic() {
     );
     assert!(
         read(&out, "llms.txt")
-            .contains("(agentic 1.0 · Software factories · AWS, Containers, Python, Graph data, Skills)")
+            .contains("(Software factories · AWS, Containers, Python, Graph data, Skills)")
     );
-    // The next link follows the spectrum.
     assert!(
         read(&out, "work/telos/index.html")
             .replace("&#x2f;", "/")

@@ -7,6 +7,7 @@ role = "Sole Developer"
 stack = ["Shopify Liquid", "Shopify metaobjects and metafields", "JavaScript modules", "Event bus and reducer", "IndexedDB", "Checkout UI extensions"]
 summary = "Let Attachments King shoppers filter every product by their machine, beyond what Shopify's collection pages allow, using a Bloom filter per product carried through to checkout. Online-store sales rose 99% in the first month."
 agentic = 0.0
+order = 2
 tags = ["Frontend"]
 +++
 ## Problem

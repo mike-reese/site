@@ -7,6 +7,7 @@ role = "Sole Developer"
 stack = ["Codex", "Claude Code", "Python", "SQLite", "git worktrees"]
 summary = "Ideator → Author → Generator → Evaluator → Judge automated loops over 465 work units folded about 20 repos into monorepos. DAG dependency graph, Observability dashboard, Full telemetry coverage with 'Miner' agents triggered on merges to identify design pattern opportunities, operational complexity improvements, and removal candidates (bloat reduction). Account pool with automated swapping and session resume when limits were hit."
 agentic = 1.0
+order = 4
 group = "Software factories"
 tags = ["Evals", "Python", "Hooks", "Skills"]
 +++

@@ -3,7 +3,7 @@
 <section class="hero">
   <h1>{{ profile.name }}</h1>
   <p class="lede">{{ profile.headline | c }}</p>
-  <p class="links"><a href="mailto:{{ profile.email | u }}">{{ profile.email | c }}</a>{% for l in profile.links %}<a href="{{ l.url | u }}">{{ l.label }}</a>{% endfor %}<a href="/static/resume/Mike_Reese_Context_Research_Resume.pdf">Résumé (PDF)</a></p>
+  <p class="links"><a href="mailto:{{ profile.email | u }}">{{ profile.email | c }}</a>{% for l in profile.links %}<a href="{{ l.url | u }}">{{ l.label }}</a>{% endfor %}<a href="/static/resume/Mike_Reese_Master_Resume.pdf">Résumé (PDF)</a></p>
 </section>
 
 <section>
@@ -34,20 +34,16 @@
   </div>
   <p class="sr-only" id="work-status" aria-live="polite"></p>
   {% endif %}
-  <div class="spectrum">
-    <span class="spectrum-end agentic">Agentic</span>
-    <ul class="list">
-    {% for w in work %}
-      {% if w.group and (loop.first or loop.previtem.group != w.group) %}<li class="group" data-group="{{ w.group | slug }}">{{ w.group }}</li>{% endif %}
-      <li class="item{% if w.group %} grouped{% endif %}" data-group="{{ (w.group or "") | slug }}" data-tags="{% for t in w.tags %}{{ t | slug }}{% if not loop.last %} {% endif %}{% endfor %}" style="--agentic: {{ w.agentic }}">
-        <span class="t"><a href="{{ w.url }}">{{ w.title }}</a><span class="when">{{ w.period }}</span></span>
-        <span class="d">{{ w.summary | c }}</span>
-        {% if w.tags %}<span class="tags">{% for t in w.tags %}<span data-tag="{{ t | slug }}">{{ t }}</span>{% endfor %}</span>{% endif %}
-      </li>
-    {% endfor %}
-    </ul>
-    <span class="spectrum-end">Deterministic</span>
-  </div>
+  <ul class="list">
+  {% for w in work %}
+    {% if w.group and (loop.first or loop.previtem.group != w.group) %}<li class="group" data-group="{{ w.group | slug }}">{{ w.group }}</li>{% endif %}
+    <li class="item{% if w.group %} grouped{% endif %}" data-group="{{ (w.group or "") | slug }}" data-tags="{% for t in w.tags %}{{ t | slug }}{% if not loop.last %} {% endif %}{% endfor %}">
+      <span class="t"><a href="{{ w.url }}">{{ w.title }}</a><span class="when">{{ w.period }}</span></span>
+      <span class="d">{{ w.summary | c }}</span>
+      {% if w.tags %}<span class="tags">{% for t in w.tags %}<span data-tag="{{ t | slug }}">{{ t }}</span>{% endfor %}</span>{% endif %}
+    </li>
+  {% endfor %}
+  </ul>
   <script>
   (() => {
     const bar = document.querySelector("#work .filters");
@@ -127,10 +123,5 @@
     <div class="row"><span class="k dates">{% if r.start %}<span>{{ r.start | c }}</span>{% endif %}{% if r.end %}<span>– {{ r.end | c }}</span>{% elif r.start %}<span>– present</span>{% endif %}</span><span><b>{{ r.org }}</b> · {{ r.role | c }}<span class="d"> {{ r.summary | c }}</span>{% if r.highlights %}<ul class="highlights">{% for h in r.highlights %}<li>{{ h | c }}</li>{% endfor %}</ul>{% endif %}</span></div>
   {% endfor %}
   </div>
-</section>
-
-<section class="agents">
-  <h2>For AI agents</h2>
-  <p>Point your assistant at this site. It can read <a href="/llms.txt">llms.txt</a> and <a href="/resume.json">resume.json</a>, or connect to the MCP server at <code>{{ files.mcp }}</code> to browse the work and contact me. <a href="/agents/">How to connect →</a></p>
 </section>
 {% endblock %}

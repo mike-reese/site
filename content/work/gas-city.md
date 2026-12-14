@@ -7,6 +7,7 @@ role = "Sole Developer"
 stack = ["Gas City", "Kubernetes (EKS)", "Karpenter", "AWS CDK", "Beads", "Dolt"]
 summary = "Forked and hosted the Gas City multi-agent runtime on AWS: one EKS cluster per environment, autoscaled with Karpenter, running about 12 agent crews, one per business domain, communicating via EventBridge. Custom agent packs and role definitions, rewrote Gas City, Dolt and Beads integrations to be Kubernetes-native."
 agentic = 1.0
+order = 5
 group = "Software factories"
 tags = ["AWS", "Containers", "Python", "Graph data", "Skills"]
 +++
