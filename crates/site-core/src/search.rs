@@ -106,6 +106,14 @@ fn docs(site: &Site) -> Vec<Doc<'_>> {
             e.markdown.clone().unwrap_or_default()
         ),
     }));
+    out.extend(site.self_study.iter().map(|s| Doc {
+        kind: "self_study",
+        id: &s.slug,
+        title: &s.title,
+        url: &s.url,
+        summary: &s.summary,
+        body: format!("{}\n{}\n{}\n{}", s.headline, s.focus, s.stack.join(", "), s.markdown),
+    }));
     out
 }
 

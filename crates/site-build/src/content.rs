@@ -61,6 +61,21 @@ pub struct ProjectMeta {
 }
 
 #[derive(Deserialize, Clone)]
+pub struct StudyMeta {
+    pub title: String,
+    pub headline: String,
+    pub period: String,
+    pub status: String,
+    pub focus: String,
+    pub stack: Vec<String>,
+    pub summary: String,
+    pub repo_label: Option<String>,
+    pub repo_url: Option<String>,
+    #[serde(default)]
+    pub order: u32,
+}
+
+#[derive(Deserialize, Clone)]
 pub struct ExperimentMeta {
     pub id: String,
     /// What this experiment varies within its group. Taken from the group's data when the
@@ -125,6 +140,8 @@ pub struct Content {
     pub work: Vec<Page<ProjectMeta>>,
     /// In folder-name order.
     pub experiment_groups: Vec<GroupPages>,
+    /// In explicit display order, ties by title.
+    pub self_study: Vec<Page<StudyMeta>>,
     /// Every draft marker, as `file:line: value`.
     pub drafts: Vec<String>,
 }
@@ -176,11 +193,27 @@ pub fn load(root: &Path) -> Result<Content> {
     });
 
     let experiment_groups = experiment_groups(root, &mut drafts)?;
+    let mut self_study: Vec<Page<StudyMeta>> = pages(root, "content/self-study", &mut drafts)?;
+    for s in &self_study {
+        if s.meta.repo_label.is_some() != s.meta.repo_url.is_some() {
+            bail!(
+                "content/self-study/{}.md: set both `repo_label` and `repo_url`, or neither",
+                s.slug
+            );
+        }
+    }
+    self_study.sort_by(|a, b| {
+        a.meta
+            .order
+            .cmp(&b.meta.order)
+            .then_with(|| a.meta.title.cmp(&b.meta.title))
+    });
 
     Ok(Content {
         profile,
         work,
         experiment_groups,
+        self_study,
         drafts,
     })
 }

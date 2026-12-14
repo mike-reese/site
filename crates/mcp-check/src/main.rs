@@ -96,6 +96,26 @@ async fn main() -> Result<()> {
     );
     pass("list_experiments and get_experiment");
 
+    let study = ok(&peer, "list_self_study", json!({})).await?;
+    let study_slugs: Vec<&str> = study["self_study"]
+        .as_array()
+        .context("list_self_study has no entries")?
+        .iter()
+        .filter_map(|s| s["slug"].as_str())
+        .collect();
+    ensure!(!study_slugs.is_empty(), "list_self_study is empty");
+    for slug in &study_slugs {
+        let entry = ok(&peer, "get_self_study", json!({"slug": slug})).await?;
+        ensure!(
+            entry["markdown"].as_str().is_some_and(|m| !m.is_empty()),
+            "{slug} has empty markdown"
+        );
+    }
+    pass(&format!(
+        "list_self_study and get_self_study for all {} tracks",
+        study_slugs.len()
+    ));
+
     let found = ok(&peer, "search", json!({"query": "Bloom filter", "limit": 3})).await?;
     ensure!(
         found["results"][0]["id"] == "storefront-fitment-filter",

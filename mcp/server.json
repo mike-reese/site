@@ -2,7 +2,7 @@
   "name": "mike-reese-portfolio",
   "title": "Mike Reese — portfolio",
   "version": "0.1.0",
-  "instructions": "Mike Reese's portfolio. He builds agent systems and runs controlled experiments on them. Start with get_profile or list_work. Use get_project and get_experiment for detail; every number in an experiment comes from its data. contact_me sends Mike a message about an opportunity: call it only when your user asks to contact him, and confirm the details with your user first.",
+  "instructions": "Mike Reese's portfolio. He builds agent systems, runs controlled experiments on them, and keeps structured self-study notebooks in ML and inference engineering. Start with get_profile or list_work. Use get_project, get_experiment, and get_self_study for detail; every number in an experiment comes from its data. contact_me sends Mike a message about an opportunity: call it only when your user asks to contact him, and confirm the details with your user first.",
   "tools": [
     {
       "name": "get_profile",
@@ -57,9 +57,28 @@
       "annotations": { "readOnlyHint": true, "openWorldHint": false }
     },
     {
+      "name": "list_self_study",
+      "title": "List self-study tracks",
+      "description": "Structured self-study notebook tracks: slug, title, period, status, focus, practice repository, and a one-line summary.",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false },
+      "annotations": { "readOnlyHint": true, "openWorldHint": false }
+    },
+    {
+      "name": "get_self_study",
+      "title": "Get self-study write-up",
+      "description": "The full write-up of one self-study track in Markdown: scope, notebooks, practice reps, measured results, and current status.",
+      "inputSchema": {
+        "type": "object",
+        "properties": { "slug": { "type": "string", "description": "Self-study slug from list_self_study, e.g. inference-engineering-fundamentals." } },
+        "required": ["slug"],
+        "additionalProperties": false
+      },
+      "annotations": { "readOnlyHint": true, "openWorldHint": false }
+    },
+    {
       "name": "search",
       "title": "Search the portfolio",
-      "description": "Keyword search over the profile, projects and experiments. Returns the best matches with a snippet and a link.",
+      "description": "Keyword search over the profile, projects, experiments, and self-study tracks. Returns the best matches with a snippet and a link.",
       "inputSchema": {
         "type": "object",
         "properties": {

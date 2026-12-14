@@ -69,7 +69,12 @@ fn writes_every_page_and_machine_readable_file() {
         assert!(out.join(path).exists(), "missing {path}");
     }
     let sitemap = read(&out, "sitemap.xml");
-    assert_eq!(sitemap.matches("<loc>").count(), 16);
+    assert_eq!(sitemap.matches("<loc>").count(), 18);
+    assert_eq!(site.self_study.len(), 2);
+    for s in &site.self_study {
+        assert!(read(&out, &format!("self-study/{}/index.html", s.slug)).contains(&s.title));
+        assert!(read(&out, &format!("self-study/{}.md", s.slug)).starts_with("# "));
+    }
 }
 
 #[test]
@@ -717,4 +722,69 @@ fn an_experiment_outside_a_group_folder_fails_the_build() {
     std::fs::remove_file(experiments.join("G001/group.toml")).unwrap();
     let headless = run(&copy, &dir.path().join("dist"), false);
     assert!(String::from_utf8_lossy(&headless.stderr).contains("every group folder needs one"));
+}
+
+#[test]
+fn self_study_tracks_render_across_home_pages_llms_and_search() {
+    let (_dir, out) = built();
+    let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
+    let slugs: Vec<&str> = site.self_study.iter().map(|s| s.slug.as_str()).collect();
+    assert_eq!(slugs, ["inference-engineering-fundamentals", "ai-ml-fundamentals"]);
+
+    let home = read(&out, "index.html").replace("&#x2f;", "/");
+    let at = |needle: &str| home.find(needle).unwrap_or_else(|| panic!("missing {needle}"));
+    assert!(at("<h2>Experiments</h2>") < at("<h2>Self-study</h2>"));
+    assert!(at("<h2>Self-study</h2>") < at("<h2>Experience</h2>"));
+    assert!(home.contains(r#"<a href="/#self-study">Self-study</a>"#));
+    assert!(home.contains("/self-study/inference-engineering-fundamentals/"));
+    assert!(home.contains("/self-study/ai-ml-fundamentals/"));
+    assert!(home.contains("https://github.com/mike-reese/inference-engineering-practice"));
+    assert!(home.contains("https://github.com/mike-reese/ai-ml-fundamentals-practice"));
+    for private in [
+        "github.com/mike-reese/inference-engineering-fundamentals",
+        "github.com/mike-reese/telos-ml-fundamentals",
+        "/home/mike/",
+    ] {
+        assert!(!home.contains(private), "home leaked {private}");
+    }
+
+    let llms = read(&out, "llms.txt");
+    assert!(llms.contains("## Self-study"));
+    assert!(llms.contains("/self-study/inference-engineering-fundamentals.md"));
+    assert!(llms.contains("/self-study/ai-ml-fundamentals.md"));
+
+    let full = read(&out, "llms-full.txt");
+    assert!(full.contains("FEVER v1.0 claim verification"));
+    assert!(full.contains("TensorRT-LLM 1.2.1"));
+    for private in [
+        "github.com/mike-reese/inference-engineering-fundamentals",
+        "github.com/mike-reese/telos-ml-fundamentals",
+        "/home/mike/",
+    ] {
+        assert!(!full.contains(private), "llms-full.txt leaked {private}");
+    }
+
+    let ie_page = read(&out, "self-study/inference-engineering-fundamentals/index.html").replace("&#x2f;", "/");
+    assert!(ie_page.contains(r#"<a href="/#self-study">Self-study</a>"#));
+    assert!(ie_page.contains("Next → <a href=\"https://mikereese.dev/self-study/ai-ml-fundamentals/\">"));
+
+    let hits = site_core::search::search(&site, "TensorRT-LLM", 5);
+    assert_eq!(hits[0].kind, "self_study");
+    assert_eq!(hits[0].id, "inference-engineering-fundamentals");
+}
+
+#[test]
+fn self_study_rejects_half_configured_repo_link() {
+    let (dir, copy) = copy_site();
+    let path = copy.join("content/self-study/ai-ml-fundamentals.md");
+    let text = std::fs::read_to_string(&path).unwrap();
+    let broken = text
+        .lines()
+        .filter(|line| !line.starts_with("repo_label ="))
+        .collect::<Vec<_>>()
+        .join("\n");
+    std::fs::write(&path, broken).unwrap();
+    let result = run(&copy, &dir.path().join("dist"), false);
+    assert!(!result.status.success());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("set both `repo_label` and `repo_url`, or neither"));
 }

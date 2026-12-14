@@ -62,6 +62,23 @@ pub fn llms_txt(site: &Site, spec: &ServerSpec) -> String {
             }
         }
     }
+    if !site.self_study.is_empty() {
+        s.push_str("\n## Self-study\n\n");
+        for entry in &site.self_study {
+            let repo = match (&entry.repo_label, &entry.repo_url) {
+                (Some(label), Some(url)) => format!(" · [{label}]({})", unmark(url)),
+                _ => String::new(),
+            };
+            s.push_str(&format!(
+                "- [{}]({}) ({} · {}{repo}): {}\n",
+                entry.title,
+                entry.markdown_url,
+                entry.period,
+                entry.status,
+                unmark(&entry.summary)
+            ));
+        }
+    }
     s.push_str("\n## Experience\n\n");
     for r in &p.experience {
         let when = match (&r.start, &r.end) {
@@ -132,6 +149,23 @@ pub fn llms_full(site: &Site, spec: &ServerSpec) -> String {
         s.push_str(&format!(
             "\n---\n\n# {}: {}\n\n{url}Condition: {} · Status: {} · {}\n\n{}\n",
             e.id, e.title, e.condition, e.status, e.date, body
+        ));
+    }
+    for entry in &site.self_study {
+        let repo = match (&entry.repo_label, &entry.repo_url) {
+            (Some(label), Some(url)) => format!(" · {label}: {}", unmark(url)),
+            _ => String::new(),
+        };
+        s.push_str(&format!(
+            "\n---\n\n# {}: {}\n\nURL: {}\n{} · {} · Focus: {} · Stack: {}{repo}\n\n{}\n",
+            entry.title,
+            entry.headline,
+            entry.url,
+            entry.period,
+            entry.status,
+            entry.focus,
+            entry.stack.join(", "),
+            entry.markdown
         ));
     }
     s

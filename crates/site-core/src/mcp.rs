@@ -221,13 +221,71 @@ async fn call_tool(name: &str, args: &Value, site: &Site, backend: &impl Backend
                 )),
             }
         }
+        "list_self_study" => {
+            let entries: Vec<Value> = site
+                .self_study
+                .iter()
+                .map(|s| {
+                    json!({
+                        "slug": s.slug,
+                        "title": s.title,
+                        "period": s.period,
+                        "status": s.status,
+                        "focus": s.focus,
+                        "stack": s.stack,
+                        "summary": s.summary,
+                        "repo_label": s.repo_label,
+                        "repo_url": s.repo_url,
+                        "url": s.url
+                    })
+                })
+                .collect();
+            tool_json(json!({"self_study": entries}))
+        }
+        "get_self_study" => {
+            let slug = args["slug"].as_str().unwrap_or_default().trim();
+            match site.self_study.iter().find(|s| s.slug.eq_ignore_ascii_case(slug)) {
+                Some(s) => tool_text(
+                    format!(
+                        "# {}\n\n{} · {} · {}\n\n{}",
+                        s.headline,
+                        s.period,
+                        s.status,
+                        s.stack.join(", "),
+                        s.markdown
+                    ),
+                    json!({
+                        "slug": s.slug,
+                        "title": s.title,
+                        "headline": s.headline,
+                        "period": s.period,
+                        "status": s.status,
+                        "focus": s.focus,
+                        "stack": s.stack,
+                        "summary": s.summary,
+                        "repo_label": s.repo_label,
+                        "repo_url": s.repo_url,
+                        "url": s.url,
+                        "markdown": s.markdown
+                    }),
+                ),
+                None => tool_error(format!(
+                    "No self-study entry `{slug}`. Known slugs: {}.",
+                    site.self_study
+                        .iter()
+                        .map(|s| s.slug.as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                )),
+            }
+        }
         "search" => {
             let query = args["query"].as_str().unwrap_or_default();
             let limit = args["limit"].as_u64().unwrap_or(5) as usize;
             let hits = search::search(site, query, limit);
             if hits.is_empty() {
                 return tool_text(
-                    format!("Nothing matched `{query}`. Try list_work or list_experiments."),
+                    format!("Nothing matched `{query}`. Try list_work, list_experiments, or list_self_study."),
                     json!({"results": []}),
                 );
             }
@@ -281,7 +339,7 @@ mod tests {
     use std::cell::RefCell;
 
     use super::*;
-    use crate::{Experiment, Files, Link, Profile, Project};
+    use crate::{Experiment, Files, Link, Profile, Project, StudyEntry};
 
     /// Stores contact requests in memory, and fails when told to.
     struct Memory {
@@ -358,6 +416,21 @@ mod tests {
                     data_url: None,
                 }],
             }],
+            self_study: vec![StudyEntry {
+                slug: "inference-engineering-fundamentals".into(),
+                title: "Inference engineering fundamentals".into(),
+                headline: "Serving generative models from request byte to GPU kernel".into(),
+                period: "2026-10 to 2026-11".into(),
+                status: "Active".into(),
+                focus: "Distributed serving, latency measurement, and control plane engineering".into(),
+                stack: vec!["TensorRT-LLM".into(), "PyTorch".into()],
+                summary: "Notebook curriculum and inspection reps on serving latency and batching.".into(),
+                repo_label: Some("Practice repo".into()),
+                repo_url: Some("https://github.com/mike-reese/inference-engineering-practice".into()),
+                url: "https://example.dev/self-study/inference-engineering-fundamentals/".into(),
+                markdown_url: "https://example.dev/self-study/inference-engineering-fundamentals.md".into(),
+                markdown: "## Method\n\nInspect request clocks and KV cache reservations.".into(),
+            }],
             resume: json!({"basics": {"name": "Mike Reese"}}),
             files: Files {
                 llms_txt: "https://example.dev/llms.txt".into(),
@@ -425,6 +498,7 @@ mod tests {
         let args = |name: &str| match name {
             "get_project" => json!({"slug": "compatibility-engine"}),
             "get_experiment" => json!({"id": "e022"}),
+            "get_self_study" => json!({"slug": "inference-engineering-fundamentals"}),
             "search" => json!({"query": "bloom filter"}),
             "contact_me" => {
                 json!({"company": "Hone", "opportunity": "Engineer", "reason": "Agents", "confidence": 80, "contact_email": "r@example.com"})
@@ -517,6 +591,20 @@ mod tests {
         );
         let found = tool(&m, "search", json!({"query": "Bloom filter", "limit": 3}));
         assert_eq!(found["structuredContent"]["results"][0]["id"], "compatibility-engine");
+        let missing_study = tool(&m, "get_self_study", json!({"slug": "nope"}));
+        assert_eq!(missing_study["isError"], true);
+        assert!(
+            missing_study["content"][0]["text"]
+                .as_str()
+                .unwrap()
+                .contains("inference-engineering-fundamentals")
+        );
+        let study_hit = tool(&m, "search", json!({"query": "TensorRT-LLM", "limit": 3}));
+        assert_eq!(
+            study_hit["structuredContent"]["results"][0]["id"],
+            "inference-engineering-fundamentals"
+        );
+        assert_eq!(study_hit["structuredContent"]["results"][0]["kind"], "self_study");
     }
 
     #[test]

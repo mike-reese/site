@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 use minijinja::{Environment, Value as Jv, path_loader};
 use serde_json::{Value, json};
-use site_core::{Experiment, ExperimentGroup, Files, Project, Site, server_spec};
+use site_core::{Experiment, ExperimentGroup, Files, Project, Site, StudyEntry, server_spec};
 
 use crate::content::Content;
 
@@ -122,6 +122,7 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
                 "work": site.work,
                 "current": site.current_work(),
                 "experiment_groups": site.experiment_groups,
+                "self_study": site.self_study,
                 // Only tags that some project uses become filters; a row with none is dropped.
                 "work_filters": content.profile.work.filters.iter().filter_map(|row| {
                     let tags: Vec<&String> = row.tags.iter().filter(|t| site.work.iter().any(|w| w.tags.contains(t))).collect();
@@ -248,6 +249,60 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
         sitemap.push(url.clone());
     }
 
+    for (i, (s, html)) in site.self_study.iter().zip(&bodies.self_study).enumerate() {
+        let meta = format!("{} · {} · {}", s.period, s.status, s.stack.join(", "));
+        let next = site
+            .self_study
+            .get(i + 1)
+            .map(|x| json!({"title": x.title, "url": x.url}));
+        let mut work_ld = json!({
+            "@type": "CreativeWork",
+            "name": s.title,
+            "headline": s.headline,
+            "description": markup::unmark(&s.summary),
+            "url": s.url,
+            "author": person,
+            "keywords": s.stack.join(", "),
+            "temporalCoverage": s.period,
+        });
+        if let Some(repo_url) = &s.repo_url {
+            work_ld["sameAs"] = json!(markup::unmark(repo_url));
+        }
+        write(
+            &format!("self-study/{}/index.html", s.slug),
+            &render(
+                "page.html",
+                page(json!({
+                    "title": format!("{} — {}", s.title, site.profile.name),
+                    "description": markup::unmark(&s.summary),
+                    "canonical": s.url,
+                    "markdown_url": s.markdown_url,
+                    "og_type": "article",
+                    "crumb": "Self-study",
+                    "crumb_url": "/#self-study",
+                    "heading": s.headline,
+                    "meta": meta,
+                    "role": s.focus,
+                    "body": html,
+                    "next": next,
+                    "jsonld": outputs::jsonld(work_ld),
+                })),
+            )?,
+        )?;
+        let repo_line = match (&s.repo_label, &s.repo_url) {
+            (Some(label), Some(url)) => format!(" · {label}: {}", markup::unmark(url)),
+            _ => String::new(),
+        };
+        write(
+            &format!("self-study/{}.md", s.slug),
+            &format!(
+                "# {}\n\n{} · Focus: {}{repo_line}\n\n{}\n",
+                s.headline, meta, s.focus, s.markdown
+            ),
+        )?;
+        sitemap.push(s.url.clone());
+    }
+
     write(
         "agents/index.html",
         &render(
@@ -295,6 +350,7 @@ struct Bodies {
     work: Vec<String>,
     experiments: Vec<Option<String>>,
     groups: Vec<Option<String>>,
+    self_study: Vec<String>,
 }
 
 /// Builds the `Site` that `data/site.json` and the MCP server share, plus each page's HTML body.
@@ -439,12 +495,35 @@ fn assemble(root: &Path, content: &Content, base: &str) -> Result<(Site, Bodies)
         });
     }
 
+    let mut self_study = Vec::new();
+    let mut self_study_html = Vec::new();
+    for s in &content.self_study {
+        let m = &s.meta;
+        self_study_html.push(markup::markdown_to_html(&s.body));
+        self_study.push(StudyEntry {
+            slug: s.slug.clone(),
+            title: m.title.clone(),
+            headline: m.headline.clone(),
+            period: m.period.clone(),
+            status: m.status.clone(),
+            focus: m.focus.clone(),
+            stack: m.stack.clone(),
+            summary: m.summary.clone(),
+            repo_label: m.repo_label.clone(),
+            repo_url: m.repo_url.clone(),
+            url: format!("{base}/self-study/{}/", s.slug),
+            markdown_url: format!("{base}/self-study/{}.md", s.slug),
+            markdown: markup::absolutize(&s.body, base),
+        });
+    }
+
     let mut site = Site {
         url: base.to_string(),
         profile: content.profile.profile.clone(),
         work,
         current_work: content.profile.work.current.clone(),
         experiment_groups,
+        self_study,
         resume: Value::Null,
         files,
     };
@@ -455,6 +534,7 @@ fn assemble(root: &Path, content: &Content, base: &str) -> Result<(Site, Bodies)
             work: work_html,
             experiments: experiment_html,
             groups: group_html,
+            self_study: self_study_html,
         },
     ))
 }

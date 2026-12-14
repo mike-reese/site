@@ -4,15 +4,15 @@ My personal site: a text-first portfolio that both people and AI agents can read
 
 ## What it serves
 
-- **Pages:** the home page, one page per project, one per experiment, and [For agents](/agents/).
+- **Pages:** the home page, one page per project, one per experiment, one per self-study track, and [For agents](/agents/).
 - **Files for agents:** `llms.txt`, `llms-full.txt`, a Markdown copy of every page (add `.md`), `resume.json` in JSON Resume format, JSON-LD in every page, and `data/site.json`.
-- **An MCP server at `/mcp`:** seven read-only tools, plus `contact_me`, which stores a recruiter's request in D1 and emails a notification to Mike. D1 retries failed notifications every five minutes. Every tool is defined once, in `mcp/server.json`.
+- **An MCP server at `/mcp`:** nine read-only tools, plus `contact_me`, which stores a recruiter's request in D1 and emails a notification to Mike. D1 retries failed notifications every five minutes. Every tool is defined once, in `mcp/server.json`.
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
-| `content/` | `profile.toml`, one Markdown file per project (`work/`), and one folder per experiment group (`experiments/<group>/`, with `group.toml` and one file per experiment) |
+| `content/` | `profile.toml`, one Markdown file per project (`work/`), one folder per experiment group (`experiments/<group>/`, with `group.toml` and one file per experiment), and one Markdown file per self-study track (`self-study/`) |
 | `data/experiments/` | Numbers exported from the experiment harness. Charts and tables are drawn from these. |
 | `mcp/server.json` | The MCP server's name, instructions and tool schemas |
 | `templates/`, `static/` | HTML templates and the stylesheet |

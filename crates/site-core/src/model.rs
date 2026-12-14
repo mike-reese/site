@@ -12,6 +12,9 @@ pub struct Site {
     pub current_work: Option<String>,
     /// Each group asks one causal question and holds the experiments that test it.
     pub experiment_groups: Vec<ExperimentGroup>,
+    /// Structured self-study curricula, notebook tracks, and practice logs.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub self_study: Vec<StudyEntry>,
     /// The résumé in JSON Resume format.
     pub resume: Value,
     pub files: Files,
@@ -86,6 +89,26 @@ pub struct Project {
     /// Infrastructure tags, such as AWS or Rust.
     #[serde(default)]
     pub tags: Vec<String>,
+    pub url: String,
+    pub markdown_url: String,
+    /// The write-up body in Markdown, with absolute links.
+    pub markdown: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StudyEntry {
+    pub slug: String,
+    pub title: String,
+    pub headline: String,
+    pub period: String,
+    pub status: String,
+    pub focus: String,
+    pub stack: Vec<String>,
+    pub summary: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repo_label: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub repo_url: Option<String>,
     pub url: String,
     pub markdown_url: String,
     /// The write-up body in Markdown, with absolute links.

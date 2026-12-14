@@ -105,6 +105,21 @@
   {% endfor %}
 </section>
 
+{% if self_study %}
+<section id="self-study">
+  <h2>Self-study</h2>
+  <ul class="list">
+  {% for s in self_study %}
+    <li>
+      <span class="t"><a href="{{ s.url }}">{{ s.title }}</a><span class="when">{{ s.period }} · {{ s.status }}</span></span>
+      <span class="d">{{ s.summary | c }}</span>
+      <span class="tags">{% for t in s.stack %}<span>{{ t }}</span>{% endfor %}{% if s.repo_url %}<a href="{{ s.repo_url | u }}">{{ s.repo_label or "Practice repo" }} →</a>{% endif %}</span>
+    </li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 <section>
   <h2>Experience</h2>
   <div class="rows">
