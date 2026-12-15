@@ -433,6 +433,7 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
     write("sitemap.xml", &outputs::sitemap(&sitemap))?;
     write("robots.txt", &outputs::robots(&site, options.noindex))?;
     copy_dir(&root.join("static"), &out.join("static"))?;
+    std::fs::copy(root.join("static/favicon.ico"), out.join("favicon.ico"))?;
     copy_dir(&root.join("data/experiments"), &out.join("data/experiments"))?;
     let demos_dir = root.join("demos");
     if demos_dir.is_dir() {

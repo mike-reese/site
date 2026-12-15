@@ -80,6 +80,7 @@ fn writes_every_page_and_machine_readable_file() {
         "404.html",
         "methodology/index.html",
         "robots.txt",
+        "favicon.ico",
         "static/style.css",
         "data/experiments/G001.json",
         "experiments/g001/index.html",
