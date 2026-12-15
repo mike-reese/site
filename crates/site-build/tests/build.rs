@@ -136,7 +136,11 @@ fn resume_and_structured_data_are_valid() {
     assert_eq!(resume["projects"].as_array().unwrap().len(), 8);
     assert_eq!(
         resume["basics"]["profiles"],
-        json!([{"network": "GitHub", "url": "https://github.com/mike-reese", "username": "mike-reese"}])
+        json!([
+            {"network": "GitHub", "url": "https://github.com/mike-reese", "username": "mike-reese"},
+            {"network": "LinkedIn", "url": "https://www.linkedin.com/in/mike-reese-4b2129188/", "username": "mike-reese-4b2129188"},
+            {"network": "X", "url": "https://x.com/MikeReeseX", "username": "MikeReeseX"}
+        ])
     );
     let home_html = read(&out, "index.html");
     let doc = Document::from(home_html.as_str());
@@ -181,7 +185,20 @@ fn resume_and_structured_data_are_valid() {
         (Some("https://schema.org"), Some("ProfilePage"))
     );
     assert_eq!(home["mainEntity"]["name"], "Mike Reese");
-    assert_eq!(home["mainEntity"]["sameAs"], json!(["https://github.com/mike-reese"]));
+    let profiles = [
+        "https://github.com/mike-reese",
+        "https://www.linkedin.com/in/mike-reese-4b2129188/",
+        "https://x.com/MikeReeseX",
+    ];
+    assert_eq!(home["mainEntity"]["sameAs"], json!(profiles));
+    assert_eq!(links(&doc, "footer .profiles a"), profiles);
+    for profile in profiles {
+        assert!(read(&out, "llms.txt").contains(profile));
+    }
+    assert!(doc.select("footer .profiles").text().contains("X @MikeReeseX"));
+    let methodology = read(&out, "methodology/index.html");
+    assert!(methodology.contains("LifeOS"));
+    assert!(!methodology.contains("Choose Greatness"));
     for page in ["experiments/e022-e023/index.html", "experiments/g001/index.html"] {
         let report = jsonld(&read(&out, page));
         assert_eq!(report["@type"], "Report");

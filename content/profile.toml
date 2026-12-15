@@ -23,6 +23,14 @@ location = "San Francisco, CA"
 label = "GitHub"
 url = "https://github.com/mike-reese"
 
+[[profile.links]]
+label = "LinkedIn"
+url = "https://www.linkedin.com/in/mike-reese-4b2129188/"
+
+[[profile.links]]
+label = "X"
+url = "https://x.com/MikeReeseX"
+
 [[profile.experience]]
 org = "Subconscious"
 role = "GTM Engineer, contract"
