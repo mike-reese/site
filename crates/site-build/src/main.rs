@@ -437,6 +437,12 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
     let demos_dir = root.join("demos");
     if demos_dir.is_dir() {
         copy_dir(&demos_dir, &out.join("demos"))?;
+        if demos_dir.join("ccv/index.html").is_file() {
+            write(
+                "_headers",
+                "/demos/ccv/\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n",
+            )?;
+        }
         let mut demo_slugs: Vec<String> = std::fs::read_dir(&demos_dir)?
             .filter_map(|e| e.ok())
             .filter_map(|entry| {

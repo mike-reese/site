@@ -961,6 +961,22 @@ fn demos_are_linked_copied_and_listed_in_sitemap() {
 }
 
 #[test]
+fn inference_replay_stays_self_contained_after_edge_delivery() {
+    let (_dir, out) = built();
+    let viewer = read(&out, "demos/ccv/index.html");
+    assert!(viewer.contains("connect-src 'none'"));
+    let headers = read(&out, "_headers");
+    let mut rules = headers.lines();
+    assert_eq!(rules.next(), Some("/demos/ccv/"));
+    let cache_control = rules.next().unwrap().trim().strip_prefix("Cache-Control: ").unwrap();
+    assert!(
+        cache_control
+            .split(',')
+            .any(|directive| directive.trim() == "no-transform")
+    );
+}
+
+#[test]
 fn equipment_pages_offer_the_storefront_and_the_matching_graph() {
     let (_dir, out) = built();
     for (slug, controls, scripts) in [
