@@ -1,0 +1,669 @@
+{
+  "checker": "everystate 0.4.1",
+  "model": "LocalCi.tla",
+  "model_sha256": "f8e3f9ecaf42c2f7f293efeaa36659b4d75277cd3fb62be6be8a3235b1200f6d",
+  "config": "SPECIFICATION Spec\nCHECK_DEADLOCK TRUE\nCONSTANT Broken = \"none\"\nINVARIANTS\n    V01_SingleRunningPerRepo\n    V02_ContinuousLandingJournal\n    V03_RestartRecoveryAndLeaseReclaim\n    V04_RootSignedExactEvidence\n    V05_GcPreservesLeasedTarget\n    V06_CanonicalSandboxCacheInvariance\n    V07_ReadOnlyDepIsolationNoBulkCopy\n    V08_PersistentRegistrySrcAndPeerTargetIsolation\n    V09_TargetKeyInvariantAcrossPolicyUpdates\n    V10_SmartGateRequiresPriorSamePolicyPass\n    V11_CarryForwardRequiresValidPriorAndMonotonicDeployKind\n",
+  "config_sha256": "9766485f2df16d573ffb1efe622cee0cc12f0cb8d527d23106118b2b619125e0",
+  "workers": 1,
+  "step_cache": "off",
+  "invariants": [
+    "V01_SingleRunningPerRepo",
+    "V02_ContinuousLandingJournal",
+    "V03_RestartRecoveryAndLeaseReclaim",
+    "V04_RootSignedExactEvidence",
+    "V05_GcPreservesLeasedTarget",
+    "V06_CanonicalSandboxCacheInvariance",
+    "V07_ReadOnlyDepIsolationNoBulkCopy",
+    "V08_PersistentRegistrySrcAndPeerTargetIsolation",
+    "V09_TargetKeyInvariantAcrossPolicyUpdates",
+    "V10_SmartGateRequiresPriorSamePolicyPass",
+    "V11_CarryForwardRequiresValidPriorAndMonotonicDeployKind"
+  ],
+  "baseline": {
+    "status": "ok",
+    "generated": 6053,
+    "distinct": 2011,
+    "queue": 0,
+    "depth": 15
+  },
+  "checks": [
+    {
+      "id": "V-01a",
+      "config": "SPECIFICATION Spec\nCHECK_DEADLOCK TRUE\nCONSTANT Broken = \"V-01a\"\nINVARIANTS\n    V01_SingleRunningPerRepo\n",
+      "result": {
+        "status": "invariant",
+        "name": "V01_SingleRunningPerRepo",
+        "generated": 44,
+        "distinct": 22,
+        "queue": 12,
+        "depth": 4,
+        "trace": [
+          {
+            "action": null,
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          },
+          {
+            "action": "LcRecordLanding",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 1], landed |-> [gtm |-> <<TRUE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"queued\", \"none\">>], attempt |-> [gtm |-> <<1, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          },
+          {
+            "action": "LcClaimLanded",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 1], landed |-> [gtm |-> <<TRUE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"running\", \"none\">>], attempt |-> [gtm |-> <<1, 0>>], gateMode |-> [gtm |-> <<\"full\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"restart\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> TRUE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          },
+          {
+            "action": "LcClaimReview",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 1], landed |-> [gtm |-> <<TRUE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"running\", \"none\">>], attempt |-> [gtm |-> <<1, 0>>], gateMode |-> [gtm |-> <<\"full\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"restart\", \"none\">>], reviewRunning |-> [gtm |-> TRUE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> TRUE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "V-02a",
+      "config": "SPECIFICATION Spec\nCHECK_DEADLOCK TRUE\nCONSTANT Broken = \"V-02a\"\nINVARIANTS\n    V02_ContinuousLandingJournal\n",
+      "result": {
+        "status": "invariant",
+        "name": "V02_ContinuousLandingJournal",
+        "generated": 4,
+        "distinct": 4,
+        "queue": 2,
+        "depth": 2,
+        "trace": [
+          {
+            "action": null,
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          },
+          {
+            "action": "LcRecordLanding",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 2], landed |-> [gtm |-> <<FALSE, TRUE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"queued\">>], attempt |-> [gtm |-> <<0, 1>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "V-03a",
+      "config": "SPECIFICATION Spec\nCHECK_DEADLOCK TRUE\nCONSTANT Broken = \"V-03a\"\nINVARIANTS\n    V03_RestartRecoveryAndLeaseReclaim\n",
+      "result": {
+        "status": "invariant",
+        "name": "V03_RestartRecoveryAndLeaseReclaim",
+        "generated": 15,
+        "distinct": 12,
+        "queue": 7,
+        "depth": 3,
+        "trace": [
+          {
+            "action": null,
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          },
+          {
+            "action": "LcClaimReview",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> TRUE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> TRUE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          },
+          {
+            "action": "LcCrashAndRestart",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> TRUE], online |-> TRUE, crashedUnreconciled |-> TRUE, leasedTarget |-> [gtm |-> TRUE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "V-04a",
+      "config": "SPECIFICATION Spec\nCHECK_DEADLOCK TRUE\nCONSTANT Broken = \"V-04a\"\nINVARIANTS\n    V04_RootSignedExactEvidence\n",
+      "result": {
+        "status": "invariant",
+        "name": "V04_RootSignedExactEvidence",
+        "generated": 13,
+        "distinct": 12,
+        "queue": 8,
+        "depth": 3,
+        "trace": [
+          {
+            "action": null,
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          },
+          {
+            "action": "LcRecordLanding",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 1], landed |-> [gtm |-> <<TRUE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"queued\", \"none\">>], attempt |-> [gtm |-> <<1, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          },
+          {
+            "action": "LcPromote",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 1], landed |-> [gtm |-> <<TRUE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"queued\", \"none\">>], attempt |-> [gtm |-> <<1, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"review_or_stale\"], promotedRev |-> [gtm |-> 1]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "V-04b",
+      "config": "SPECIFICATION Spec\nCHECK_DEADLOCK TRUE\nCONSTANT Broken = \"V-04b\"\nINVARIANTS\n    V04_RootSignedExactEvidence\n",
+      "result": {
+        "status": "invariant",
+        "name": "V04_RootSignedExactEvidence",
+        "generated": 94,
+        "distinct": 50,
+        "queue": 27,
+        "depth": 5,
+        "trace": [
+          {
+            "action": null,
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          },
+          {
+            "action": "LcRecordLanding",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 1], landed |-> [gtm |-> <<TRUE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"queued\", \"none\">>], attempt |-> [gtm |-> <<1, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          },
+          {
+            "action": "LcClaimLanded",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 1], landed |-> [gtm |-> <<TRUE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"running\", \"none\">>], attempt |-> [gtm |-> <<1, 0>>], gateMode |-> [gtm |-> <<\"full\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"restart\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> TRUE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          },
+          {
+            "action": "LcFinishLanded",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 1], landed |-> [gtm |-> <<TRUE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"passed\", \"none\">>], attempt |-> [gtm |-> <<1, 0>>], gateMode |-> [gtm |-> <<\"full\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"restart\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"exact_sealed\", \"none\">>], receiptSigner |-> [gtm |-> <<\"root\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          },
+          {
+            "action": "LcPromote",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 1], landed |-> [gtm |-> <<TRUE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"passed\", \"none\">>], attempt |-> [gtm |-> <<1, 0>>], gateMode |-> [gtm |-> <<\"full\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"restart\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"exact_sealed\", \"none\">>], receiptSigner |-> [gtm |-> <<\"root\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"digest_mismatch\"], promotedRev |-> [gtm |-> 1]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "V-05a",
+      "config": "SPECIFICATION Spec\nCHECK_DEADLOCK TRUE\nCONSTANT Broken = \"V-05a\"\nINVARIANTS\n    V05_GcPreservesLeasedTarget\n",
+      "result": {
+        "status": "invariant",
+        "name": "V05_GcPreservesLeasedTarget",
+        "generated": 18,
+        "distinct": 12,
+        "queue": 7,
+        "depth": 3,
+        "trace": [
+          {
+            "action": null,
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          },
+          {
+            "action": "LcClaimReview",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> TRUE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> TRUE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          },
+          {
+            "action": "LcGcPrune",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> TRUE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> TRUE], targetPresent |-> [gtm |-> FALSE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "V-06a",
+      "config": "SPECIFICATION Spec\nCHECK_DEADLOCK TRUE\nCONSTANT Broken = \"V-06a\"\nINVARIANTS\n    V06_CanonicalSandboxCacheInvariance\n",
+      "result": {
+        "status": "invariant",
+        "name": "V06_CanonicalSandboxCacheInvariance",
+        "generated": 7,
+        "distinct": 7,
+        "queue": 4,
+        "depth": 2,
+        "trace": [
+          {
+            "action": null,
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          },
+          {
+            "action": "SbMountAndStart",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 1, hostTarget |-> \"lock_only_target\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> TRUE, mountSrc |-> \"job1_src\", mountCargoHome |-> \"job1_cargo\", mountTarget |-> \"canonical_target\", envSccacheUds |-> \"canonical_uds\", depMode |-> \"ro_bind\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> TRUE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "V-06b",
+      "config": "SPECIFICATION Spec\nCHECK_DEADLOCK TRUE\nCONSTANT Broken = \"V-06b\"\nINVARIANTS\n    V06_CanonicalSandboxCacheInvariance\n",
+      "result": {
+        "status": "invariant",
+        "name": "V06_CanonicalSandboxCacheInvariance",
+        "generated": 7,
+        "distinct": 7,
+        "queue": 4,
+        "depth": 2,
+        "trace": [
+          {
+            "action": null,
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          },
+          {
+            "action": "SbMountAndStart",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 1, hostTarget |-> \"lock_only_target\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> TRUE, mountSrc |-> \"canonical_src\", mountCargoHome |-> \"canonical_cargo\", mountTarget |-> \"canonical_target\", envSccacheUds |-> \"job1_uds\", depMode |-> \"ro_bind\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> TRUE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "V-06c",
+      "config": "SPECIFICATION Spec\nCHECK_DEADLOCK TRUE\nCONSTANT Broken = \"V-06c\"\nINVARIANTS\n    V06_CanonicalSandboxCacheInvariance\n",
+      "result": {
+        "status": "invariant",
+        "name": "V06_CanonicalSandboxCacheInvariance",
+        "generated": 7,
+        "distinct": 7,
+        "queue": 4,
+        "depth": 2,
+        "trace": [
+          {
+            "action": null,
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          },
+          {
+            "action": "SbMountAndStart",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 1, hostTarget |-> \"lock_only_target\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> TRUE, mountSrc |-> \"canonical_src\", mountCargoHome |-> \"canonical_cargo\", mountTarget |-> \"t1\", envSccacheUds |-> \"canonical_uds\", depMode |-> \"ro_bind\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> TRUE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "V-07a",
+      "config": "SPECIFICATION Spec\nCHECK_DEADLOCK TRUE\nCONSTANT Broken = \"V-07a\"\nINVARIANTS\n    V07_ReadOnlyDepIsolationNoBulkCopy\n",
+      "result": {
+        "status": "invariant",
+        "name": "V07_ReadOnlyDepIsolationNoBulkCopy",
+        "generated": 7,
+        "distinct": 7,
+        "queue": 4,
+        "depth": 2,
+        "trace": [
+          {
+            "action": null,
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          },
+          {
+            "action": "SbMountAndStart",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 1, hostTarget |-> \"lock_only_target\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> TRUE, mountSrc |-> \"canonical_src\", mountCargoHome |-> \"canonical_cargo\", mountTarget |-> \"canonical_target\", envSccacheUds |-> \"canonical_uds\", depMode |-> \"rw_bind\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> TRUE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "V-07b",
+      "config": "SPECIFICATION Spec\nCHECK_DEADLOCK TRUE\nCONSTANT Broken = \"V-07b\"\nINVARIANTS\n    V07_ReadOnlyDepIsolationNoBulkCopy\n",
+      "result": {
+        "status": "invariant",
+        "name": "V07_ReadOnlyDepIsolationNoBulkCopy",
+        "generated": 7,
+        "distinct": 7,
+        "queue": 4,
+        "depth": 2,
+        "trace": [
+          {
+            "action": null,
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          },
+          {
+            "action": "SbMountAndStart",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 1, hostTarget |-> \"lock_only_target\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> TRUE, mountSrc |-> \"canonical_src\", mountCargoHome |-> \"canonical_cargo\", mountTarget |-> \"canonical_target\", envSccacheUds |-> \"canonical_uds\", depMode |-> \"bulk_copy\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> TRUE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "V-07c",
+      "config": "SPECIFICATION Spec\nCHECK_DEADLOCK TRUE\nCONSTANT Broken = \"V-07c\"\nINVARIANTS\n    V07_ReadOnlyDepIsolationNoBulkCopy\n",
+      "result": {
+        "status": "invariant",
+        "name": "V07_ReadOnlyDepIsolationNoBulkCopy",
+        "generated": 7,
+        "distinct": 7,
+        "queue": 4,
+        "depth": 2,
+        "trace": [
+          {
+            "action": null,
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          },
+          {
+            "action": "SbMountAndStart",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 1, hostTarget |-> \"lock_only_target\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> TRUE, mountSrc |-> \"canonical_src\", mountCargoHome |-> \"canonical_cargo\", mountTarget |-> \"canonical_target\", envSccacheUds |-> \"canonical_uds\", depMode |-> \"ro_bind\", exposedCreds |-> TRUE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> TRUE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "V-08a",
+      "config": "SPECIFICATION Spec\nCHECK_DEADLOCK TRUE\nCONSTANT Broken = \"V-08a\"\nINVARIANTS\n    V08_PersistentRegistrySrcAndPeerTargetIsolation\n",
+      "result": {
+        "status": "invariant",
+        "name": "V08_PersistentRegistrySrcAndPeerTargetIsolation",
+        "generated": 86,
+        "distinct": 55,
+        "queue": 29,
+        "depth": 5,
+        "trace": [
+          {
+            "action": null,
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          },
+          {
+            "action": "SbMountAndStart",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 1, hostTarget |-> \"lock_only_target\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> TRUE, mountSrc |-> \"canonical_src\", mountCargoHome |-> \"canonical_cargo\", mountTarget |-> \"canonical_target\", envSccacheUds |-> \"canonical_uds\", depMode |-> \"ro_bind\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          },
+          {
+            "action": "SbExecuteAndExit",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 2, activeJob |-> 1, hostTarget |-> \"lock_only_target\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"canonical_src\", mountCargoHome |-> \"canonical_cargo\", mountTarget |-> \"canonical_target\", envSccacheUds |-> \"canonical_uds\", depMode |-> \"ro_bind\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> TRUE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"canonical_src\", \"canonical_cargo\", \"canonical_target\", \"canonical_uds\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"lock_only_target\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          },
+          {
+            "action": "SbMountAndStart",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 2, activeJob |-> 2, hostTarget |-> \"lock_only_target\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> TRUE, mountSrc |-> \"canonical_src\", mountCargoHome |-> \"canonical_cargo\", mountTarget |-> \"canonical_target\", envSccacheUds |-> \"canonical_uds\", depMode |-> \"ro_bind\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> TRUE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"canonical_src\", \"canonical_cargo\", \"canonical_target\", \"canonical_uds\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"lock_only_target\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          },
+          {
+            "action": "SbExecuteAndExit",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 3, activeJob |-> 2, hostTarget |-> \"lock_only_target\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"canonical_src\", mountCargoHome |-> \"canonical_cargo\", mountTarget |-> \"canonical_target\", envSccacheUds |-> \"canonical_uds\", depMode |-> \"ro_bind\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> TRUE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"canonical_src\", \"canonical_cargo\", \"canonical_target\", \"canonical_uds\">>, secondCacheKey |-> <<\"canonical_src\", \"canonical_cargo\", \"canonical_target\", \"canonical_uds\">>, firstTargetDir |-> \"lock_only_target\", secondTargetDir |-> \"lock_only_target\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "V-08b",
+      "config": "SPECIFICATION Spec\nCHECK_DEADLOCK TRUE\nCONSTANT Broken = \"V-08b\"\nINVARIANTS\n    V08_PersistentRegistrySrcAndPeerTargetIsolation\n",
+      "result": {
+        "status": "invariant",
+        "name": "V08_PersistentRegistrySrcAndPeerTargetIsolation",
+        "generated": 7,
+        "distinct": 7,
+        "queue": 4,
+        "depth": 2,
+        "trace": [
+          {
+            "action": null,
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          },
+          {
+            "action": "SbMountAndStart",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 1, hostTarget |-> \"lock_only_target\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> TRUE, mountSrc |-> \"canonical_src\", mountCargoHome |-> \"canonical_cargo\", mountTarget |-> \"canonical_target\", envSccacheUds |-> \"canonical_uds\", depMode |-> \"ro_bind\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> TRUE, peerTargetVisible |-> TRUE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "V-09a",
+      "config": "SPECIFICATION Spec\nCHECK_DEADLOCK TRUE\nCONSTANT Broken = \"V-09a\"\nINVARIANTS\n    V09_TargetKeyInvariantAcrossPolicyUpdates\n",
+      "result": {
+        "status": "invariant",
+        "name": "V09_TargetKeyInvariantAcrossPolicyUpdates",
+        "generated": 90,
+        "distinct": 61,
+        "queue": 32,
+        "depth": 5,
+        "trace": [
+          {
+            "action": null,
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          },
+          {
+            "action": "SbMountAndStart",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 1, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> TRUE, mountSrc |-> \"canonical_src\", mountCargoHome |-> \"canonical_cargo\", mountTarget |-> \"canonical_target\", envSccacheUds |-> \"canonical_uds\", depMode |-> \"ro_bind\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> TRUE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          },
+          {
+            "action": "SbExecuteAndExit",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 2, activeJob |-> 1, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"canonical_src\", mountCargoHome |-> \"canonical_cargo\", mountTarget |-> \"canonical_target\", envSccacheUds |-> \"canonical_uds\", depMode |-> \"ro_bind\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> TRUE, registrySrcPersisted |-> TRUE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"canonical_src\", \"canonical_cargo\", \"canonical_target\", \"canonical_uds\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"t1\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          },
+          {
+            "action": "SbMountAndStart",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 2, activeJob |-> 2, hostTarget |-> \"t2\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> TRUE, mountSrc |-> \"canonical_src\", mountCargoHome |-> \"canonical_cargo\", mountTarget |-> \"canonical_target\", envSccacheUds |-> \"canonical_uds\", depMode |-> \"ro_bind\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> TRUE, registrySrcPersisted |-> TRUE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"canonical_src\", \"canonical_cargo\", \"canonical_target\", \"canonical_uds\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"t1\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"sandbox\""
+            }
+          },
+          {
+            "action": "SbExecuteAndExit",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 3, activeJob |-> 2, hostTarget |-> \"t2\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"canonical_src\", mountCargoHome |-> \"canonical_cargo\", mountTarget |-> \"canonical_target\", envSccacheUds |-> \"canonical_uds\", depMode |-> \"ro_bind\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> TRUE, registrySrcPersisted |-> TRUE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"canonical_src\", \"canonical_cargo\", \"canonical_target\", \"canonical_uds\">>, secondCacheKey |-> <<\"canonical_src\", \"canonical_cargo\", \"canonical_target\", \"canonical_uds\">>, firstTargetDir |-> \"t1\", secondTargetDir |-> \"t2\", secondUnpackSkipped |-> TRUE]",
+              "mode": "\"sandbox\""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "V-10a",
+      "config": "SPECIFICATION Spec\nCHECK_DEADLOCK TRUE\nCONSTANT Broken = \"V-10a\"\nINVARIANTS\n    V10_SmartGateRequiresPriorSamePolicyPass\n",
+      "result": {
+        "status": "invariant",
+        "name": "V10_SmartGateRequiresPriorSamePolicyPass",
+        "generated": 10,
+        "distinct": 9,
+        "queue": 5,
+        "depth": 3,
+        "trace": [
+          {
+            "action": null,
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          },
+          {
+            "action": "LcRecordLanding",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 1], landed |-> [gtm |-> <<TRUE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"queued\", \"none\">>], attempt |-> [gtm |-> <<1, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          },
+          {
+            "action": "LcClaimLanded",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 1], landed |-> [gtm |-> <<TRUE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"running\", \"none\">>], attempt |-> [gtm |-> <<1, 0>>], gateMode |-> [gtm |-> <<\"smart\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"restart\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> TRUE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "V-11a",
+      "config": "SPECIFICATION Spec\nCHECK_DEADLOCK TRUE\nCONSTANT Broken = \"V-11a\"\nINVARIANTS\n    V11_CarryForwardRequiresValidPriorAndMonotonicDeployKind\n",
+      "result": {
+        "status": "invariant",
+        "name": "V11_CarryForwardRequiresValidPriorAndMonotonicDeployKind",
+        "generated": 10,
+        "distinct": 9,
+        "queue": 5,
+        "depth": 3,
+        "trace": [
+          {
+            "action": null,
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 0], landed |-> [gtm |-> <<FALSE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"none\", \"none\">>], attempt |-> [gtm |-> <<0, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          },
+          {
+            "action": "LcRecordLanding",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 1], landed |-> [gtm |-> <<TRUE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"queued\", \"none\">>], attempt |-> [gtm |-> <<1, 0>>], gateMode |-> [gtm |-> <<\"none\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"none\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> FALSE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          },
+          {
+            "action": "LcClaimLanded",
+            "state": {
+              "lc": "[mainTip |-> [gtm |-> 1], landed |-> [gtm |-> <<TRUE, FALSE>>], landedPrior |-> [gtm |-> <<0, 0>>], jobState |-> [gtm |-> <<\"running\", \"none\">>], attempt |-> [gtm |-> <<1, 0>>], gateMode |-> [gtm |-> <<\"full\", \"none\">>], gatePolicyMatched |-> [gtm |-> <<FALSE, FALSE>>], deployRequired |-> [gtm |-> <<\"restart\", \"restart\">>], builtKind |-> [gtm |-> <<\"nothing\", \"none\">>], reviewRunning |-> [gtm |-> FALSE], online |-> TRUE, crashedUnreconciled |-> FALSE, leasedTarget |-> [gtm |-> TRUE], targetPresent |-> [gtm |-> TRUE], receipt |-> [gtm |-> <<\"none\", \"none\">>], receiptSigner |-> [gtm |-> <<\"none\", \"none\">>], receiptOverwritten |-> FALSE, promoted |-> [gtm |-> \"none\"], promotedRev |-> [gtm |-> 0]]",
+              "sb": "[nextJob |-> 1, activeJob |-> 0, hostTarget |-> \"t1\", depHasSymlink |-> FALSE, depHasCreds |-> TRUE, mounted |-> FALSE, mountSrc |-> \"none\", mountCargoHome |-> \"none\", mountTarget |-> \"none\", envSccacheUds |-> \"none\", depMode |-> \"none\", exposedCreds |-> FALSE, acceptedSymlink |-> FALSE, seedMutated |-> FALSE, pnpmDbSeedMutated |-> FALSE, registrySrcUnpacked |-> FALSE, registrySrcPersisted |-> FALSE, peerTargetVisible |-> FALSE, firstCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, secondCacheKey |-> <<\"none\", \"none\", \"none\", \"none\">>, firstTargetDir |-> \"none\", secondTargetDir |-> \"none\", secondUnpackSkipped |-> FALSE]",
+              "mode": "\"lifecycle\""
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

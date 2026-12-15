@@ -1,53 +1,78 @@
 +++
-title = "Experiment harness"
-headline = "Pre-registered, isolated Docker experiments on coding agents with published null results"
-org = "Independent research"
-period = "2026"
-role = "Sole author"
-stack = ["Python", "Docker", "SQLite", "LLM judges", "z3"]
-summary = "Built a pre-registered, container-isolated evaluation runner to test single-variable hypotheses on coding agents using mechanical checks, frozen LLM-judge rubrics, and Z3 proofs. Ran 21 experiments and 27 runs across 6 conditions and published honest null results whenever algebraic specs missed the preset quality margin."
-agentic = 0.6
+title = "Experiment harness for algebraic context"
+headline = "Could a coding agent check a design once and reuse the reasoning?"
+org = "Telos"
+period = "September 2026"
+role = "Independent research"
+stack = ["Python","Docker","SQLite","Codex CLI","Z3"]
+summary = "I built a harness to compare algebraic specifications with prose and no supplied design. Only one of 51 paired build stages reached the quality gain I’d predicted."
 order = 6
-tags = ["Containers", "Evals", "Python", "Skills"]
+tags = ["Evals","Python","Containers"]
 +++
 
 ## Problem
 
-Early at Amazon, Jeff Wilke told Jeff Bezos, "You have enough ideas to kill this company." Engineering with coding agents creates the same trap: it is easy to dream up twenty context or prompting techniques and ship them on gut feel. I needed a fast way to test whether an idea actually improves code quality over a control before wiring it into production systems. That requires isolated single-variable experiments, frozen decision rules, and honest reporting when a hypothesis fails.
+With [Telos](/work/telos/) I could put an earlier decision in front of an agent whenever it needed it. Every new agent still had to read that decision and reason through what it meant for the code.
+
+I wondered how much of that work I could do once. If I wrote down the relationships in the design as equations, could an agent check them with a solver and spend the rest of its time on the parts of the problem it hadn’t seen before?
 
 ## First principles
 
-- **Use machine-speed code generation to run disposable controlled tests.** Spin up clean scratch repositories, record full telemetry, and evaluate candidates rapidly instead of guessing on production code.
-- **Enforce pure single-variable signal.** Experiment arms may differ in exactly one configuration slot while everything else stays fixed. Manifests that change two variables at once are rejected before launch.
-- **Isolate the builder from the grader.** Each arm runs in its own Docker containers with private network namespaces and separate filesystems. The agent container writes the workspace read-write; after it exits, the grader container mounts the exact same directory read-only so it cannot mutate what it grades.
-- **Freeze claims and decision rules before running.** The hypothesis, prediction, falsifier, and pass threshold are locked in the manifest before the first run starts.
-- **Combine mechanical metrics with frozen qualitative rubrics.** Measure tests, lint, complexity, token cost, and Z3 proof obligations mechanically, then score architecture and readability with a judge locked to a fixed rubric across the entire experiment group.
+Take the question of whether two checks are the same. Does the order of their inputs matter? If it doesn’t, I can state that in English. I can also write a rule stating that swapping the inputs preserves the answer. Now a solver can look for a case where the rule breaks.
+
+That was the appeal of **algebraic context**. My prediction was that I’d get better code out of the agent in less time and with fewer tokens. Writing and checking a proof costs something too. I wanted to know whether I’d get that time back.
+
+<p><a class="button" href="/demos/algebra/">Try an algebraic design rule <span aria-hidden="true">→</span></a></p>
 
 ## Approach
 
-The runner lives in [mike-reese/telos-experiment-harness](https://github.com/mike-reese/telos-experiment-harness) and shares its versioned manifest and grading schemas with [mike-reese/telos-contracts](https://github.com/mike-reese/telos-contracts).
+<h3 id="harness">Holding the assignment fixed</h3>
 
-**Config-driven single-slot arms.** A manifest pins the test system and grading environment by repository and commit, and defines each arm by one configuration slot. The runner refuses any manifest whose arms differ in more than one slot.
+I built an [experiment harness in Python](https://github.com/mike-reese/telos-experiment-harness) to run Codex CLI in separate Docker containers. Each comparison used the same model and task. I changed the design information the agent started with.
 
-[![One experiment: the same seed in every arm, one configuration per arm, and arms that share no network, file or process](/static/img/harness-arms.png)](/static/img/harness-arms.png)
+I compared code without a supplied design, English design documents and algebraic specifications. In four conditions I also gave the agent proofs and the Z3 solver. I tested both building software over several stages and answering questions about software that already existed.
 
-**Isolated, dockerized arms.** Every arm executes in paired containers with no shared network, filesystem, or process space. Only container images that pass a conformance episode are permitted to launch.
+[![The experiment harness creates a separate workspace for each version of the assignment.](/static/img/harness-arms.png)](/static/img/harness-arms.png)
 
-[![One directory, two mounts: the agent's container writes the workspace, and the grader's container reads it read-only](/static/img/harness-mounts.png)](/static/img/harness-mounts.png)
+I recorded the tool calls, tokens, elapsed time and test results. A separate model graded a read-only copy of each submission against a fixed rubric. I kept the work and the judge’s reasoning together so I could investigate a grade.
 
-**Mechanical and rubric grading side by side.** Each run records build tokens, wall time, and Z3 obligation pass counts alongside mechanical checks (tests, lint, complexity) and a frozen seven-dimension LLM judge whose full report is retained. Every measurement lands in a version-controlled SQLite ledger, and a local observer renders per-stage deltas across arms.
+<h3 id="grader">A bad grade that turned out to be my fault</h3>
 
-[![E022 in the observer: the agent's build and the judge's review tracked separately per arm, with the score of each stage](/static/img/harness-e022-totals.jpg)](/static/img/harness-e022-totals.jpg)
+One agent explained what made two checks identical. It cited a file the judge said didn’t exist. I opened the agent’s workspace and found the file exactly where the agent said it was. I’d stripped the design directory out of the judge’s copy.
+
+<div class="comparison">
+<div><span>Agent’s workspace</span><code>docs/design/substrates/checks/CHARTER.md</code></div>
+<div><span>Grader’s first copy</span><code>docs/design/</code> was missing.</div>
+</div>
+
+I kept the design files in the judge’s copy, added a regression test and [marked both affected runs as excluded](https://github.com/mike-reese/site/blob/dec2534c15e2dea8419bd3f043f35481259245b5/data/experiments/G001.json#L11768-L11787). I reran both assignments. The judge could now verify the citation. It also had fresh answers to grade, so that rerun couldn’t isolate the effect of fixing the grader.
+
+[![The experiment viewer shows the agent’s work next to the judge’s assessment for each condition.](/static/img/harness-e022-totals.jpg)](/static/img/harness-e022-totals.jpg)
 
 ## Skills I taught myself
 
-- **Pre-registered experiment design.** Isolating single-variable causal effects inside noisy stochastic LLM runs.
-- **Structured LLM evaluation.** Writing weighted, categorical judge rubrics and locking them across multi-condition groups to prevent goalpost drift.
-- **Container isolation.** Orchestrating paired agent and read-only grader containers, egress rules, and conformance checks.
-- **SMT solving with Z3.** Testing whether mechanically checked algebraic specifications reduce downstream agent errors.
+I learned to write a prediction I couldn’t talk myself out of afterward. On the build tasks, the design had to improve the judge’s score by at least 0.10 on a zero-to-one scale at every scored stage.
+
+On the reading task I’d originally allowed a drop of 0.10 if the agent saved time and tokens. After I saw the runs I also tried requiring a gain of 0.10. You can [switch between the two rules](/demos/eval-lab/) and see what changed.
 
 ## Result
 
-Executed 21 pre-registered experiments and 27 runs across 6 conditions grouped by causal question. Algebraic specifications did not beat the preset quality margin over prose controls, and all null results are published openly under [Experiments](/#experiments) and [E022](/experiments/e022-e023/). Source code is public at [github.com/mike-reese/telos-experiment-harness](https://github.com/mike-reese/telos-experiment-harness) and [github.com/mike-reese/telos-contracts](https://github.com/mike-reese/telos-contracts).
+<h3 id="build-results">One stage out of 51 cleared the bar</h3>
 
-[![The observer's ledger for group G001: the configuration that differs between arms, and each experiment's scores and verdict](/static/img/harness-ledger.jpg)](/static/img/harness-ledger.jpg)
+I kept 14 runs across six conditions. Five tested builds. One tested whether agents could find and explain information in the code. The chart below covers the build stages that had a score for both the algebraic version and its control.
+
+<figure class="measure" id="stage-chart">
+<div class="measure-title">Stages with a quality gain of at least 0.10</div>
+<div class="buildrow"><a href="/experiments/e009-e010/#results">One instruction</a><span class="buildbar" aria-hidden="true"><span></span><span></span></span><span class="buildnum">0 of 2</span></div>
+<div class="buildrow"><a href="/experiments/e015-e017/#results">Five instructions</a><span class="buildbar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span class="buildnum">0 of 8</span></div>
+<div class="buildrow"><a href="/experiments/e018-e025/#results">Five with Z3</a><span class="buildbar" aria-hidden="true"><span></span><span></span><span></span><span class="reached"></span><span></span><span></span><span></span><span></span></span><span class="buildnum">1 of 8</span></div>
+<div class="buildrow"><a href="/experiments/e020-e026/#results">Seven goals with Z3</a><span class="buildbar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span class="buildnum">0 of 18</span></div>
+<div class="buildrow"><a href="/experiments/e024/#results">Existing code with Z3</a><span class="buildbar" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span class="buildnum">0 of 15</span></div>
+<figcaption>Each square represents one scored comparison to the same task without a supplied design. The single filled square gained 0.11. Stages in a build share code, so these are related observations. Select a row label for the full comparison.</figcaption>
+</figure>
+
+The agents sometimes used fewer tokens. **No build sustained the quality improvement I’d predicted.** On the reading task the algebraic version stayed within the original accuracy allowance on nine of ten questions. It missed the time requirement under either rule.
+
+I’d have been happy to find a way to take that work off every future agent’s plate. On the application I tested, I couldn’t justify making a proof part of every assignment.
+
+[See the six experiments and every comparison](/experiments/g001/#results) or [open the published run data](/data/experiments/G001.json).

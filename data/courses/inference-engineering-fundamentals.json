@@ -1,0 +1,311 @@
+{
+  "title": "Inference engineering",
+  "meta": "My curriculum · TensorRT-LLM, PyTorch and CUDA",
+  "intro": "When an agent paused between tokens, I could see the wait in my terminal. I wanted to see exactly what the hardware was doing at that instant. I built the inference command center so I could follow a single action from the API request through the model, down to the kernel running on my GPU.",
+  "demo": {
+    "url": "/demos/ccv/",
+    "label": "Open inference command center",
+    "caption": "Two sample traces · Choose a token and follow it through execution, architecture and hardware. Opens in a new tab.",
+    "image": {
+      "src": "/static/img/inference-local-replay.png",
+      "alt": "Open the inference command center with a replay of one request, its GPU timeline and kernel activity."
+    }
+  },
+  "other": {
+    "url": "/self-study/ai-ml-fundamentals/",
+    "title": "AI & ML fundamentals"
+  },
+  "groups": [
+    {
+      "name": "A — Measurement and the serving loop",
+      "lessons": [
+        {
+          "code": "I01",
+          "title": "The inference request, end to end",
+          "question": "What happens between sending a prompt and reading the last byte?",
+          "stage": "Worked through",
+          "notebooks": [
+            "I01_the_inference_request_end_to_end.ipynb"
+          ]
+        },
+        {
+          "code": "I02",
+          "title": "Latency, throughput and percentiles",
+          "question": "When did the user actually see the first token?",
+          "stage": "Worked through",
+          "notebooks": [
+            "I02_latency_throughput_and_percentiles.ipynb"
+          ]
+        },
+        {
+          "code": "I03",
+          "title": "Bottlenecks · compute against memory bandwidth",
+          "question": "Is the GPU waiting on memory or doing arithmetic?",
+          "stage": "Notebook drafted",
+          "notebooks": [
+            "I03_bottlenecks_compute_against_memory_bandwidth.ipynb"
+          ]
+        },
+        {
+          "code": "I04",
+          "title": "Batching and concurrency",
+          "question": "Which requests wait while a batch fills?",
+          "stage": "Notebook drafted",
+          "notebooks": [
+            "I04_batching_and_concurrency.ipynb"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B — Hardware and the software stack",
+      "lessons": [
+        {
+          "code": "I05",
+          "title": "GPU anatomy and memory accounting",
+          "question": "Where did the available GPU memory go?",
+          "stage": "Notebook drafted",
+          "notebooks": [
+            "I05_gpu_anatomy_and_memory_accounting.ipynb"
+          ]
+        },
+        {
+          "code": "I06",
+          "title": "Kernels, fusion and profiling",
+          "question": "Which kernels can run as one operation?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I07",
+          "title": "Model formats, engines and the stack",
+          "question": "How does the model get from a file into an engine?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I08",
+          "title": "Benchmarking honestly",
+          "question": "What has to stay fixed for two timing runs to be comparable?",
+          "stage": "Planned",
+          "notebooks": []
+        }
+      ]
+    },
+    {
+      "name": "C — Runtime techniques",
+      "lessons": [
+        {
+          "code": "I09",
+          "title": "Quantization for serving",
+          "question": "What does a smaller representation cost in answer quality?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I10",
+          "title": "Speculative decoding",
+          "question": "How many draft tokens does the model accept?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I35",
+          "title": "Reasoning traces · how they work and how to measure them",
+          "question": "How do I separate reasoning time from visible answer time?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I11",
+          "title": "The KV cache in production · prefix reuse, paging, tiers, long context",
+          "question": "When is a saved prefix worth keeping?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I12",
+          "title": "Model parallelism",
+          "question": "Where should the model split across GPUs?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I31",
+          "title": "Multi-head latent attention and context parallelism",
+          "question": "What state must the devices share as the context grows?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I13",
+          "title": "Disaggregated prefill and decode",
+          "question": "What happens if different machines handle prefill and decode?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I33",
+          "title": "The KV cache layer with Mooncake",
+          "question": "When is moving a cache cheaper than recomputing it?",
+          "stage": "Planned",
+          "notebooks": []
+        }
+      ]
+    },
+    {
+      "name": "D — The production control plane",
+      "lessons": [
+        {
+          "code": "I14",
+          "title": "Containers, dependencies and cold starts",
+          "question": "Which part of startup makes the first request wait?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I27",
+          "title": "Kubernetes for inference serving",
+          "question": "How does a new replica become ready to serve?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I15",
+          "title": "Autoscaling",
+          "question": "What should trigger another replica?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I16",
+          "title": "Routing, load balancing and queueing",
+          "question": "Which worker can answer this request soonest?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I34",
+          "title": "The routing layer with NVIDIA Dynamo",
+          "question": "What does a router need to know about each worker?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I17",
+          "title": "Global scheduling and capacity",
+          "question": "Why is a request queued while another cluster sits idle?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I18",
+          "title": "Reliability, failover and compliance",
+          "question": "What happens to an in-flight response when a worker disappears?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I19",
+          "title": "Deployment, testing and observability",
+          "question": "Would the new version have finished the same requests?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I20",
+          "title": "Clients, protocols and cost",
+          "question": "Which costs show up only at the client?",
+          "stage": "Planned",
+          "notebooks": []
+        }
+      ]
+    },
+    {
+      "name": "E — Modalities",
+      "lessons": [
+        {
+          "code": "I21",
+          "title": "Embeddings, vision-language inputs and variable-length batching",
+          "question": "What changes when a batch has images and text of different lengths?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I22",
+          "title": "Speech pipelines · ASR, TTS, streaming and the cascade",
+          "question": "When can a listener hear the first audio?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I23",
+          "title": "Image and video generation serving",
+          "question": "What determines the memory budget per frame?",
+          "stage": "Planned",
+          "notebooks": []
+        }
+      ]
+    },
+    {
+      "name": "Capstones and engine comparisons",
+      "lessons": [
+        {
+          "code": "I24",
+          "title": "Capstone · deploy, benchmark and publish",
+          "question": "Will the service meet its latency target under load?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I25",
+          "title": "Linear attention (KDA) against dot-product attention · KV cache and state memory across context lengths",
+          "question": "How much memory does each attention method add per token?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I26",
+          "title": "DeepInfer · its techniques against vLLM, SGLang and TensorRT-LLM",
+          "question": "Where do the engines spend time on the same workload?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I32",
+          "title": "Resin · a reusable engine core with model-specific runners, against vLLM's model integration",
+          "question": "How much code is specific to a model?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I28",
+          "title": "Capstone 2 · build an inference engine",
+          "question": "Can I implement the scheduler and the decode loop myself?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I29",
+          "title": "Capstone 3 · an inference API on industry engines, measured from the client to the GPU",
+          "question": "Can I trace one API request from the client into each engine?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "I30",
+          "title": "Capstone 4 · My own inference stack as an API, on one GPU and on an 8-GPU node with tensor parallelism",
+          "question": "What changes when I take the same service from one GPU to eight?",
+          "stage": "Planned",
+          "notebooks": []
+        }
+      ]
+    }
+  ],
+  "extras": [
+    "00_environment_check.ipynb",
+    "I01A-L1.ipynb",
+    "I01C-L1.ipynb",
+    "I01_service_infrastructure.ipynb"
+  ]
+}

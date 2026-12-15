@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block main %}
+<article class="doc method">
+<header class="doc-top">
+  <a class="back" href="/">← Mike Reese</a>
+  <p class="eyebrow">Methodology</p>
+  <h1>What would I do with a problem you haven’t figured out yet?</h1>
+  <p class="intro-line">That’s the question I wanted my résumé to answer. I’m looking for a job building AI products. Most of the work I’m proudest of started before anybody had written a job description for it.</p>
+</header>
+<div class="prose">
+  <p>I made a rough 80/20 decision. Spend 80% of the effort showing how I work when I have to figure out what to build, learn enough to do it, get a team moving and find out if the result was worth the trouble. Spend the other 20% making sure a hiring manager could find the evidence.</p>
+  <p>Here’s a quick test. If you came here from my résumé, do you remember why I invented a way to match heavy equipment to attachments?</p>
+  <details class="answer">
+    <summary>What we heard on the phone</summary>
+    <p>Four out of five sales calls started with “Will it fit my machine?” Often that was the only question keeping somebody from buying. If you remember that, you know why I was willing to rebuild an entire storefront to put a filter on it.</p>
+  </details>
+  <h2 id="how">How I decided what belonged on one page</h2>
+  <p>My first drafts got the order wrong. One led with a bug I fixed in an open source project. You could’ve told me exactly what I’d changed and still had no idea why I was using that software.</p>
+  <p>I went back to call notes, work orders, notebooks, code and weekly business reviews. I used Codex to help trace each decision to what I knew at the time and check my recollection against the numbers. At Attachments King, online revenue nearly doubled the month after launch. Total revenue fell. If I’d left out the word “online,” you’d have read a very different story.</p>
+  <p>I kept the decision and the result together on the résumé. On the site I tried to put you in my position. Can you tell which motor fits the loader? Which work would you hand to an agent before your account hits its limit? If my answer doesn’t make sense, you can change an input and see what happens.</p>
+  <div class="actions"><a class="button" href="/work/storefront-fitment-filter/#shop">Try the storefront</a><a class="button secondary" href="/demos/command-center/#workload">Plan a week</a></div>
+  <h2>What made a hiring manager stop and take a second look?</h2>
+  <p>I’d saved 81 engineering jobs. I asked Claude Fable to go through the descriptions and application forms, then find people who had actually read applications and written about one they remembered. I asked it to skip generic résumé advice and keep the reason the person stood out.</p>
+  <p>One I liked was <a href="https://tailwindcss.com/blog/from-900-to-1-how-we-hired-robin-malfait">Adam Wathan’s account of hiring Robin Malfait</a>. Robin explained the other ways he could have solved the problem and why he passed on them. That gave the team something to discuss.</p>
+  <h2 id="test">Could a stranger follow the story?</h2>
+  <p>Claude drafted a rubric from that research. I tried three layouts for each document and used <a href="https://www.nngroup.com/articles/layer-cake-pattern-scanning/">eye-tracking research on how people scan headings</a> to check them. Read just the headings and buttons. Can you still tell which example you want to open?</p>
+  <p>I wanted to use the width of the screen without making you hunt for the next line. <a href="https://journals.uc.edu/index.php/vl/article/view/5671">Dyson and Kipping found</a> that the line lengths people liked best and the ones they read fastest were different. I aimed for <a href="https://designsystem.digital.gov/components/typography/#measure-line-length">about 66 characters</a> in the longer passages, measured the lines in the browser and gave the demos the rest of the screen. The drawings sit outside the text.</p>
+  <p>I kept one résumé and one home page for all seven kinds of work. For each version and each sample job I gave two AI readers the job description and copies with my name and contact details removed. They recorded what they remembered from the first screen, read each page separately and then checked the linked work.</p>
+  <details id="rubric">
+    <summary>The four checks and fifteen questions</summary>
+    <p>First, check for mistakes, broken links, missing work eligibility or location details, and generic writing that could describe anybody.</p>
+    <h3>First look</h3>
+    <ol>
+      <li>Can you name the job I want, my city and one result?</li>
+      <li>Can you match my work to the job description?</li>
+      <li>What could I cut without losing the point?</li>
+    </ol>
+    <h3>Evidence</h3>
+    <ol start="4">
+      <li>Can you open the work and try it?</li>
+      <li>Who used it, and how often?</li>
+      <li>Which part was mine?</li>
+      <li>Compared with what, and over what period?</li>
+    </ol>
+    <h3>Judgment</h3>
+    <ol start="8">
+      <li>What alternative did I consider? What went wrong?</li>
+      <li>Can I explain why the mechanism works?</li>
+      <li>Where did I use AI and how did I check its work?</li>
+    </ol>
+    <h3>Motivation</h3>
+    <ol start="11">
+      <li>Could anybody else have written this?</li>
+      <li>Why this particular company?</li>
+      <li>Which problem did I pick up on my own, and where did it lead?</li>
+    </ol>
+    <h3>Follow-through</h3>
+    <ol start="14">
+      <li>Does the work hold up when you follow the links?</li>
+      <li>Did talking to somebody change what I built?</li>
+    </ol>
+    <p>Each reader wrote down the evidence before giving a score. Zero meant the page worked against me. One meant I’d made a claim. Two meant I’d shown it once. Three meant it was easy to find. Four meant the reader could tell somebody else about it.</p>
+    <p>When the scores differed by two points or more, each reader saw the other’s evidence and scored the item again. I averaged their scores. The weights were judgment calls. I left the question about a particular company for an actual conversation with that company.</p>
+  </details>
+  <p>I used Codex to help write the copy, build the demos and run those checks. Both readers used the same model in separate sessions. Their scores told me where to look more closely. Even <a href="https://interviewing.io/blog/are-recruiters-better-than-a-coin-flip-at-judging-resumes">human reviewers reading the same résumé</a> disagree quite a bit.</p>
+  <h2 id="measure">Does it get me more interviews?</h2>
+  <p>That’s the test I’ll run in Choose Greatness, the personal tracking tool I wrote. I’ll record which version went with each application, the role, how I applied and whether it led to a first conversation.</p>
+  <p>I’ll compare similar roles and keep referrals separate from direct applications. If I can’t make a fair comparison with the old version, this one will be my baseline.</p>
+  <p>That won’t tell me whether you opened this page. If you made it this far, <a href="mailto:{{ profile.email | u }}">I’d love to know what stuck with you</a>.</p>
+</div>
+</article>
+{% endblock %}

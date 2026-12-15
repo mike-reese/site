@@ -1,533 +1,136 @@
 {% extends "base.html" %}
-{% block body_attrs %} class="page-home" data-view="schematic" data-track="overview"{% endblock %}
-
-{% block ribbon_center %}
-<nav class="router-shell" id="trackRouter" aria-label="Role Track Power Router">
-  <span class="router-glider" id="routerGlider" aria-hidden="true"></span>
-  <button type="button" class="router-btn" data-track="overview" aria-pressed="true">Overview</button>
-  <button type="button" class="router-btn" data-track="agents" aria-pressed="false">Agents &amp; Evals</button>
-  <button type="button" class="router-btn" data-track="devprod" aria-pressed="false">DevProd &amp; CI</button>
-  <button type="button" class="router-btn" data-track="inference" aria-pressed="false">Inference &amp; GTM</button>
-</nav>
-{% endblock %}
-
-{% block ribbon_actions %}
-<button type="button" class="ctrl-btn" id="viewToggleBtn" aria-pressed="false" title="Toggle Spatial Schematic and Linear Monograph (Shortcut: L)">
-  <span id="viewToggleLabel">Editorial View</span>
-  <span class="ctrl-kbd">L</span>
-</button>
-<button type="button" class="ctrl-btn" id="audioToggleBtn" aria-pressed="false" title="Toggle opt-in watch-crown harmonic audio">
-  <span class="audio-bars" aria-hidden="true"><span></span><span></span><span></span></span>
-  <span id="audioToggleLabel">Audio: Off</span>
-</button>
-<button type="button" class="ctrl-btn" id="cmdOpenBtn" title="Open Command Palette">
-  <span class="mono">⌘K</span>
-</button>
-{% endblock %}
-
-{% block main_wrap %}
-<div class="subribbon" aria-label="Tracks and section navigation">
-  <div class="subribbon-inner">
-    <nav class="track-links" aria-label="Role tracks">
-      <span class="subribbon-label">Role tracks</span>
-      <a href="/tracks/agents/">Agents</a>
-      <a href="/tracks/fde/">FDE</a>
-      <a href="/tracks/devprod/">DevProd</a>
-      <a href="/tracks/gtm/">GTM</a>
-      <a href="/tracks/devrel/">DevRel</a>
-    </nav>
-    <nav class="site-nav" aria-label="Site">
-      <a href="/#work">Work</a>
-      <a href="/#experiments">Experiments</a>
-      <a href="/#self-study">Self-study</a>
-      <a href="/static/resume/Mike_Reese_Master_Resume.pdf">Résumé (PDF)</a>
-    </nav>
-  </div>
-</div>
-
-<main id="top" class="stage-wrap">
-  <!-- VIEWPORT 1: SPATIAL SCHEMATIC (58%) + MIDNIGHT-COBALT INSPECTOR (42%) -->
-  <section class="spatial-stage" id="spatialStage" aria-label="Interactive Systems Schematic and Atelier Inspector">
-    <div class="schematic-panel" id="schematicPanel">
-      <div class="schematic-backdrop" aria-hidden="true">
-        <svg class="grid-gradient-svg" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="homeGridChromaSweep" x1="0%" y1="12%" x2="100%" y2="88%">
-              <stop offset="0%" stop-color="#1848CA" />
-              <stop offset="38%" stop-color="#5E6778" />
-              <stop offset="72%" stop-color="#C80828" />
-              <stop offset="100%" stop-color="#F46A82" />
-            </linearGradient>
-
-            <radialGradient id="homeGridReadabilityRadial" cx="44%" cy="50%" r="64%">
-              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32" />
-              <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.44" />
-              <stop offset="80%" stop-color="#FFFFFF" stop-opacity="0.78" />
-              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.96" />
-            </radialGradient>
-
-            <linearGradient id="homeGridProseVeil" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.54" />
-              <stop offset="36%" stop-color="#FFFFFF" stop-opacity="0.42" />
-              <stop offset="72%" stop-color="#FFFFFF" stop-opacity="0.82" />
-              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1" />
-            </linearGradient>
-
-            <pattern id="homeMinorGrid" width="28" height="28" patternUnits="userSpaceOnUse">
-              <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#FFFFFF" stroke-width="0.75" stroke-opacity="0.13" />
-            </pattern>
-
-            <pattern id="homeMajorGrid" width="140" height="140" patternUnits="userSpaceOnUse">
-              <path d="M 140 0 L 0 0 0 140" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.21" />
-              <path d="M -3.5 0 H 3.5 M 0 -3.5 V 3.5 M 136.5 0 H 143.5 M 140 -3.5 V 3.5 M -3.5 140 H 3.5 M 0 136.5 V 143.5" fill="none" stroke="#FFFFFF" stroke-width="1.15" stroke-opacity="0.28" />
-            </pattern>
-
-            <mask id="homeGridLinesMask">
-              <rect width="100%" height="100%" fill="url(#homeMinorGrid)" />
-              <rect width="100%" height="100%" fill="url(#homeMajorGrid)" />
-            </mask>
-
-            <mask id="homeGridFadeMask">
-              <rect width="100%" height="100%" fill="url(#homeGridReadabilityRadial)" />
-            </mask>
-
-            <mask id="homeGridProseMask">
-              <rect width="100%" height="100%" fill="url(#homeGridProseVeil)" />
-            </mask>
-          </defs>
-
-          <g mask="url(#homeGridFadeMask)">
-            <g mask="url(#homeGridProseMask)">
-              <rect width="100%" height="100%" fill="url(#homeGridChromaSweep)" mask="url(#homeGridLinesMask)" />
-            </g>
-          </g>
-        </svg>
-
-        <figure class="study-watermark" aria-hidden="true">
-          <img src="/static/img/studies/michelangelo-ideal-head-scarlet.png" alt="" loading="eager" decoding="async">
-        </figure>
+{% block styles %}<link rel="stylesheet" href="/static/home-balance.css">{% endblock %}
+{% block main %}
+<div class="home">
+  <section class="intro" id="about" aria-labelledby="hello">
+    <div class="drawing" aria-hidden="true"><img src="/static/img/studies/michelangelo-ideal-head-scarlet.png" width="900" height="1100" fetchpriority="high" alt=""></div>
+    <div class="intro-copy">
+      <p class="eyebrow">Applied AI engineer &amp; two-time founder</p>
+      <h1 id="hello">“Will it fit my machine?”</h1>
+      <p class="location"><span>San Francisco, CA</span> <span>U.S. citizen</span> <span>Available on-site full time</span></p>
+      <p>I sold attachments for heavy equipment. At Attachments King, <strong>80% of our sales calls started with that question.</strong> Often it was the only thing keeping somebody from buying.</p>
+      <p>In our industry you called a dealer or emailed the manufacturer to find out. I wanted you to pick your machine once and shop the whole store for parts that fit. I invented a way to do it across brands.</p>
+      <p>In the first month after launch, <strong>online revenue rose 99% to $245,000.</strong> Then a competitor asked to buy the software.</p>
+      <div class="actions">
+        <a class="button" href="/work/storefront-fitment-filter/">See the technology I built <span aria-hidden="true">→</span></a>
+        <a class="button secondary" href="/work/compatibility-engine/">See how it works <span aria-hidden="true">→</span></a>
       </div>
-
-      <div class="dial-header">
-        <div class="dial-header-copy">
-          <div class="dial-eyebrow">
-            <span class="dial-eyebrow-rule"></span>
-            <span id="trackEyebrow">FULL ARCHITECTURE · ALL 7 CALIBERS ENERGIZED</span>
-          </div>
-          <h1 class="dial-h1">{{ profile.name }}: Systems &amp; AI Infrastructure</h1>
-          <p class="dial-lead" id="trackLead">
-            Verified Rust runtimes, TLA+ speculative merge trains, and preregistered Docker eval harnesses built end-to-end from bare-metal inference to $4.25M bootstrapped revenue.
-          </p>
-        </div>
-        <div class="kpi-strip" aria-live="polite">
-          <div class="kpi-cell">
-            <span class="kpi-val" id="kpiVal0">132.6 touches/hr</span>
-            <span class="kpi-label" id="kpiLbl0">$0-SaaS Outbound Velocity</span>
-          </div>
-          <div class="kpi-cell">
-            <span class="kpi-val" id="kpiVal1">79 TLA+ Models</span>
-            <span class="kpi-label" id="kpiLbl1">Formal Invariant Specs</span>
-          </div>
-          <div class="kpi-cell">
-            <span class="kpi-val" id="kpiVal2">$4.25M ARR</span>
-            <span class="kpi-label" id="kpiLbl2">Bootstrapped · Team of 5</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="schematic-canvas" id="schematicCanvas">
-        <svg class="schematic-svg" id="schematicSvg" aria-hidden="true">
-          <defs>
-            <linearGradient id="scarletSilkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#C80828" stop-opacity="0.15" />
-              <stop offset="55%" stop-color="#C80828" stop-opacity="0.95" />
-              <stop offset="100%" stop-color="#F46A82" stop-opacity="1" />
-            </linearGradient>
-            <filter id="silkGlow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="2.4" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-          <g id="wireLayer"></g>
-          <g id="conduitLayer"></g>
-        </svg>
-
-        <div class="schematic-col" data-lane="1">
-          <div class="col-heading">01 · Foundations</div>
-
-          <button type="button" class="node-plate" data-node="core" data-lane="1" aria-pressed="false">
-            <span class="node-port port-out"></span>
-            <div class="node-top">
-              <span class="node-index">CAL. 01</span>
-              <span class="node-tag">RUST · WAL</span>
-            </div>
-            <div class="node-title">Subconscious Rust Core</div>
-            <div class="node-metric">0.005ms WAL · 68 TLA+</div>
-          </button>
-
-          <button type="button" class="node-plate" data-node="graph" data-lane="1" aria-pressed="false">
-            <span class="node-port port-out"></span>
-            <div class="node-top">
-              <span class="node-index">CAL. 02</span>
-              <span class="node-tag">NEPTUNE</span>
-            </div>
-            <div class="node-title">Compatibility Graph</div>
-            <div class="node-metric">25M Graph Nodes · AWS Neptune</div>
-          </button>
-        </div>
-
-        <div class="schematic-col" data-lane="2">
-          <div class="col-heading">02 · Verification &amp; Agents</div>
-
-          <button type="button" class="node-plate is-active" data-node="ci" data-lane="2" aria-pressed="true">
-            <span class="node-port port-in"></span>
-            <span class="node-port port-out"></span>
-            <div class="node-top">
-              <span class="node-index">CAL. 03</span>
-              <span class="node-tag">TLA+ · CI</span>
-            </div>
-            <div class="node-title">Local CI &amp; Merge Train</div>
-            <div class="node-metric">Ed25519 · bwrap · 11 TLA+</div>
-          </button>
-
-          <button type="button" class="node-plate" data-node="harness" data-lane="2" aria-pressed="false">
-            <span class="node-port port-in"></span>
-            <span class="node-port port-out"></span>
-            <div class="node-top">
-              <span class="node-index">CAL. 04</span>
-              <span class="node-tag">EKS · FLEET</span>
-            </div>
-            <div class="node-title">Loop Harness &amp; Gas City</div>
-            <div class="node-metric">1B tok/day · 465 Merged Units</div>
-          </button>
-
-          <button type="button" class="node-plate" data-node="evals" data-lane="2" aria-pressed="false">
-            <span class="node-port port-in"></span>
-            <span class="node-port port-out"></span>
-            <div class="node-top">
-              <span class="node-index">CAL. 05</span>
-              <span class="node-tag">DOCKER EVAL</span>
-            </div>
-            <div class="node-title">Telos &amp; G001 Evals</div>
-            <div class="node-metric">21 Preregistered Exps · Honest Null</div>
-          </button>
-        </div>
-
-        <div class="schematic-col" data-lane="3">
-          <div class="col-heading">03 · Live Output &amp; Interfaces</div>
-
-          <button type="button" class="node-plate" data-node="gtm" data-lane="3" aria-pressed="false">
-            <span class="node-port port-in"></span>
-            <span class="node-port port-out"></span>
-            <div class="node-top">
-              <span class="node-index">CAL. 06</span>
-              <span class="node-tag">BLOOM · ARR</span>
-            </div>
-            <div class="node-title">$0-SaaS GTM &amp; $4.25M ARR</div>
-            <div class="node-metric">132.6 touches/hr · Bloom 1e-6</div>
-          </button>
-
-          <button type="button" class="node-plate" data-node="mcp" data-lane="3" aria-pressed="false">
-            <span class="node-port port-in"></span>
-            <span class="node-port port-out"></span>
-            <div class="node-top">
-              <span class="node-index">CAL. 07</span>
-              <span class="node-tag">TRT-LLM · MCP</span>
-            </div>
-            <div class="node-title">Inference &amp; Live MCP</div>
-            <div class="node-metric">TRT-LLM · 16 Agent Tools</div>
-          </button>
-        </div>
-      </div>
-
-      <div class="schematic-footer">
-        <div class="legend-row">
-          <span class="legend-item"><span class="legend-swatch sw-scarlet"></span> Active Silk Current</span>
-          <span class="legend-item"><span class="legend-swatch sw-cobalt"></span> Secondary Protocol Reference</span>
-        </div>
-        <span>Click any caliber to inspect live proof →</span>
-      </div>
-    </div>
-
-    <aside class="inspector" id="atelierInspector" aria-label="Midnight-Cobalt Atelier Inspector">
-      <div class="inspector-port" id="inspectorPort" aria-hidden="true">
-        <span class="port-ring"></span>
-      </div>
-
-      <div class="inspector-head">
-        <div class="inspector-meta-row">
-          <span class="caliber-stamp" id="inspectorCaliber">CALIBER 03 · VERIFICATION</span>
-          <span class="live-badge">
-            <span class="signal-jewel" aria-hidden="true"></span>
-            <span id="inspectorStatus">ED25519 SIGNED</span>
-          </span>
-        </div>
-        <div class="inspector-tabs" role="tablist" aria-label="Inspector Mode">
-          <button type="button" class="itab" id="tabProof" role="tab" aria-selected="true" aria-controls="panelProof">Live Proof Instrument</button>
-          <button type="button" class="itab" id="tabMcp" role="tab" aria-selected="false" aria-controls="panelMcp">MCP JSON-RPC Console</button>
-        </div>
-      </div>
-
-      <div class="inspector-body">
-        <div id="panelProof" role="tabpanel" aria-labelledby="tabProof" class="pane-fade">
-          <div id="proofInstrumentHost"></div>
-          <div class="enamel-card wave-card">
-            <div class="enamel-card-label">
-              <span id="waveTitle">DAMPED SILK TELEMETRY WAVEFORM</span>
-              <span class="enamel-cobalt" id="waveMeta">LERP 0.08 · LIVE</span>
-            </div>
-            <canvas id="silkWaveCanvas" class="silk-wave-canvas" width="480" height="86" aria-label="Damped telemetry silk waveform"></canvas>
-          </div>
-        </div>
-
-        <div id="panelMcp" role="tabpanel" aria-labelledby="tabMcp" data-mcp-console="inspector" hidden>
-          <div class="inst-header">
-            <h2 class="inst-title">Executable MCP Console</h2>
-            <p class="inst-sub">Live JSON-RPC 2.0 calls against <span class="mono enamel-cobalt">{{ files.mcp }}</span> (Cloudflare Worker WASM).</p>
-          </div>
-
-          <div class="enamel-card">
-            <div class="enamel-card-label">
-              <span>SELECT MCP TOOL</span>
-              <span class="enamel-cobalt">PROTOCOL 2025-11-25</span>
-            </div>
-            <div class="pill-row" data-mcp-pills>
-              <button type="button" class="dark-btn is-selected" data-mcp-tool="get_profile">get_profile</button>
-              <button type="button" class="dark-btn" data-mcp-tool="list_work">list_work</button>
-              <button type="button" class="dark-btn" data-mcp-tool="get_experiment">get_experiment</button>
-              <button type="button" class="dark-btn" data-mcp-tool="search">search</button>
-              <button type="button" class="dark-btn" data-mcp-tool="list_self_study">list_self_study</button>
-            </div>
-            <div class="mcp-dispatch-row">
-              <span class="mono mcp-hint" data-mcp-hint>tools/call → get_profile({})</span>
-              <button type="button" class="dark-btn btn-ruby" data-mcp-send>Send JSON-RPC</button>
-            </div>
-          </div>
-
-          <div class="enamel-card">
-            <div class="enamel-card-label">
-              <span class="mcp-resp-title">
-                <span class="signal-jewel" aria-hidden="true"></span>
-                <span>JSON-RPC 2.0 RESPONSE</span>
-              </span>
-              <span class="mono enamel-cobalt" data-mcp-status>READY · POST /mcp</span>
-            </div>
-            <pre class="json-out" data-mcp-output></pre>
-          </div>
-
-          <div class="mcp-footer-row">
-            <span class="mono mcp-hint">Connect Claude Code or Cursor directly:</span>
-            <button type="button" class="dark-btn" data-copy-text="claude mcp add --transport http mike-reese {{ files.mcp }}" data-copy-reset="Copy claude mcp add">Copy claude mcp add</button>
-          </div>
-        </div>
-      </div>
-    </aside>
-  </section>
-
-  <!-- TRY IN 60 SECONDS STRIP -->
-  <section class="try-strip" aria-label="Try in 60 seconds interactive demos">
-    <div class="try-strip-head">
-      <span class="section-kicker">Try in 60 seconds</span>
-      <span class="try-strip-note mono">Zero sign-in · Deterministic browser instruments</span>
-    </div>
-    <div class="try-grid">
-      <a class="try-card" href="/demos/inference/">
-        <span class="try-kicker">DEMO 01 · TRT-LLM</span>
-        <span class="try-title">Inference Roofline Lab</span>
-        <span class="try-desc">RTX 5060 Ti KV-cache first_fit allocation, prefill TTFT, and decode ITL.</span>
-      </a>
-      <a class="try-card" href="/demos/eval-lab/">
-        <span class="try-kicker">DEMO 02 · G001</span>
-        <span class="try-title">Preregistered Eval Lab</span>
-        <span class="try-desc">21 controlled Docker experiments and replicate noise-floor inspection.</span>
-      </a>
-      <a class="try-card" href="/demos/merge-train/">
-        <span class="try-kicker">DEMO 03 · TLA+</span>
-        <span class="try-title">Speculative Merge Train</span>
-        <span class="try-desc">O(log B) wave bisection and Ed25519 signed local CI deploy receipts.</span>
-      </a>
-      <a class="try-card" href="/work/storefront-fitment-filter/#bloom-demo">
-        <span class="try-kicker">DEMO 04 · 1e-6 FP</span>
-        <span class="try-title">Bloom Fitment Filter</span>
-        <span class="try-desc">Per-product bit-register probe behind the +99% storefront sales lift.</span>
-      </a>
     </div>
   </section>
-
-  <!-- EDITORIAL VIEW LINEAR INDEX (SHOWN WHEN VIEW = EDITORIAL) -->
-  <section class="editorial-stage" id="editorialStage" aria-label="Editorial Monograph View">
-    <div class="ed-header">
-      <div class="dial-eyebrow">
-        <span class="dial-eyebrow-rule"></span>
-        <span>EDITORIAL MONOGRAPH · LINEAR READING MODE</span>
-      </div>
-      <h2 class="dial-h1">{{ profile.name }}: Systems &amp; AI Infrastructure</h2>
-      <p class="dial-lead">
-        A calm linear index of all seven production calibers. Select any entry to reopen the spatial schematic and drive its live proof instrument.
-      </p>
-    </div>
-    <div class="ed-grid" id="editorialGrid"></div>
-  </section>
-
-  <!-- FULL LINEAR MONOGRAPH & SEMANTIC SECTIONS -->
-  <div class="monograph-wrap">
-    <section id="about" class="mono-section">
-      <h2>About</h2>
-      <p class="prose-lead">{{ profile.about | c }}</p>
-      <p class="links"><a href="mailto:{{ profile.email | u }}">{{ profile.email | c }}</a>{% for l in profile.links %}<a href="{{ l.url | u }}">{{ l.label }}</a>{% endfor %}<a href="/static/resume/Mike_Reese_Master_Resume.pdf">Résumé (PDF)</a></p>
-    </section>
-
-    {% if current %}
-    <section id="current" class="mono-section">
-      <h2>Current work</h2>
-      <div class="current">
-        <span class="t"><a href="{{ current.url }}">{{ current.title }}</a><span class="when">{{ current.period }}</span></span>
-        <span class="d">{{ current.headline | c }}</span>
-      </div>
-    </section>
-    {% endif %}
-
-    <section id="work" class="mono-section">
-      <h2>Selected work</h2>
-      {% if work_filters %}
-      <div class="filters" hidden>
-        {% for row in work_filters %}{% set last_row = loop.last %}
-        <div class="filter-row" role="group" aria-labelledby="filter-{{ loop.index }}">
-          <span class="filter-label" id="filter-{{ loop.index }}">{{ row.name }}</span>
-          <span class="chips">{% for t in row.tags %}<button type="button" class="chip" data-tag="{{ t | slug }}" aria-pressed="false">{{ t }}</button>{% endfor %}{% if last_row %}<button type="button" class="reset idle">Reset</button>{% endif %}</span>
-        </div>
-        {% endfor %}
-      </div>
-      <p class="sr-only" id="work-status" aria-live="polite"></p>
-      {% endif %}
-      <ul class="list">
-      {% for w in work %}
-        {% if w.group and (loop.first or loop.previtem.group != w.group) %}<li class="group" data-group="{{ w.group | slug }}">{{ w.group }}</li>{% endif %}
-        <li class="item{% if w.group %} grouped{% endif %}" data-group="{{ (w.group or "") | slug }}" data-tags="{% for t in w.tags %}{{ t | slug }}{% if not loop.last %} {% endif %}{% endfor %}">
-          <span class="t"><a href="{{ w.url }}">{{ w.title }}</a><span class="when">{{ w.period }}</span></span>
-          <span class="d">{{ w.summary | c }}</span>
-          {% if w.tags %}<span class="tags">{% for t in w.tags %}<span data-tag="{{ t | slug }}">{{ t }}</span>{% endfor %}</span>{% endif %}
-        </li>
-      {% endfor %}
-      </ul>
-      <script>
-      (() => {
-        const bar = document.querySelector("#work .filters");
-        if (!bar) return;
-        const items = [...document.querySelectorAll("#work .item")];
-        const groups = [...document.querySelectorAll("#work .group")];
-        const chips = [...bar.querySelectorAll(".chip")];
-        const reset = bar.querySelector(".reset");
-        const status = document.getElementById("work-status");
-        let active = null;
-
-        const show = (tag) => {
-          active = tag;
-          let shown = 0;
-          for (const li of items) {
-            const on = !tag || li.dataset.tags.split(" ").includes(tag);
-            li.hidden = !on;
-            shown += on;
-            for (const t of li.querySelectorAll(".tags [data-tag]")) t.classList.toggle("on", t.dataset.tag === tag);
-          }
-          for (const g of groups) g.hidden = !items.some((li) => !li.hidden && li.dataset.group === g.dataset.group);
-          for (const c of chips) c.setAttribute("aria-pressed", String(c.dataset.tag === tag));
-          reset.classList.toggle("idle", !tag);
-          const label = chips.find((c) => c.dataset.tag === tag)?.textContent;
-          status.textContent = tag ? `${shown} of ${items.length} projects use ${label}` : `All ${items.length} projects`;
-        };
-
-        bar.addEventListener("click", (e) => {
-          const button = e.target.closest("button");
-          if (!button) return;
-          const previous = chips.find((c) => c.dataset.tag === active);
-          show(button === reset || button.dataset.tag === active ? null : button.dataset.tag);
-          if (button === reset) previous?.focus();
-        });
-        bar.hidden = false;
-      })();
-      </script>
-    </section>
-
-    <section id="experiments" class="mono-section">
-      <h2>Experiments</h2>
-      {% for g in experiment_groups %}
-      <article class="exp-group" aria-labelledby="group-{{ g.id | slug }}">
-        <p class="group-id">{{ g.id }}</p>
-        <h3 class="question" id="group-{{ g.id | slug }}">{% if g.url %}<a href="{{ g.url }}">{{ g.question }}</a>{% else %}{{ g.question }}{% endif %}</h3>
-        <p class="hypothesis">Hypothesis: {{ g.hypothesis }}</p>
-        <ol class="exp-list">
-        {% for e in g.experiments %}
-          <li class="row"><span class="k">{{ e.id }}</span><span><span class="condition">{{ e.condition }}</span>{% if e.url %}<a href="{{ e.url }}">{{ e.title }}</a>{% else %}{{ e.title }}{% endif %}<span class="d">{{ e.summary }}</span></span></li>
-        {% endfor %}
-        </ol>
+  <nav class="directory" aria-label="Explore the work">
+    <a href="#agents">Coding agents</a>
+    <a href="#subconscious">GTM engineering</a>
+    <a href="#local-ci">Developer tools</a>
+    <a href="#experiments">AI research</a>
+    <a href="#self-study">Self-study</a>
+    <a href="#project-list">By technology ↓</a>
+  </nav>
+  <section class="chapter" id="work" aria-labelledby="king-h">
+    <div class="chapter-name"><p class="eyebrow">Founder</p><h2 id="king-h">Attachments King</h2><p class="time">2023 to 2026</p><p class="tools">Python, Amazon Neptune, Shopify Liquid, JavaScript, GraphQL, IndexedDB</p></div>
+    <div class="stories">
+      <article>
+        <h3>I invented a cross-brand fit checker for heavy equipment</h3>
+        <p>I’d seen CarParts.com solve this for cars. You pick the year, make and model and the site tells you what fits. I wanted that for a tractor.</p>
+        <p>Then I tried to do it. Which hydraulic system did you order with your tractor? Did you add a third function kit to run a grapple? Which mount did you order on the grapple? I could have the make and model of <em>both</em> pieces of equipment and still have no idea if they’d work together.</p>
+        <p>What I could count on was the physics. A motor that needs 32 gallons a minute won’t run properly on a circuit that delivers 23. I designed my own data structure to match the individual parts, then rebuilt the Shopify storefront so you could filter the entire catalog by what fit your machine.</p>
+        <p>I bootstrapped Attachments King to <strong>$4.21M in annual revenue</strong> in three years. I built the website and software myself, hired five people and trained them on it. The fulfillment team could see the machine on the order and check fit without calling the customer back.</p>
+        <div class="actions"><a class="more" href="/work/storefront-fitment-filter/">Why I had to rebuild Shopify’s front end <span aria-hidden="true">→</span></a><a href="/work/storefront-fitment-filter/#orders">See the fulfillment check</a></div>
       </article>
-      {% endfor %}
-    </section>
-
-    {% if self_study %}
-    <section id="self-study" class="mono-section">
-      <h2>Self-study</h2>
-      <ul class="list">
-      {% for s in self_study %}
-        <li>
-          <span class="t"><a href="{{ s.url }}">{{ s.title }}</a><span class="when">{{ s.period }} · {{ s.status }}</span></span>
-          <span class="d">{{ s.summary | c }}</span>
-          <span class="tags">{% for t in s.stack %}<span>{{ t }}</span>{% endfor %}{% if s.repo_url %}<a href="{{ s.repo_url | u }}">{{ s.repo_label or "Practice repo" }} →</a>{% endif %}</span>
-        </li>
-      {% endfor %}
-      </ul>
-    </section>
-    {% endif %}
-
-    <section id="experience" class="mono-section">
-      <h2>Experience</h2>
-      <div class="rows career-table">
-      {% for r in profile.experience %}
-        <div class="row career-row">
-          <span class="k dates">{% if r.start %}<span>{{ r.start | c }}</span>{% endif %}{% if r.end %}<span>to {{ r.end | c }}</span>{% elif r.start %}<span>to present</span>{% endif %}</span>
-          <span><b class="career-org">{{ r.org }}</b> · <span class="career-role">{{ r.role | c }}</span><span class="d"> {{ r.summary | c }}</span>{% if r.highlights %}<ul class="highlights">{% for h in r.highlights %}<li>{{ h | c }}</li>{% endfor %}</ul>{% endif %}</span>
-        </div>
-      {% endfor %}
-      </div>
-    </section>
-
-    <!-- PEAK-END MIDNIGHT-COBALT CLOSING BAND -->
-    <section class="closing-wrap" aria-label="Direct Contact and MCP Handshake">
-      <div class="closing-enamel">
-        <div>
-          <div class="closing-eyebrow">
-            <span class="signal-jewel" aria-hidden="true"></span>
-            <span class="mono">San Francisco · Systems, Agents &amp; AI Infrastructure</span>
-          </div>
-          <h3 class="closing-title">Inspect the instruments. Start a direct conversation.</h3>
-          <p class="closing-sub">
-            Reach out by email for role-specific architecture walkthroughs, or connect your coding agent directly to the live MCP endpoint to query every project, receipt, and experiment.
-          </p>
-        </div>
-
-        <div class="closing-actions">
-          <button type="button" class="action-pill" id="copyEmailBtn" data-copy-text="{{ profile.email | u }}" data-copy-reset="Copy">
-            <span>
-              <span class="action-pill-label">DIRECT EMAIL</span>
-              <span class="action-pill-val">{{ profile.email | u }}</span>
-            </span>
-            <span class="action-pill-state" id="copyEmailState" data-copy-state>Copy</span>
-          </button>
-
-          <button type="button" class="action-pill" id="copyMcpBtn" data-copy-text="claude mcp add --transport http mike-reese {{ files.mcp }}" data-copy-reset="Copy CLI">
-            <span>
-              <span class="action-pill-label">MCP HANDSHAKE</span>
-              <span class="action-pill-val">claude mcp add --transport http mike-reese {{ files.mcp }}</span>
-            </span>
-            <span class="action-pill-state" id="copyMcpState" data-copy-state>Copy CLI</span>
-          </button>
-        </div>
-      </div>
-    </section>
-  </div>
-</main>
+    </div>
+  </section>
+  <section class="chapter" id="matchpoint" aria-labelledby="match-h">
+    <div class="chapter-name"><p class="eyebrow">Founder</p><h2 id="match-h">Matchpoint Intelligence</h2><p class="time">Feb to Sep 2026</p><p class="tools">Python, Amazon Bedrock, AWS Step Functions, Neptune, Kubernetes, Codex, Claude Code</p></div>
+    <div class="stories">
+      <article>
+        <h3>The software became my second company</h3>
+        <p>The fit checker was free on my site. It generated no software revenue. I was using it to sell low-margin attachments. When a competitor asked to buy the technology outright, I realized I could sell it to the rest of the industry.</p>
+        <p>I started Matchpoint Intelligence and sold the software to companies I used to compete with.</p>
+        <p>A dealer could sell the same mulcher in three widths, with several motors and a choice of mounts. Why would I recalculate whether a hydraulic system could run that mulcher every time I found another machine with the same system?</p>
+        <p>I stored each answer once in Amazon Neptune. To tell you which mulcher to buy, I could just check whether the connections for mounting, power and lift were all there. That gave me <strong>13.99 million matches</strong> across 173 million possible pairs.</p>
+        <div class="actions"><a class="more" href="/work/compatibility-engine/">How the compatibility engine works <span aria-hidden="true">→</span></a><a href="/work/compatibility-engine/#self-healing">How corrections propagate</a></div>
+      </article>
+      <article id="agents">
+        <h3>Coordinating coding agents across 20 repositories</h3>
+        <p>My calculation worked for any dealer. The way I’d built the rest of the software assumed everybody used Shopify. Untangling it meant figuring out which parts I could change at the same time.</p>
+        <p>I wrote a Python scheduler to give Codex and Claude Code independent work and send each change to a fresh agent for review. By August 8 it had merged <strong>465 work orders</strong> into development, including improvements to the scheduler itself. I kept production releases under my control.</p>
+        <div class="actions"><a class="more" href="/work/loop-harness/">How I scheduled the migration <span aria-hidden="true">→</span></a><a href="/work/gas-city/">Running agents on Kubernetes</a></div>
+      </article>
+    </div>
+  </section>
+  <section class="chapter" id="subconscious" aria-labelledby="subc-h">
+    <div class="chapter-name"><p class="eyebrow">GTM engineer · Contract</p><h2 id="subc-h">Subconscious</h2><p class="time">Nov to Dec 2026 · Five weeks</p><p class="tools">Rust, SQL, SQLite, TypeScript, Preact, Three.js, llama.cpp, TLA+</p></div>
+    <div class="stories">
+      <article>
+        <h3>I built and ran go-to-market from scratch in five weeks</h3>
+        <p>Subconscious runs AI models for developers building long-running agents. When I joined, the team had an out-of-date Notion database, no way to track outreach and no go-to-market strategy. All I got was a Gmail account.</p>
+        <p>I designed a <a href="/work/subconscious-gtm/#flywheel">flywheel</a> around one question. What could we show the next developer that would answer an objection we heard on the last call?</p>
+        <p>I built the team’s first sales funnel to see where we were losing potential customers. In one <a href="/work/subconscious-gtm/#bottleneck">weekly review</a>, only three of the 374 companies we’d contacted moved into conversation. I narrowed the pitch to teams running coding agents overnight and offered to compare costs on one of their own jobs.</p>
+        <p>I built a local CRM in Rust and SQLite <strong>within 48 hours</strong>. I wrote connectors for Gmail and Google Meet to track each conversation. I used the emails and transcripts of recorded calls to qualify leads with a local model. When I set up Slack channels with prospects, I built a connector for those too.</p>
+        <p>I gave agents the prep work. I <a href="/work/subconscious-gtm/#capacity">tracked my time and their output</a> against each task I could delegate. In my final week I handled <a href="/work/subconscious-gtm/#leverage">2.48 times as much outreach per tracked hour</a> as the week before. I reached 362 people in <strong>445 attempts</strong>, beating a two-person goal of 400 on my own.</p>
+        <div class="actions"><a class="more" href="/work/subconscious-gtm/">How I ran the GTM Command Center <span aria-hidden="true">→</span></a><a href="/demos/command-center/">Try the Command Center</a></div>
+      </article>
+      <article id="local-ci">
+        <h3>My agents were finishing faster than I could merge their work</h3>
+        <p>Every time one agent merged a change to the Command Center, the others could end up rebasing and rebuilding the same Rust code. One branch spent almost 20 minutes going through two rounds of checks.</p>
+        <p>I built a local CI queue to combine compatible changes and validate the batch once. Then I went after the cost of the checks themselves. I got a suite of 65 formal models and 532 deliberately broken variants down from <strong>nearly seven minutes to five seconds</strong> on 16 cores.</p>
+        <div class="actions"><a class="more" href="/demos/merge-train/">Break a batch <span aria-hidden="true">→</span></a><a href="/work/local-ci/">How I built Local CI</a></div>
+      </article>
+    </div>
+  </section>
+  <section class="chapter" id="experiments" aria-labelledby="experiments-h">
+    <div class="chapter-name"><p class="eyebrow">Independent research</p><h2 id="experiments-h">Telos and the context behind a decision</h2><p class="time">Since August 2026</p><p class="tools">Python, Rust, Dolt, Docker, MCP, Z3, PyTorch, TensorRT-LLM</p></div>
+    <div class="stories">
+      <article id="telos">
+        <h3>Can we give agents an epistemic understanding of our work?</h3>
+        <p>The quickest way to get my fit checker in front of a customer at Attachments King was to build it into Shopify. At Matchpoint I was trying to sell it to dealers who didn’t use Shopify. An agent could give me the exact same implementation and be right for one company and wrong for the other.</p>
+        <p>What would it take for the agent to figure that out on its own? I built <a href="/work/telos/">Telos</a> to connect a system’s purpose, its current state and where I wanted to take it. I prototyped a <a href="/work/telos/#ontology">self-evolving ontology</a> so an agent could extend what the system knew, try different implementations in isolation and measure which one did the most for the business.</p>
+        <div class="actions"><a class="more" href="/work/telos/#principles">Why I thought this could work <span aria-hidden="true">→</span></a><a href="/demos/ontology/">Teach Telos a new rule</a></div>
+      </article>
+      <article id="algebraic-context">
+        <h3>Would algebraic context help an agent write better code?</h3>
+        <p>I kept paying for each new agent to reason through the same decisions. What if I wrote the design as rules they could check with a solver? I built an <a href="/work/experiment-harness/">experiment harness</a> in Python and Docker and ran six comparisons with Codex CLI.</p>
+        <p>Some agents used fewer tokens. Only <strong>one of 51 paired build stages</strong> reached the quality gain I’d predicted. Along the way I caught my grader penalizing an agent for citing a file I’d accidentally hidden from the judge. I fixed the grader and reran both affected tests.</p>
+        <div class="actions"><a class="more" href="/demos/algebra/">Test a design rule <span aria-hidden="true">→</span></a><a href="/experiments/g001/">Read all six comparisons</a></div>
+      </article>
+      </div></section>
+  <section id="self-study" class="chapter" aria-labelledby="study-title"><div class="chapter-name"><p class="eyebrow">Self-study</p><h2 id="study-title">Two courses I designed for myself</h2><p class="tools">Jupyter, Python, PyTorch, CUDA, TensorRT-LLM</p></div><div class="stories"><article id="study-first">
+        <h3>AI &amp; ML fundamentals</h3>
+        <p>Building Telos made me realize how much of the underlying architecture I didn’t understand. I wanted to build it right, so I went back to the fundamentals of machine learning and taught myself how a model works from the ground up. I gave Claude my Telos design, examples from its knowledge graph and the notebooks I’d worked through. I had it draft a syllabus and asked Codex to find the gaps.</p>
+        <p>I kept Claude on the left and Jupyter on the right. I’d draw or inspect the operation, predict what would change, write the code and run it. If I couldn’t explain the answer, we’d build another exercise. In eight days I went from resampling 16 observations to <a href="/self-study/ai-ml-fundamentals/#fever">comparing classifiers on 24,648 claims</a>.</p>
+        <div class="actions"><a href="/self-study/ai-ml-fundamentals/">My AI &amp; ML course →</a><a href="/demos/notebook/">Try a notebook exercise</a></div></article>
+      <article id="inference-course"><h3>Inference engineering</h3>
+      <p>I repeated the process with Philip Kiely’s <em>Inference Engineering</em>. When my agent stopped writing, I wanted to know what it was waiting on. I built a command center to trace an individual action from the request in my code through the model to the kernel running on my GPU.</p>
+        <div class="actions"><a class="more" href="/demos/ccv/">Open the inference command center <span aria-hidden="true">→</span></a><a class="button secondary" href="/self-study/inference-engineering-fundamentals/">My inference course →</a></div>
+      </article>
+    </div>
+  </section>
+  <details id="project-list" class="project-list">
+    <summary>Browse projects by technology</summary>
+    <div class="picker" hidden>
+      <label for="technology">Filter projects</label>
+      <select id="technology">
+        <option value="">All technologies</option>
+        {% for row in work_filters %}<optgroup label="{{ row.name }}">{% for tag in row.tags %}<option value="{{ tag|slug }}">{{ tag }}</option>{% endfor %}</optgroup>{% endfor %}
+      </select>
+      <span role="status"></span>
+    </div>
+    <ul>
+    {% for item in work %}<li data-tags="{% for tag in item.tags %}{{ tag|slug }} {% endfor %}"><a href="{{ item.url }}">{{ item.title }}</a><span>{{ item.stack|join(", ") }}</span></li>{% endfor %}
+    </ul>
+    <p class="eyebrow">Browse by topic</p>
+    <div class="topic-list"><a href="/tracks/agents/">Coding agents</a><a href="/tracks/devprod/">Release engineering</a><a href="/tracks/fde/">Equipment dealers</a><a href="/tracks/gtm/">Customer work</a><a href="/tracks/devrel/">Hands-on experiments</a></div>
+  </details>
+  <script defer src="/static/browse.js"></script>
+  <section class="chapter" id="current" aria-labelledby="now-h">
+    <div class="chapter-name"><p class="eyebrow">San Francisco</p><h2 id="now-h">What I’d like to do next</h2></div>
+    <div class="stories">
+      <article>
+        <p>I’ve spent most of the past year building on my own. I’d love to work in person with a team building tools for developers who use AI. I’m particularly interested in how you tell whether a change actually made an agent better at its job.</p>
+        <p>I live in San Francisco and I’m open to relocating for the right role.</p>
+        <div class="actions"><a class="button" href="mailto:{{ profile.email | u }}">Email me <span aria-hidden="true">↗</span></a><a href="/static/resume/Mike_Reese_Master_Resume.pdf">Read my résumé (PDF)</a></div>
+      </article>
+      <ul class="reading"><li><a href="/methodology/">How I designed this site and my résumé</a></li></ul>
+    </div>
+  </section>
+</div>
 {% endblock %}

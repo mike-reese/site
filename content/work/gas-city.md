@@ -1,44 +1,41 @@
 +++
 title = "Gas City on AWS"
-headline = "Running ~12 autonomous agent crews as autoscaling EKS infrastructure with 3 merged upstream Go PRs"
+headline = "Running a dozen crews of coding agents"
 org = "Matchpoint Intelligence"
 period = "2026"
-role = "Sole Developer"
-stack = ["Gas City", "Kubernetes (EKS)", "Karpenter", "AWS CDK", "Beads", "Dolt"]
-summary = "Hosted the Gas City multi-agent runtime natively on AWS EKS with Karpenter autoscaling, Dolt, and Beads across ~12 domain-scoped agent crews communicating over EventBridge. Diagnosed load-induced runtime failures from production logs and shipped 3 merged upstream Go PRs to gastownhall/gascity."
-agentic = 1.0
-order = 5
-group = "Software factories"
-tags = ["AWS", "Containers", "Python", "Graph data", "Skills"]
+role = "Founder"
+stack = ["Amazon EKS","Karpenter","Dolt","Go"]
+summary = "I used Gas City to coordinate agents working on different parts of Matchpoint. I contributed two fixes and a set of regression tests, all merged upstream."
+order = 4
+tags = ["AWS","Containers"]
 +++
 
 ## Problem
 
-Our entire platform ran as Infrastructure as Code in AWS. To let coding agents respond directly to live orchestration failures, runtime events, and downstream regressions, the factory needed to run inside AWS right next to production infrastructure rather than on a laptop. Running multi-agent crews as always-on cloud workloads also exposed durability, scaling, and session-cleanup edge cases in the underlying runtime.
+I needed to maintain the system that [matched equipment to attachments](/work/compatibility-engine/), the dealer portal and the tools that kept the catalog up to date. A problem in one could show up in another.
+
+I used [Gas City](https://github.com/gastownhall/gascity), an open source tool for coordinating coding agents. I ran about a dozen crews on AWS. Each had its own repositories and work queue. The crew that maintained the vehicle data could investigate a failed catalog update while another kept working on the portal.
 
 ## First principles
 
-- **Treat an agent crew like any other cloud workload.** Every crew needs process isolation, cluster scheduling, elastic autoscaling, and durable state.
-- **Deploy agents alongside the infrastructure they maintain.** Placing crews inside the same AWS event fabric removes manual copy-paste between runtime failures and code fixes.
-- **Scope one crew per business domain.** Each domain owns its repositories and specialized processes, communicating across domain boundaries over EventBridge whenever a downstream error requires an upstream fix.
+If a job failed because of a change upstream, I wanted it routed to the crew that could fix it. And once an agent picked it up, I wanted the job to stay assigned until the agent finished or stopped.
+
+<p><a class="button" href="/demos/agent-queue/#gas-city">Check who owns a job <span aria-hidden="true">→</span></a></p>
 
 ## Approach
 
-[Gas City](https://github.com/gastownhall/gascity) is an open-source Go SDK for multi-agent coding workflows where a mayor plans, worker agents build, a refinery merges, a witness and deacon monitor health, and work items live in Beads backed by Dolt. I rewrote the Gas City, Dolt, and Beads integrations to run natively on Kubernetes in AWS:
+I put the crews on Kubernetes with Amazon EKS. Karpenter added and removed machines as the workload changed. EventBridge could route a failed job to the right crew. Beads kept the assignment history in Dolt.
 
-- deployed one EKS cluster per environment with Karpenter provisioning and terminating nodes as agent crews scaled;
-- wrote AWS CDK stacks for networking, platform control, and cross-stack handoffs with least-privilege IAM roles per service account;
-- automated repository sync jobs and custom agent packs for roughly 12 domain-scoped "cities", including the vehicle graph and client platform;
-- wired cross-domain EventBridge routing so a failure in one domain could dispatch a work item to the owning upstream crew.
+Operating that system gave me a chance to contribute to the tools I was using.
 
-Running roughly 12 crews under real load exposed race conditions and telemetry gaps in the upstream Go runtime. I traced those failures in cluster logs and shipped 3 merged upstream Go PRs to [gastownhall/gascity](https://github.com/gastownhall/gascity), including [#2712](https://github.com/gastownhall/gascity/pull/2712) (preserving live session claims during orphan sweeps) and [#2668](https://github.com/gastownhall/gascity/pull/2668) (retaining Dolt error details in reaper escalations).
+- **Duplicate work.** A cleanup script could release a job that was still in progress. I [fixed the active session check](https://github.com/gastownhall/gascity/pull/2712) and added Go tests to make sure abandoned jobs still went back in the queue.
+- **Database failures.** Long SQL statements pushed the actual error out of the logs. I [changed what the logger kept](https://github.com/gastownhall/gascity/pull/2668) so I could see why the call failed.
+- **Closed work coming back.** An older export could overwrite newer records. I [documented the sequence](https://github.com/gastownhall/gascity/pull/2215#issuecomment-4464197181) and [added regression tests](https://github.com/gastownhall/gascity/pull/2215#pullrequestreview-4943767484). The Beads project fixed the underlying bug.
 
 ## Skills I taught myself
 
-- **Kubernetes on AWS.** Running production EKS clusters with Karpenter node autoscaling and IAM roles for service accounts.
-- **Cloud-native multi-agent runtimes.** Operating role hierarchies, Beads work queues, Dolt-backed state, and EventBridge domain routing in Kubernetes.
-- **Debugging Go agent runtimes in production.** Tracing session-claim races and reaper escalations from cluster logs and landing fixes upstream.
+I learned to turn a problem I’d observed in a live cluster into a small test a maintainer could run without access to my setup.
 
 ## Result
 
-Operated roughly 12 autonomous domain crews natively on AWS EKS with repositories, code changes, and deployments running inside AWS, and contributed 3 merged Go bug-fix PRs upstream to [gastownhall/gascity](https://github.com/gastownhall/gascity).
+Gas City merged both fixes and the regression tests. Each contribution started with a problem that got in the way of doing my own work.

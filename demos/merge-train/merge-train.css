@@ -1,0 +1,438 @@
+.lab {
+  width: min(100% - 40px, 61rem);
+  margin: clamp(2rem, 6vw, 4rem) auto;
+  color: var(--mr-ink-body);
+}
+
+.lab [hidden] {
+  display: none !important;
+}
+
+.lab h1 {
+  margin: 1.25rem 0 .85rem;
+  text-wrap: balance;
+}
+
+.lab .back {
+  display: inline-block;
+}
+
+.lab .intro,
+.lab #example,
+.lab .notes {
+  max-width: 43rem;
+}
+
+.lab .intro {
+  margin: 0 0 1.5rem;
+}
+
+.lab #simulator {
+  padding: clamp(.875rem, 3vw, 2rem);
+  background: var(--mr-surface-hi);
+  border-block: 1px solid var(--mr-rule);
+  font-size: var(--mr-size-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab .outcome h2 {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.lab .outcome p {
+  margin: .25rem 0 0;
+}
+
+.lab #counts {
+  color: var(--mr-ink);
+  font-weight: 600;
+}
+
+.lab .controls,
+.lab .presets,
+.lab .settings,
+.lab .settings label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.lab .controls {
+  gap: .75rem 1rem;
+  justify-content: space-between;
+  margin: 1.25rem 0 0;
+  border-top: 1px solid var(--mr-rule);
+  padding: 1rem 0;
+}
+
+.lab .presets {
+  gap: .25rem;
+}
+
+.lab .settings {
+  column-gap: 1rem;
+  row-gap: .5rem;
+}
+
+.lab .settings label {
+  gap: .5rem;
+}
+
+.lab button,
+.lab select,
+.lab summary {
+  color: var(--mr-ink);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.lab button,
+.lab select {
+  min-height: 44px;
+  max-width: 100%;
+  font-size: var(--mr-size-ui);
+  line-height: 1.25;
+  border: 1px solid var(--mr-rule-strong);
+  background-color: var(--mr-surface-hi);
+  border-radius: 2px;
+  padding: .45rem .7rem;
+}
+
+.lab button[aria-pressed="true"] {
+  background-color: var(--mr-ink);
+  border-color: var(--mr-ink);
+  color: var(--mr-surface-hi);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.lab button:hover,
+.lab select:hover {
+  border-color: var(--mr-ink);
+  outline: 1px solid var(--mr-ink);
+  outline-offset: -2px;
+}
+
+.lab :is(button, select, summary, a):focus-visible {
+  outline: 3px solid var(--mr-cobalt);
+  outline-offset: 3px;
+  position: relative;
+  z-index: 1;
+}
+
+.lab .schedule {
+  container-type: inline-size;
+}
+
+.lab #choose,
+.lab .legend {
+  margin: 0 0 .625rem;
+  color: var(--mr-ink-body);
+}
+
+.lab .legend {
+  margin: 1rem 0 0;
+  max-width: 47rem;
+}
+
+.lab .commit-row,
+.lab #rounds li {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: .5rem;
+}
+
+.lab .row-name {
+  color: var(--mr-slate);
+  font-size: .84rem;
+  font-weight: 500;
+}
+
+.lab #commits,
+.lab .tests {
+  display: grid;
+  grid-template-columns: repeat(var(--size), minmax(0, 1fr));
+  gap: .3rem;
+}
+
+.lab #commits button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .2rem;
+  min-width: 0;
+  padding: .35rem .125rem;
+}
+
+.lab #commits button[aria-pressed="true"],
+.lab .evicted,
+.lab mark {
+  background-color: var(--mr-scarlet-deep);
+  border-color: var(--mr-scarlet-deep);
+  color: var(--mr-surface-hi);
+  text-decoration: none;
+}
+
+.lab #commits span {
+  font-size: .79rem;
+}
+
+.lab #rounds {
+  list-style: none;
+  margin: .875rem 0 0;
+  padding: 0;
+}
+
+.lab #rounds li {
+  margin: 0;
+  padding: .2rem 0;
+}
+
+.lab .test {
+  display: grid;
+  grid-row: 1;
+  align-items: center;
+  text-align: center;
+  min-height: 2rem;
+  padding: .25rem .12rem;
+  font-size: .85rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.lab .passed {
+  background-color: var(--mr-surface);
+  color: var(--mr-ink-body);
+}
+
+.lab .failed {
+  background-color: var(--mr-scarlet-mist);
+  color: var(--mr-scarlet-deep);
+}
+
+.lab .notes {
+  margin: 1.5rem 0 0;
+}
+
+.lab .notes h2 {
+  margin: 2.25rem 0 .75rem;
+}
+
+.lab .notes p {
+  margin: 0 0 1.25rem;
+}
+
+.lab details {
+  border-top: 1px solid var(--mr-rule);
+}
+
+.lab details:last-child {
+  border-bottom: 1px solid var(--mr-rule);
+}
+
+.lab summary {
+  padding: .95rem 0;
+  font-weight: 600;
+  min-height: 44px;
+}
+
+.lab summary::marker {
+  color: var(--mr-cobalt);
+}
+
+.lab summary:hover {
+  color: var(--mr-cobalt);
+}
+
+.lab details p,
+.lab details dl,
+.lab #trace {
+  font-size: var(--mr-size-ui);
+}
+
+.lab code {
+  font-family: var(--mr-font-mono);
+  font-size: .85rem;
+  overflow-wrap: anywhere;
+}
+
+.lab dt {
+  font-weight: 600;
+}
+
+.lab dd {
+  margin: .125rem 0 .75rem;
+}
+
+.lab mark {
+  padding: .075rem;
+}
+
+.lab .mismatch {
+  color: var(--mr-scarlet-deep);
+}
+
+.lab .actions {
+  margin: -.5rem 0 1.25rem;
+}
+
+.lab #trace label {
+  display: block;
+  margin-bottom: .4rem;
+}
+
+.lab #variant {
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.lab #states {
+  padding-left: 1.75rem;
+  margin: 0 0 1rem;
+}
+
+.lab #states li {
+  margin: 0;
+  padding: .65rem 0;
+  border-top: 1px solid var(--mr-rule);
+}
+
+.lab #states code {
+  display: block;
+  white-space: pre-wrap;
+}
+
+.lab #states code:first-child {
+  margin-bottom: .25rem;
+  font-weight: 600;
+}
+
+.lab #states li:last-child code:first-child {
+  color: var(--mr-scarlet-deep);
+}
+
+@container (max-width: 50rem) {
+  .lab .large #commits {
+    grid-template-columns: repeat(auto-fit, minmax(3.25rem, 1fr));
+  }
+
+  .lab .large .tests {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .lab .large .test {
+    flex: 0 1 auto;
+    padding-inline: .5rem;
+  }
+}
+
+@container (max-width: 36rem) {
+  .lab .commit-row {
+    display: block;
+  }
+
+  .lab .commit-row .row-name {
+    display: none;
+  }
+
+  .lab .schedule #commits {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .lab #rounds li {
+    grid-template-columns: 3.9rem minmax(0, 1fr);
+    gap: .3rem;
+  }
+
+  .lab .tests {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .lab .schedule .test {
+    flex: 0 1 auto;
+    padding-inline: .5rem;
+  }
+}
+
+@media (max-width: 38rem) {
+  .lab {
+    width: min(100% - 32px, 61rem);
+  }
+
+  .lab .presets {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr 1fr;
+    gap: .4rem;
+  }
+
+  .lab .presets button {
+    padding-inline: .25rem;
+  }
+
+  .lab .settings {
+    gap: .5rem;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .lab .settings label {
+    font-size: .875rem;
+    gap: .35rem;
+  }
+
+  .lab .settings select {
+    padding-inline: .35rem;
+  }
+
+  .lab select {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 24rem) {
+  .lab .settings label {
+    display: grid;
+    flex: 1;
+    row-gap: .3rem;
+  }
+}
+
+@media print {
+  .lab {
+    width: 100%;
+    margin: 0;
+    color: black;
+  }
+
+  .lab .back,
+  .lab .controls,
+  .lab #choose,
+  .lab .actions {
+    display: none;
+  }
+
+  .lab #simulator {
+    padding: 1rem 0;
+    break-inside: avoid;
+  }
+
+  .lab :is(.test, #commits button, mark) {
+    color: black !important;
+    border: 1px solid black;
+  }
+
+  .lab summary,
+  .lab #states li {
+    break-inside: avoid;
+  }
+
+  .lab :is(h1, h2, summary) {
+    break-after: avoid;
+  }
+}

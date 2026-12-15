@@ -1,5 +1,5 @@
 //! `site-build dev`: builds with localhost links, runs the Worker locally with `wrangler dev`,
-//! and rebuilds whenever a file under content/, templates/, static/, data/ or mcp/ changes.
+//! and rebuilds whenever a file under content/, templates/, static/, demos/, data/ or mcp/ changes.
 
 use std::path::Path;
 use std::process::{Command, Stdio};
@@ -11,7 +11,7 @@ use notify::{EventKind, RecursiveMode, Watcher};
 
 use crate::{Options, build};
 
-const WATCHED: [&str; 5] = ["content", "templates", "static", "data", "mcp"];
+const WATCHED: [&str; 6] = ["content", "templates", "static", "demos", "data", "mcp"];
 
 pub fn run(root: &Path, port: u16) -> Result<()> {
     let url = format!("http://localhost:{port}");

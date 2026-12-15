@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teach Telos a new rule | Mike Reese</title>
+<meta name="description" content="Replay a proposal from my second prototype. See what the agent read, why the change stopped and how the next decision depends on what the system knows.">
+<link rel="stylesheet" href="/static/brand/tokens.css">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="ontology.css">
+</head>
+<body>
+<main id="main" class="lab onto">
+<a class="back" href="/work/telos/#ontology">← How I built Telos</a>
+<h1>Can an agent teach the next one?</h1>
+<p class="on-lead">I asked an agent to add a rule for defining new types of knowledge in Telos. If it got that rule wrong, every agent after it could record a decision without explaining why.</p>
+<div class="on-bar"><div class="on-tabs" role="group" aria-label="Replay stage"><button id="original" aria-pressed="true">1 · Replay the proposal</button><button id="repair" aria-pressed="false">2 · Repair the rule</button><button id="choose" aria-pressed="false">3 · Use it on a task</button></div><button id="on-reset">Reset</button></div>
+<section class="on-panes" aria-label="Ontology workbench">
+<div class="on-graph">
+<div class="on-caption"><span id="basis">September 9 · Recorded</span><span id="on-count">2 nodes · 0 edges</span></div>
+<div id="graph"></div>
+<p id="on-note"></p>
+</div>
+<div id="on-instructions"></div>
+</section>
+<section class="on-tests" id="on-tests" aria-label="Independent checks"></section>
+<div class="on-action"><p id="on-result" role="status"></p><button id="on-next">Try a repair →</button></div>
+<details class="on-source"><summary>What actually happened in the second prototype?</summary>
+<p>On September 9, 2026, I approved a node-only request. Telos saved the new ontology and read it back. Its index was empty because that was exactly what I’d asked for. When I tried to add the Definition, Context and Action passed. Effect failed. That proposal never entered the accepted graph.</p>
+<p>In a separate comparison with my reference, the proposal met 16 of 42 requirements. It missed 15. Eleven more depended on missing information. Two gaps mattered here. The index left out its founding rule, and a future definition could omit its purpose, how it worked, the rules for creating an instance and the reasons for those rules.</p>
+<p>On September 10 the replay described the correct relationship under a different ID than my evaluator expected. It stopped with review pending. I kept the original state. The repair here models a possible outcome on a separate branch. The final exercise uses a task I designed for an independent test. Everything runs in this tab.</p>
+<div class="actions"><a class="button secondary" href="/demos/telos/">Test a release decision →</a><a href="/work/telos/#context-layer">See the original diagrams</a></div></details>
+<noscript><p>The replay needs JavaScript. The recorded results and diagrams are available on <a href="/work/telos/">the Telos page</a>.</p></noscript>
+</main><script src="ontology.js"></script>
+</body></html>

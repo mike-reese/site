@@ -1,0 +1,91 @@
+#desk .cc-signals{min-width:0;overflow-wrap:anywhere}
+#desk .cc-signals :is(h2,h3,h4,p,dl,dd){margin:0}
+#desk .cc-signals :is(h3,h4){letter-spacing:-.01em}
+#desk .cc-signals small,#desk .cc-signals .sg-group h3 span{display:block;color:var(--muted);font-size:12px;font-weight:500}
+#desk .cc-signals .sg-group h3 span{display:inline;font-size:14px}
+#desk .cc-signals .sg-head {justify-content:space-between;padding-bottom:15px;border-bottom:1px solid var(--line)}
+#desk .cc-signals .sg-head h2{font-size:clamp(21px,1.6vw,26px)}
+#desk .cc-signals>.sg-tabs{margin:12px 0 16px}
+#desk .cc-signals .sg-tabs{display:flex;gap:4px 8px;flex-wrap:wrap}
+#desk .cc-signals :is(.sg-tabs,.sg-metrics) button,#desk .cc-signals button.sg-link{background:transparent;box-shadow:none;border:0;border-bottom:2px solid transparent;border-radius:0;font-weight:500;color:var(--ink);text-align:left}
+#desk .cc-signals .sg-tabs button{padding:7px 10px}
+#desk .cc-signals .sg-tabs button[aria-current=page]{font-weight:750;border-color:var(--ink)}
+#desk .cc-signals :is(.sg-tabs,.sg-metrics) button:hover{background:white;text-decoration:underline}
+#desk .cc-signals .sg-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));border-block:1px solid var(--ink)}
+#desk .cc-signals .sg-metrics button{display:grid;gap:6px;padding:16px}
+#desk .cc-signals .sg-metrics strong{font-size:26px}
+#desk .cc-signals button.sg-link{text-decoration:underline;text-underline-offset:3px;padding:3px 2px;max-width:100%;overflow-wrap:anywhere}
+#desk .cc-signals button.sg-link:hover{background:var(--paper)}
+#desk .cc-signals :is(.sg-review,.sg-board,.sg-detail,.sg-evidence,.sg-group,.sg-item,.sg-confirm[open]){display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:12px;align-content:start}
+#desk .cc-signals .sg-group+.sg-group{margin-top:14px}
+#desk .cc-signals :is(.sg-item,.sg-banner,.sg-confirm){padding:16px;line-height:1.45;border:1px solid var(--line);background:white;overflow-wrap:anywhere}
+#desk .cc-signals .sg-item{gap:7px}
+#desk .cc-signals .sg-item:has(input:checked){border-left:4px solid var(--ink)}
+#desk .cc-signals .sg-item:focus{outline:2px solid var(--ink);outline-offset:3px}
+#desk .cc-signals .sg-item h4{font-size:15px}
+#desk .cc-signals .sg-item>.cc-row:first-child span{color:var(--muted)}
+#desk .cc-signals .sg-check{display:inline-flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+#desk .cc-signals .sg-check input{height:18px;width:18px;min-height:18px;padding:0;accent-color:var(--ink);margin:0}
+#desk .cc-signals .sg-actions{margin-top:4px}
+#desk .cc-signals .sg-banner{background:var(--paper);border-color:#a7afb0}
+#desk .cc-signals .sg-confirm{color:var(--ink);width:min(33rem,90vw);max-height:85dvh;overflow:auto;margin:auto;border-radius:8px}
+#desk .cc-signals .sg-confirm::backdrop{background:rgb(16 24 32/.42)}
+#desk .cc-signals .sg-confirm ol{overflow:auto;max-height:38dvh;padding-inline-start:22px;margin-block:0}
+#desk .cc-signals .sg-confirm li+li{margin-top:8px}
+#desk .cc-signals .sg-board>p{margin-bottom:8px}
+#desk .cc-signals .source-search{flex:1 1 16rem;min-width:0;font-weight:500}
+#desk .cc-signals .sg-split{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+#desk .cc-signals .sg-list{padding:0;overflow:hidden}
+#desk .cc-signals .sg-row{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.8fr) minmax(0,1fr);align-items:center;width:100%;text-align:left;overflow-wrap:anywhere;white-space:normal;gap:12px;padding:14px;background:white;color:var(--ink);border:0;border-radius:0;border-bottom:1px solid var(--line);border-left:4px solid transparent;font:inherit;box-shadow:none}
+#desk .cc-signals .sg-row:last-child{border-bottom:0}
+#desk .cc-signals button.sg-row:hover{background:var(--paper)}
+#desk .cc-signals button.sg-row[aria-pressed=true]{background:color-mix(in srgb,var(--peach) 35%,white);border-left-color:var(--orange)}
+#desk .cc-signals .sg-row:focus-visible{outline-offset:-3px}
+#desk .cc-signals .sg-heading{color:var(--muted)}
+#desk .cc-signals [data-health="Failed"] span:nth-child(2),#desk .cc-signals [role="alert"]{color:#8c1d2c}
+#desk .cc-signals .sg-detail{position:sticky;top:12px;max-height:calc(100dvh - 90px);overflow:auto}
+#desk .cc-signals .sg-detail h3{font-size:19px;margin-block:4px}
+#desk .cc-signals .sg-detail dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 16px}
+#desk .cc-signals .sg-detail dt{color:var(--muted)}
+#desk .cc-signals :is(.sg-detail h4,.sg-proof){border-top:1px solid var(--line);padding-top:10px}
+#desk .cc-signals form label{display:grid;gap:6px;font-size:12px;min-width:0}
+#desk .cc-signals form :is(input,select){width:100%;min-width:0}
+#desk .cc-signals #sg-perf{display:flex;align-items:end;flex-wrap:wrap;gap:14px;margin:4px 0}
+#desk .cc-signals #sg-perf label:nth-child(-n+3){flex:1 1 160px}
+#desk .cc-signals .sg-table{overflow-x:auto}
+#desk .cc-signals .sg-table table{width:100%;min-width:690px;table-layout:fixed;border-collapse:collapse;background:white;color:var(--ink);font:inherit}
+#desk .cc-signals .sg-table :is(th,td){color:inherit;font:inherit;text-align:right;padding:7px 12px;border-bottom:1px solid var(--line);white-space:normal}
+#desk .cc-signals .sg-table th:first-child{text-align:left;width:33%}
+#desk .cc-signals .sg-table thead th{font-weight:700;background:var(--paper);border-bottom:2px solid var(--ink)}
+#desk .cc-signals .sg-table td button{min-width:44px;border:none;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:840px){
+ #desk .cc-signals .sg-split{grid-template-columns:minmax(0,1fr)}
+ #desk .cc-signals .sg-list{max-height:34dvh;overflow:auto}
+ #desk .cc-signals .sg-detail{position:static;max-height:none}
+ #desk .cc-signals .sg-row{padding:10px;gap:6px;font-size:13px}
+ #desk .cc-signals .sg-heading{position:sticky;top:0}
+}
+@media (max-width:540px){
+ #desk .cc-signals .sg-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #desk .cc-signals .sg-metrics button,#desk .cc-signals .sg-item{padding:10px}
+ #desk .cc-signals .sg-head h2{font-size:20px}
+ #desk .cc-signals .sg-tabs button{padding-inline:7px}
+ #desk .cc-signals .sg-row{font-size:12px;padding:10px 6px}
+ #desk .cc-signals .sg-row small{font-size:11px}
+ #desk .cc-signals #sg-perf label{width:100%;max-width:100%}
+}
+#desk .cc-signals .sg-table th:first-child{width:30%}
+#desk .cc-signals .sg-table thead th{font-size:12px;color:var(--muted);font-weight:600}
+#desk .cc-signals .sg-table td button{background:transparent;width:100%;text-align:right;text-decoration:none;font-size:15px}
+#desk .cc-signals .sg-table td button:hover{background:var(--paper);text-decoration:underline}
+#desk .cc-signals .sg-total{background:var(--paper);border-block:1px solid var(--ink)}
+#desk .cc-signals .sg-total td button{font-size:20px;font-weight:700}
+@media (max-width:760px){
+ #desk .cc-signals .sg-table :is(table,tbody){display:block;min-width:0}
+ #desk .cc-signals .sg-table thead{display:none}
+ #desk .cc-signals .sg-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line)}
+ #desk .cc-signals .sg-table th:first-child{grid-column:1/-1;width:100%;padding:8px}
+ #desk .cc-signals .sg-table td{border:0;text-align:left;padding:10px 8px 0}
+ #desk .cc-signals .sg-table td::before{content:attr(data-title);font-size:12px}
+ #desk .cc-signals .sg-table td button{text-align:left;padding:6px 0}
+}

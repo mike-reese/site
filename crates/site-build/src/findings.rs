@@ -1000,7 +1000,7 @@ impl Group {
     fn data_methods(&self) -> String {
         let file = self.path.rsplit('/').next().unwrap_or(&self.path);
         format!(
-            "[{file}](/{}), exported from the harness tracking store by `notebooks/export_findings.py` using `{}` at harness commit `{}`, supplies the results on these pages. It identifies counted and excluded runs, their checks, and per-run application and grader commits and seeds.\n\nThe exported data supports inspection of these comparisons. The full run artifacts, harness, and dependent repositories are currently private, so readers cannot rerun the experiment from this page alone.\n",
+            "[{file}](/{}), exported from the harness tracking store by `notebooks/export_findings.py` using `{}` at harness commit `{}`, supplies the results on these pages. It identifies counted and excluded runs, their checks, and per-run application and grader commits and seeds.\n\nI published [the experiment harness](https://github.com/mike-reese/telos-experiment-harness) with a small example you can run. This export lets you check the comparisons. Recreating these exact runs would also take the original workspaces, grader and application code, which are private.\n",
             self.path,
             self.data.source.spec,
             short(&self.data.source.harness_commit),
@@ -1374,6 +1374,7 @@ impl Group {
                         if dots.len() == 1 { "" } else { "s" }
                     );
                     let mut marks = String::new();
+                    let mut values = String::new();
                     let same = |value: f64| (value * 100.0).round() as i64;
                     for (index, (stage, difference)) in dots.iter().enumerate() {
                         let equal = dots
@@ -1385,29 +1386,27 @@ impl Group {
                             .filter(|(_, value)| same(*value) == same(*difference))
                             .count();
                         let top = 17.0 + (before as f64 - (equal - 1) as f64 / 2.0) * 7.0;
-                        let detail = format!(
-                            "{} · {} · stage {} ({}): {}",
-                            self.run_label(c, run),
-                            label,
+                        values.push_str(&format!(
+                            "<li>Stage {} · {} <strong>{}</strong></li>",
                             stage.stage,
-                            stage.name,
+                            escape(&stage.name),
                             signed(*difference)
-                        );
+                        ));
                         marks.push_str(&format!(
-                            "<span class=\"plot-dot\" style=\"left:{:.1}%;top:{top:.1}px\" role=\"img\" tabindex=\"0\" aria-label=\"{}\" title=\"{}\"></span>",
-                            position(*difference), escape(&detail), escape(&detail)
+                            "<span class=\"plot-dot\" style=\"left:{:.1}%;top:{top:.1}px\"></span>",
+                            position(*difference)
                         ));
                     }
                     panels.push_str(&format!(
-                        "<div class=\"plot-run{class}\"><div class=\"plot-label\"><strong>{}</strong><span>{}</span></div><div class=\"plot-track\" role=\"group\" aria-label=\"{}\"><i class=\"plot-success\" style=\"left:{:.1}%\" aria-hidden=\"true\"></i><i class=\"plot-zero\" aria-hidden=\"true\"></i>{marks}</div></div>",
-                        escape(&label), escape(&summary), escape(&summary), position(threshold)
+                        "<details class=\"series\"><summary class=\"plot-run{class}\"><span class=\"plot-label\"><strong>{}</strong><span>{}</span></span><span class=\"plot-track\" aria-hidden=\"true\"><i class=\"plot-success\" style=\"left:{:.1}%\"></i><i class=\"plot-zero\"></i>{marks}</span></summary><ul>{values}</ul></details>",
+                        escape(&label), escape(&summary), position(threshold)
                     ));
                 }
             }
             panels.push_str("</section>");
         }
         format!(
-            "<figure class=\"chart dot-plot\"><div class=\"fig\"><div class=\"plot-axis\"><span>Arm score - control (no documentation)</span><div class=\"plot-ticks\">{ticks}</div></div>{panels}</div><figcaption>Each dot is one scored stage. The vertical line is no score difference. Green marks the +0.10 quality gain target. Retrieval also requires token and time savings; its +0.10 target was chosen after the runs. Hover over a dot for its stage and score, or open a condition for the full result.</figcaption></figure>"
+            "<figure class=\"chart dot-plot\"><div class=\"fig\"><div class=\"plot-axis\"><span>Arm score - control (no documentation)</span><div class=\"plot-ticks\">{ticks}</div></div>{panels}</div><figcaption>Each dot is one scored stage. The vertical line is no score difference. Green marks the +0.10 quality gain target. Retrieval also requires token and time savings. I chose its +0.10 target after the runs. Open any row to see the difference at each stage.</figcaption></figure>"
         )
     }
 

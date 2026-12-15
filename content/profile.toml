@@ -1,28 +1,21 @@
-# The single source for the home page, resume.json, JSON-LD, llms.txt and the MCP profile tools.
-# Draft markers identify values to confirm. `cargo run -p site-build -- build --release` refuses
-# to build while any remain.
-
 [site]
 url = "https://mikereese.dev"
 
-# The project shown under Current work on the home page, by its file name in content/work/.
 [work]
-current = "local-ci"
+current = "telos"
 
-# The filters above Selected work, one row each, in the order shown.
 [[work.filters]]
-name = "Infra"
+name = "Engineering"
 tags = ["AWS", "Containers", "Rust", "Python", "Graph data", "Frontend"]
 
 [[work.filters]]
-name = "LLM tooling"
+name = "Coding agents"
 tags = ["MCP", "Hooks", "Skills", "Evals"]
 
 [profile]
 name = "Mike Reese"
-headline = "Systems engineer, applied AI builder, and two-time founder shipping verified infrastructure, multi-agent operations, and revenue-generating software from zero."
-about = """
-I build distributed systems, autonomous agent workflows, and customer-facing products in Rust, Python, TypeScript, and Go. I bootstrapped Attachments King from $0 to $4.25M in annual revenue with over 100% YoY growth every year, founded Matchpoint Intelligence to build a 25M-node compatibility graph on AWS and a multi-agent refactoring factory, and ran Subconscious's GTM operation from zero on a $0 SaaS budget. My work centers on first-principles design, formal state-machine verification, and controlled experiments with honest published results."""
+headline = "Applied AI engineer and two-time founder based in San Francisco."
+about = "I bootstrapped Attachments King to $4.21M in annual revenue, built software to answer the first question on 80% of our sales calls and sold the technology to former competitors. I now work on the information coding agents need to make good decisions. I’m a U.S. citizen, available on-site full time in San Francisco and open to relocation."
 email = "mike.reese1212@gmail.com"
 location = "San Francisco, CA"
 
@@ -30,23 +23,15 @@ location = "San Francisco, CA"
 label = "GitHub"
 url = "https://github.com/mike-reese"
 
-[[profile.links]]
-label = "LinkedIn"
-url = "https://www.linkedin.com/in/mike-reese-4b2129188/"
-
-[[profile.links]]
-label = "X"
-url = "https://x.com/MikeReeseX"
-
 [[profile.experience]]
 org = "Subconscious"
-role = "GTM Engineer"
+role = "GTM Engineer, contract"
 start = "2026-11"
 end = "2026-12"
-summary = "Designed, built, and operated the GTM business unit end to end with $0 in commercial SaaS on one Gmail mailbox, growing outbound volume while cutting human operating time each week."
+summary = "I built a local CRM within 48 hours and used it to give the team a sales funnel and a way to compare channels."
 highlights = [
-  "Scaled solo outbound from 179 manual touches in week 1 to 484 card touches in 3.65 human hours in week 5 (132.6 touches/hr; 1,219 outbound touches across 466 people and 408 companies, beating the 400/week two-person plan solo) and grew published content from 7 to 23 posts/week.",
-  "Tied live coding-agent sessions directly to SQL tasks (cg task context and Rex window/block lifecycle) with automatic activity telemetry, paired with 68 TLA+ formal models, 518 binding tests, 0.005 ms p95 SQLite WAL lookups, 339x faster Gmail Batch API sync, an eval-certified local Kev-4B classifier (llama.cpp), and a 158-metric Medallion OLAP pipeline.",
+  "Built the CRM in Rust, SQLite and TypeScript, with a local Kev-4B model for qualifying leads. Built synthetic evaluation sets for 15 decision types and checked accuracy, precision, recall, F1 and deferrals.",
+  "Ran outreach solo and helped developers start API trials. In the final full week I reached 362 people in 445 attempts against a team goal of 400 attempts."
 ]
 
 [[profile.experience]]
@@ -54,11 +39,11 @@ org = "Matchpoint Intelligence"
 role = "Founder"
 start = "2026-02"
 end = "2026-09"
-summary = "Founded a B2B SaaS platform for heavy-equipment fitment intelligence. Owned systems architecture, AWS infrastructure, outbound sales, contracts, and customer delivery."
+summary = "After a competitor asked to buy the software, I founded Matchpoint to sell my compatibility technology to other dealers and manufacturers."
 highlights = [
-  "Built a physics-based compatibility engine on AWS (Python, CDK, Step Functions, Lambda, ECS Fargate, Amazon Bedrock, DynamoDB, Neptune) scaling to 25M nodes, 100M edges, and 13.99M validated fit edges across 230+ manufacturers with under 1 minute single-entity recompute.",
-  "Delivered multi-tenant Cognito JWT/OIDC identity, a Next.js and React portal, DynamoDB CQRS reads, metered billing, and OpenAPI-generated REST, Streamable HTTP MCP, and CLI access.",
-  "Built an autonomous multi-agent refactoring factory (465 merged work units across ~20 repos at 1B tokens/day) and hosted ~12 agent crews on AWS EKS with Karpenter, Dolt, and Beads, shipping 3 merged upstream Go PRs in gastownhall/gascity.",
+  "Built a Python pipeline that turned equipment specs into a graph of 25 million nodes in Amazon Neptune. The checks cover connection, power and lift.",
+  "Built a scheduler for a 20-repository migration. It merged 465 work orders into development, including improvements to the scheduler itself.",
+  "Ran about a dozen crews of coding agents on Amazon EKS. Gas City merged two of my fixes and a regression suite."
 ]
 
 [[profile.experience]]
@@ -66,42 +51,29 @@ org = "Attachments King"
 role = "Founder"
 start = "2023-12"
 end = "2026-01"
-summary = "Bootstrapped a heavy-machinery attachment e-commerce business from $0 with zero outside capital, growing over 100% YoY every year to $4.25M in annual revenue with a team of 5."
+summary = "I bootstrapped a heavy equipment attachment business to $4.21M in annual revenue and led a team of five."
 highlights = [
-  "Hired, trained, and led a team of 5 across sales, operations, and fulfillment while building the storefront software that moved buyers from phone quotes to self-serve checkout.",
-  "Rewrote the Shopify storefront (Liquid, TypeScript, GraphQL, IndexedDB, Checkout UI extensions, per-product Bloom filters at 1e-6 false-positive rate over 5,000+ configs) backed by an AWS CDK, Lambda, DynamoDB, and HMAC proxy, lifting month-1 online sales +99% to $245K and cutting sales-team draft orders 42%.",
+  "I rebuilt the Shopify storefront in JavaScript and Liquid. Bloom filters let customers see which attachment variants fit their machines. Online store revenue rose 99% to $245K in the first month after launch."
 ]
 
 [[profile.experience]]
 org = "Telos"
 role = "Independent research"
 start = "2026-08"
-summary = "Controlled coding-agent evaluation, formally verified local CI, and context management prototypes."
+summary = "I’m studying which parts of a project’s history a coding agent needs to see before it starts work."
 highlights = [
-  "Built isolated Docker experiment runners (21 preregistered experiments, 27 runs across 6 conditions with mechanical checks, frozen LLM-judge rubrics, and Z3 proofs) and published honest null results when algebraic specs missed the preset quality margin.",
-  "Built pure-Rust Local CI with bubblewrap sandboxes, Ed25519 signed receipts, and a speculative git merge-tree merge train verified by 11 TLA+ invariants catching 17 of 17 broken-variant mutations.",
+  "Built a Python and Docker experiment harness. When I found a missing directory in the grader’s copy I kept the design files, added a regression test and reran both affected experiments.",
+  "Neither prose nor algebraic documentation met the combined accuracy, time and token requirements across both models in the retrieval test."
 ]
 
 [[profile.skills]]
-name = "Agents"
-keywords = ["Claude Code", "Codex", "MCP servers", "agent hooks", "generator/evaluator loops", "LLM judges"]
-
-[[profile.skills]]
-name = "Experiments"
-keywords = ["pre-registered design", "isolation with Docker", "LLM-as-judge rubrics", "z3", "TLA+"]
-
-[[profile.skills]]
-name = "Data"
-keywords = ["graph modeling", "Neptune (Gremlin, OpenCypher)", "Dolt", "SQLite", "set theory", "Bloom filters"]
-
-[[profile.skills]]
-name = "Cloud"
-keywords = ["AWS Step Functions", "Lambda", "SQS", "DynamoDB", "EKS", "Karpenter", "CDK", "Cognito", "Cloudflare Workers"]
-
-[[profile.skills]]
-name = "Frontend"
-keywords = ["React", "Next.js", "Preact", "Three.js", "Shopify themes and checkout extensions", "IndexedDB"]
+name = "Coding agents"
+keywords = ["Claude Code", "Codex", "MCP", "Docker", "Agent evaluation", "LLM evaluation", "PyTorch", "TensorRT-LLM", "Multi-agent orchestration"]
 
 [[profile.skills]]
 name = "Languages"
-keywords = ["Rust", "Python", "TypeScript", "Go", "SQL"]
+keywords = ["Rust", "Python", "TypeScript", "JavaScript", "Go", "SQL"]
+
+[[profile.skills]]
+name = "Platforms and data"
+keywords = ["Kubernetes", "Amazon EKS", "AWS Step Functions", "Amazon Neptune", "SQLite", "Shopify", "GraphQL", "FastAPI", "React", "DynamoDB", "Linux", "CI/CD", "TLA+"]

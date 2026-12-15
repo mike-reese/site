@@ -1,57 +1,84 @@
 +++
-title = "AI and ML fundamentals"
-headline = "First-principles ML, retrieval, and transformer internals from tensors to KV caches"
-period = "2026-09 to 2026-10"
-status = "In progress (13 modules walked through)"
-focus = "Tensors, autograd, leakage-safe evaluation, retrieval, and transformer architecture"
-stack = ["PyTorch", "scikit-learn", "Hugging Face Transformers", "Tantivy", "SciPy", "Jupyter", "Python"]
-summary = "Self-directed ML, retrieval, and transformer curriculum built from first principles. Caught a silent Hugging Face FEVER mirror bug dropping 95,529 of 311,431 evidence lines (lifting gold recall@5 from 0.8255 to 0.8854), published an honest null result on FEVER v1.0 claim verification across 24,648 held-out claims, and verified 13 blank-file implementations against reference libraries (74 tests) across 18 authored notebooks (13 walked through)."
-repo_label = "Public practice repo"
+title = "Teaching myself machine learning for Telos"
+headline = "What else changes when I correct a model?"
+period = "September to October 2026"
+status = "Self-study"
+focus = "Retrieval and evaluation"
+stack = ["Python","NumPy","scikit-learn","PyTorch"]
+summary = "I started with a five-word model. A month later I was comparing classifiers on 24,648 claims and asking which examples were independent enough to count as separate evidence."
+repo_label = "AI and ML practice"
 repo_url = "https://github.com/mike-reese/ai-ml-fundamentals-practice"
 order = 2
 +++
 
-## Goal and scope
+I wanted [Telos](/work/telos/) to give a coding agent the information it needed to make a better decision. But how would I decide what belonged in the model, what to retrieve and what to put in the prompt if I couldn’t explain what happened to that information once it got there?
 
-I designed this curriculum to build mechanical fluency in neural networks, evaluation discipline, retrieval, and transformer internals before moving into inference systems and Telos context research. The full syllabus spans 36 core modules plus 6 owner-requested modules (F37 quantization, F38 k-nearest neighbors, F39 slice evaluation, F40 dataset assembly, F41 RL with verifiable rewards, and F42 compiled prompt programs).
+<h2 id="curriculum">I designed the course around decisions I had to make</h2>
 
-Private course notebooks expose actual tensors, gradients, attention weights, and KV cache layouts at every step rather than hiding math behind framework calls. Ten standalone interactive HTML explainers mirror the notebooks from F07 onward, displaying real state values at every checkpoint. Public blank-file implementations and experiments live in [ai-ml-fundamentals-practice](https://github.com/mike-reese/ai-ml-fundamentals-practice) (21 commits, 74 unit tests).
+I wanted to know how I’d pick the information an agent should get and how I’d tell if it made a better decision. I gave my tutors my Telos prototype, 15 records from its context store, my glossary, an earlier workbook on learning from feedback and the Jupyter notebooks I’d already worked through.
 
-## Method
+I had Claude draft a curriculum, then asked Codex to find the holes in it. By the end of September I had a sequence of 36 modules. I kept a separate prompt in Obsidian that told the tutor how I wanted to learn. This was the part I kept coming back to.
 
-Every notebook follows a prediction-then-execution loop on small concrete fixtures before scaling to real datasets or pretrained checkpoints (`Qwen2.5-0.5B-Instruct`). After encountering a bad prediction prompt in F11 that asked for UTF-8 continuation bytes without showing an example first, I enforced a strict grounding rule across subsequent notebooks: every prediction cell must sit below a display-only grounding cell worked on a separate input.
+<blockquote><p>“Show me what exists, what is being changed, how it is being changed, and what the result is.”</p></blockquote>
 
-Practice reps forbid copying notebook code. Each mechanism is written from scratch in the `evalkit` package and tested against a pinned reference library (`PyTorch`, `scikit-learn`, `SciPy`, `Tantivy`, or `ranx`).
+I’d put Claude on the left and Jupyter on the right. I wanted to see a worked example, predict what would happen if I changed one thing, write the code and run it. Then I’d have to explain a number on the screen. If I couldn’t, we’d add another cell that showed the step I’d missed.
 
-## Notebooks authored and walked through
+I used the same process to improve the course. When the tutor asked me to predict a tokenization convention I’d never seen, I changed the template it used to write every subsequent lesson.
 
-Eighteen module notebooks (1,471 total cells, 955 code cells, plus an environment check notebook) and 10 interactive HTML explainers are authored to date. Thirteen modules have been walked through; 3 more (F18, F37, F39) are authored and queued.
+<h2 id="first-step">Five words, 30 weights and one training step</h2>
 
-| Track | Modules | Notebooks and explainers | Status in progress log |
-| --- | --- | --- | --- |
-| Core math and evaluation | F01 to F04 (plus F02 alt) | 5 notebooks (452 cells) | Complete with 10 blank-file reps and published experiment X1 |
-| Retrieval and ranking | F05 to F07, F38 | 4 notebooks (283 cells), 1 explainer (F07) | Walked through; F06A to F06C reps complete; F07/F38 reps and X2 paused |
-| Transformer internals | F11 to F15, F17 | 6 notebooks (491 cells), 6 explainers | Walked through through KV caching; reps deferred for later retrieval practice |
-| Queued next | F18, F37, F39 | 3 notebooks (245 cells), 3 explainers | Authored and author-verified (trace identity, quantization, slice evaluation); not yet started |
+One of my readings was a [paper on learning from verbal feedback](https://proceedings.mlr.press/v235/stephan24a.html). I wanted to see what else changed when I corrected one answer. I started with a network small enough that I could see every weight. I took one step toward the answer “Paris” for the input “capital France.” Then I tried “Germany.”
 
-## Measured experiments
+The probability of “Paris” went up for that one too. The inputs shared no words. I followed the numbers back through the network. The hidden activations for “Germany” hadn’t changed at all. The two inputs used the same output weights.
 
-- **Published experiment X1 (FEVER v1.0 claim verification, 2026-10-15).** Tested whether a one-hidden-layer MLP beats multinomial logistic regression on identical TF-IDF features across 615 held-out Wikipedia pages (24,648 test claims, read once after freezing `claim.json`, 3 training seeds, 2,000 page-unit bootstrap resamples). Verdict: **not established**. The MLP scored -0.0275 mean macro-F1 below logistic regression (95% page-unit CI [-0.0331, -0.0218], lower on every seed). Adding Wikipedia evidence improved macro-F1 by +0.013 over claim text alone, and error analysis showed failures turned on token relations that bag-of-words features cannot represent.
-- **Data provenance catch during X1.** Auditing the Hugging Face `fever/fever` parquet mirror found that it mapped sentence 0 to -1 (the same sentinel used for null evidence), dropping 95,529 of 311,431 training evidence lines and omitting 4,894 cited Wikipedia pages. Switching to SHA-256-pinned original FEVER files raised gold recall@5 from 0.8255 to 0.8854.
-- **Notebook experiment F01-E1 (float32 softmax stability, 5 seeds).** Naive float32 softmax failed across logit scales 50, 80, 100, and 200; max-shifted softmax passed every scale within 5.0e-08 of float64 reference (`supported`).
+With Telos I could leave the model alone and change the evidence it saw. Now I needed to understand how to represent that evidence and how to test whether I was giving it the right information.
 
-## Public practice reps
+<p><a class="button" href="/demos/notebook/">Try my first notebook exercise <span aria-hidden="true">→</span></a></p>
 
-Thirteen reps in [ai-ml-fundamentals-practice](https://github.com/mike-reese/ai-ml-fundamentals-practice) implement core algorithms from scratch and verify them against production libraries (74 tests):
+<h2 id="tensor">A prediction I got wrong</h2>
 
-- **Tensors and training (F01 to F03, 6 reps).** Batch-broadcast matrix multiplication from loops (`torch.matmul`), stable softmax (`torch.softmax`), analytical linear MSE gradients and mini-batch SGD (`mse_loss`, `SGD`), logistic regression binary cross-entropy (`BCEWithLogitsLoss`), softmax cross-entropy for both a classifier and a shared-weight candidate scorer (`CrossEntropyLoss`), and manual forward and backward passes for a one-hidden-layer ReLU MLP (`nn.Sequential` with autograd).
-- **Leakage-safe evaluation (F04, 4 reps).** Training-only standardizer with group-split check (`StandardScaler`), confusion matrix with per-class precision/recall/F1, macro-F1, and log loss (`sklearn.metrics`), L2 weight-decay step with validation selection (`SGD`), and paired group bootstrap (`scipy.stats.bootstrap`).
-- **Lexical retrieval and ranking metrics (F06, 3 reps).** Smoothed TF-IDF (`TfidfVectorizer`), term-at-a-time BM25 over posting lists (`tantivy`), and graded retrieval metrics including precision@k, recall@k, MRR, and nDCG@k with an explicit unanswerable-query policy (`ranx` and `sklearn.metrics`).
+I had four weights. I wanted to multiply three rows of data by those same four numbers. If I asked PyTorch to expand the weights into a three-by-four grid, how much memory would they occupy?
 
-## Current status and limits
+I wrote down 48 bytes. Twelve numbers, four bytes each.
 
-Active study paused on 2026-10-20 after F17 so I could start the inference engineering curriculum with the core transformer prerequisites in place:
+<figure class="tensor-lesson" id="broadcast">
+<pre><code>expanded = w.expand_as(X)
+product = X * expanded</code></pre>
+<div class="tensor-images"><div><b>Data · X</b><div class="grid-weights"><button type="button" aria-label="Data · X · column 1" data-col="0" aria-pressed="false"><span>0.5</span><span>0.9</span><span>0.2</span></button><button type="button" aria-label="Data · X · column 2" data-col="1" aria-pressed="false"><span>0.8</span><span>0.6</span><span>0.3</span></button><button type="button" aria-label="Data · X · column 3" data-col="2" aria-pressed="false"><span>1</span><span>0</span><span>1</span></button><button type="button" aria-label="Data · X · column 4" data-col="3" aria-pressed="false"><span>1</span><span>1</span><span>0</span></button></div><span>48 bytes</span></div><div><b>Expanded weights</b><div class="grid-weights"><button type="button" aria-label="Expanded weights · column 1" data-col="0" aria-pressed="false"><span>1</span><span>1</span><span>1</span></button><button type="button" aria-label="Expanded weights · column 2" data-col="1" aria-pressed="false"><span>2</span><span>2</span><span>2</span></button><button type="button" aria-label="Expanded weights · column 3" data-col="2" aria-pressed="false"><span>1.5</span><span>1.5</span><span>1.5</span></button><button type="button" aria-label="Expanded weights · column 4" data-col="3" aria-pressed="false"><span>0.5</span><span>0.5</span><span>0.5</span></button></div><span>16 bytes</span></div><div><b>Product</b><div class="grid-weights"><button type="button" aria-label="Product · column 1" data-col="0" aria-pressed="false"><span>0.5</span><span>0.9</span><span>0.2</span></button><button type="button" aria-label="Product · column 2" data-col="1" aria-pressed="false"><span>1.6</span><span>1.2</span><span>0.6</span></button><button type="button" aria-label="Product · column 3" data-col="2" aria-pressed="false"><span>1.5</span><span>0</span><span>1.5</span></button><button type="button" aria-label="Product · column 4" data-col="3" aria-pressed="false"><span>0.5</span><span>0.5</span><span>0</span></button></div><span>48 bytes</span></div></div>
+<figcaption>I reproduced the values from my September 30 notebook. Select a column to follow the same weight through all three rows.</figcaption>
+</figure>
 
-- F01 to F04 are complete with reps and experiment X1.
-- F05 to F07, F38, and F11 to F17 were closed on conceptual walkthroughs without formal gates or L2 reps. `F06B-L1` and `F06C-L1` were closed without tutor code review, and four review notes on `F06A-L1` remain unapplied.
-- Authored modules F18, F37, and F39, remaining core modules (F08 to F10, F16, F19 to F36, F40 to F42), and published experiments X2 to X9 have not started.
+The expanded grid took **16 bytes**. PyTorch showed me three rows, but the stride between rows was zero. Moving down a row took me right back to the same four numbers. It was the result of the multiplication that took 48 bytes.
+
+In October I started turning the notebooks into [short coding exercises](https://github.com/mike-reese/ai-ml-fundamentals-practice) with tests. I wanted to find out if I could do it again from a blank file. Then I’d use what I’d learned in a bigger experiment.
+
+<h2 id="bootstrap">When 16 observations gave me two answers</h2>
+
+On October 7 I wrote [a paired bootstrap in Python](https://github.com/mike-reese/ai-ml-fundamentals-practice/blob/58639bbe3b2b3b4c066a541737ff2277462d854b/src/evalkit/bootstrap.py#L36-L56) with help from my tutor. I took a small set of results and sampled it over and over to see how much the difference between two models could vary.
+
+When I sampled the 16 observations separately, one model looked like a winner. When I kept the eight related pairs together, the [95% interval included zero](https://github.com/mike-reese/ai-ml-fundamentals-practice/blob/58639bbe3b2b3b4c066a541737ff2277462d854b/reps/F04D-L1_paired_bootstrap/results/F04D-L1.json). The difference was how much independent information I’d assumed I had.
+
+<h2 id="fever">Eight days later, 24,648 claims</h2>
+
+I wanted to try that lesson on a real question. Would a small neural network beat logistic regression at checking claims against Wikipedia? I used the [FEVER dataset](https://fever.ai/dataset/fever.html). Lots of claims came from the same page, so I kept pages together when I split and resampled the data.
+
+I asked why a particular piece of evidence linked to the page for “Fox.” My AI tutor traced a problem in the [dataset conversion](https://huggingface.co/datasets/fever/fever/blob/2a74f2909caf2b8656343aeb8203e50bf84dcb56/fever.py#L193). FEVER numbers sentences from zero. The converter treated zero as missing. Across the training set it had marked 95,529 valid references to first sentences as missing.
+
+We [went back to the original data](https://github.com/mike-reese/ai-ml-fundamentals-practice/blob/7f217a9f4194929de762bc0f711a44da38493ae9/scripts/get_data.py#L39-L52). I also changed the Wikipedia source, so I couldn’t isolate the effect of that correction on retrieval.
+
+<h2 id="results">The simpler model won</h2>
+
+The neural network was already behind on validation. I decided to [keep the settings we’d picked](https://github.com/mike-reese/ai-ml-fundamentals-practice/blob/a51c1dd285d02b60c277809750ba10198dd13c40/experiments/X1_fever_model_comparison/claim.json#L3-L32) and publish the result either way.
+
+<figure id="model-comparison" class="measure">
+<div class="measure-title">Average macro F1 across three random seeds</div>
+<div class="meter-row"><span>Logistic regression</span><span class="meter"><i style="width:55.54%"></i></span><b>0.5554</b></div>
+<div class="meter-row"><span>Neural network</span><span class="meter"><i style="width:52.80%"></i></span><b>0.5280</b></div>
+<figcaption>Higher is better. Each label gets the same weight. The neural network trailed on all three seeds. We resampled 615 Wikipedia pages together with their claims.</figcaption>
+</figure>
+
+<p><a class="button" href="/demos/ml/">Resample the test set <span aria-hidden="true">→</span></a></p>
+
+I chose the question, challenged the assumptions and decided what to hold fixed. My tutor and coding agents helped implement the comparison, run it and analyze the errors. The [results and limitations](https://github.com/mike-reese/ai-ml-fundamentals-practice/blob/07a9c30cc6cf6a8af41996fdaf349ac33d724009/experiments/X1_fever_model_comparison/README.md?plain=1#L177-L201) include a restart to save checkpoints after we’d already seen one score.
+
+I used these ideas a few weeks later when I needed to [test a local model on sales decisions](/work/subconscious-gtm/#validation). You can also open [my practice repository](https://github.com/mike-reese/ai-ml-fundamentals-practice) and work through the exercises.

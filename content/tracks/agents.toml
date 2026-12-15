@@ -1,34 +1,11 @@
 order = 1
-title = "Agents, Harnesses & Scientific Evals"
-headline = "Multi-agent execution fleets, derived-truth context, and preregistered Docker evaluations"
-audience = "AI agent infrastructure, coding-agent runtime, and eval platform teams"
-summary = "Multi-agent execution fleets sustaining ~1B tokens/day across 465 merged work units, paired with 21 preregistered Docker evaluations (G001) that publish honest null results against a measured replicate noise floor (pooled_sd = 0.0301)."
-lead_projects = [
-  "loop-harness",
-  "experiment-harness",
-  "subconscious-gtm",
-]
-lead_demos = [
-  "/demos/eval-lab/",
-  "/demos/merge-train/",
-  "/agents/",
-]
-suppressed_topics = [
-  "Cold outbound touch counts",
-  "E-commerce storefront and Shopify copy",
-]
-proof_points = [
-  "Ran autonomous refactoring loops (Loop Harness) and ~12 EKS agent crews (Gas City) sustaining ~1B tokens/day across 465 merged work units with cgroup budgets, and landed 3 upstream Go PRs to gastownhall/gascity.",
-  "Designed and ran 21 preregistered Docker evaluations (G001, 27 runs across 6 conditions) with frozen LLM-judge rubrics, Z3 checks, and replicate noise bounds (pooled_sd = 0.0301), publishing honest null results.",
-  "Built Telos, a Dolt-versioned context layer with MCP tools and Claude Code / Codex hooks that lifted context read adoption from 0.0 to 0.71 and retrieved all 3 expected governing records on 48 of 48 held-out cases.",
-  "Built a formally verified Rust agent runtime with 68 TLA+ state models and an executable Cloudflare Worker WASM MCP server exposing 16 typed JSON-RPC tools.",
-]
-gaps = [
-  "About 3 years of verified full-time SWE tenure (2024 to 2026). Roles with strict 5+ year calendar gates require weighing shipped runtime depth over title tenure.",
-  "Hands-on work centers on agent runtimes, evals, and single-GPU inference study rather than multi-node pretraining or post-training RL clusters.",
-  "Operated agent fleets in small teams (1 to 5 engineers) rather than large multi-org platform committees.",
-]
+title = "Running coding agents"
+headline = "Running coding agents"
+audience = "Running coding agents"
+summary = "I used agents to refactor the software behind Matchpoint, built a system to give them context and tested which kinds of documentation helped."
+lead_projects = ["loop-harness", "gas-city", "telos", "experiment-harness"]
+lead_demos = ["/demos/eval-lab/", "/demos/merge-train/"]
+suppressed_topics = []
+proof_points = []
+gaps = []
 resume_url = "/static/resume/Mike_Reese_Master_Resume.pdf"
-
-[lead_project_summaries]
-subconscious-gtm = "Built a formally verified Rust and SQLite WAL agent runtime with 68 TLA+ state models, typed adapters, local LLM review classification, and detached idempotent execution."

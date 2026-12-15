@@ -1,0 +1,14 @@
+<div class="lab">
+  {% if engine %}
+    <div id="engine-controls" hidden>
+      <label>Machine configuration<select id="machine-type"></select></label>
+      <label>Attachment and option<select id="product-type"></select></label>
+      <button type="button" id="original-pair">Reset example</button>
+    </div>
+    {{ graph | safe }}
+    <p class="follow"><a id="open-sample" href="/work/storefront-fitment-filter/#shop">See the selected pair in the store →</a><a href="/demos/fitment/#fit-graph">Open the full demo</a></p>
+  {% else %}
+    {{ shop | safe }}
+    <p class="follow"><a href="/demos/fitment/">Open the full demo →</a><a href="#sales">See the sales chart</a></p>
+  {% endif %}
+</div>

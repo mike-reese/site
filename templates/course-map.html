@@ -1,0 +1,36 @@
+<section id="syllabus" class="syllabus">
+  <div class="s-intro">
+    <p class="eyebrow">Course plan · {{ total }} topics</p>
+    <h2>My notebook map</h2>
+    <p>I kept my original module numbers so I could move lessons around as I found gaps. “Worked through” means I went through the lesson. Some checkpoints are still open. “Notebook drafted” means the exercise is ready for me to try.</p>
+    <a class="course-nav" href="{{ course.other.url }}#syllabus">{{ course.other.title }} syllabus →</a>
+  </div>
+  <div class="s-topics">
+    <div class="s-filters">
+      <label>Find a topic<input type="search" id="look-lesson" placeholder="Search the course"></label>
+      <label>Progress<select id="lesson-progress">
+        <option value="">All stages</option>
+        {% for stage in stages %}<option>{{ stage }}</option>{% endfor %}
+      </select></label>
+      <button id="all-lessons" aria-expanded="false" type="button">Expand all</button>
+    </div>
+    <p id="lesson-count" aria-live="polite">{{ total }} topics</p>
+    {% for group in course.groups %}
+    <details class="course-block"{% if loop.first %} open{% endif %}>
+      {% set count = group.lessons | length %}
+      <summary>{{ group.name }} <small>{{ count }} topic{% if count != 1 %}s{% endif %}</small></summary>
+      <ul>
+        {% for lesson in group.lessons %}
+        <li data-stage="{{ lesson.stage }}" id="{{ lesson.code | lower }}"><span class="eyebrow">{{ lesson.code }}</span><div><h4>{{ lesson.title }}</h4><p>{{ lesson.question }}</p>
+          {%- for file in lesson.notebooks %}<code>{{ file }}</code>{% endfor -%}
+        </div><span class="lesson-state">{{ lesson.stage }}</span></li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endfor %}
+    <details class="extras">
+      <summary>Setup and practice notebooks</summary>
+      <ul>{% for file in course.extras %}<li><code>{{ file }}</code></li>{% endfor %}</ul>
+    </details>
+  </div>
+</section>

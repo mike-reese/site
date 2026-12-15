@@ -1,0 +1,403 @@
+{
+  "title": "AI & ML fundamentals",
+  "meta": "My curriculum · Python, NumPy, scikit-learn and PyTorch",
+  "intro": "I was trying to build Telos and I didn’t know enough about how AI models worked to make good decisions about its architecture. I built myself a course in machine learning from the ground up. My first model had five words and 30 weights. I could watch every one of them move.",
+  "demo": {
+    "url": "/demos/notebook/",
+    "label": "Try the notebook",
+    "caption": "Follow the first training step Opens in a new tab."
+  },
+  "other": {
+    "url": "/self-study/inference-engineering-fundamentals/",
+    "title": "Inference engineering"
+  },
+  "groups": [
+    {
+      "name": "Foundation and an early retrieval baseline",
+      "lessons": [
+        {
+          "code": "F01",
+          "title": "Tensors and the model map",
+          "question": "Which dimensions survive a matrix multiplication?",
+          "stage": "Worked through",
+          "notebooks": [
+            "F01_tensors_and_model_map.ipynb"
+          ]
+        },
+        {
+          "code": "F02",
+          "title": "A complete training step",
+          "question": "Can I reproduce a gradient with a pencil?",
+          "stage": "Worked through",
+          "notebooks": [
+            "F02_a_complete_training_step.ipynb",
+            "F02_alt_a_complete_training_step.ipynb"
+          ]
+        },
+        {
+          "code": "F03",
+          "title": "Classification and neural networks",
+          "question": "Where does a wrong prediction change a weight?",
+          "stage": "Worked through",
+          "notebooks": [
+            "F03_classification_and_neural_networks.ipynb"
+          ]
+        },
+        {
+          "code": "F04",
+          "title": "Data and evaluation",
+          "question": "What happens if related examples land on opposite sides of a split?",
+          "stage": "Worked through",
+          "notebooks": [
+            "F04_data_and_evaluation.ipynb"
+          ]
+        },
+        {
+          "code": "F05",
+          "title": "Documents and indexes",
+          "question": "Can I trace a chunk back to the line it came from?",
+          "stage": "Worked through",
+          "notebooks": [
+            "F05_documents_and_indexes.ipynb"
+          ]
+        },
+        {
+          "code": "F06",
+          "title": "Lexical ranking and retrieval metrics",
+          "question": "Why did BM25 put that document first?",
+          "stage": "Worked through",
+          "notebooks": [
+            "F06_lexical_ranking_and_retrieval_metrics.ipynb"
+          ]
+        },
+        {
+          "code": "F07",
+          "title": "A first dense retrieval run",
+          "question": "What did a dense search find that the words missed?",
+          "stage": "Worked through",
+          "notebooks": [
+            "F07_a_first_dense_retrieval_run.ipynb"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Classical models and calibrated decisions",
+      "lessons": [
+        {
+          "code": "F08",
+          "title": "Trees and ensembles",
+          "question": "Which split drops impurity the most?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "F09",
+          "title": "Gradient boosting",
+          "question": "What mistake does the next tree correct?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "F10",
+          "title": "Calibration and abstention",
+          "question": "At what score should the classifier defer to me?",
+          "stage": "Planned",
+          "notebooks": []
+        }
+      ]
+    },
+    {
+      "name": "Transformer computation and local traces",
+      "lessons": [
+        {
+          "code": "F11",
+          "title": "Tokenization and serialization",
+          "question": "How many bytes and tokens does a name take?",
+          "stage": "Worked through",
+          "notebooks": [
+            "F11_tokenization_and_serialization.ipynb"
+          ]
+        },
+        {
+          "code": "F12",
+          "title": "Embeddings and positions",
+          "question": "How can the same word change with position?",
+          "stage": "Worked through",
+          "notebooks": [
+            "F12_embeddings_and_positions.ipynb"
+          ]
+        },
+        {
+          "code": "F13",
+          "title": "Attention and masks",
+          "question": "Which tokens can this position see?",
+          "stage": "Worked through",
+          "notebooks": [
+            "F13_attention_and_masks.ipynb"
+          ]
+        },
+        {
+          "code": "F14",
+          "title": "A complete toy transformer",
+          "question": "Can I reconstruct the forward pass?",
+          "stage": "Worked through",
+          "notebooks": [
+            "F14_a_complete_toy_transformer.ipynb"
+          ]
+        },
+        {
+          "code": "F15",
+          "title": "A real pretrained layer",
+          "question": "Does my calculation match a pretrained layer?",
+          "stage": "Worked through",
+          "notebooks": [
+            "F15_a_real_pretrained_layer.ipynb"
+          ]
+        },
+        {
+          "code": "F16",
+          "title": "Encoder and generator objectives",
+          "question": "What is the target at each position?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "F17",
+          "title": "Autoregression and KV cache",
+          "question": "Which keys and values change on the next token?",
+          "stage": "Worked through",
+          "notebooks": [
+            "F17_autoregression_and_kv_cache.ipynb"
+          ]
+        },
+        {
+          "code": "F18",
+          "title": "Trace identity and interpretation",
+          "question": "Can I tie one measurement to the exact operation?",
+          "stage": "Notebook drafted",
+          "notebooks": [
+            "F18_trace_identity_and_interpretation.ipynb"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Train and inspect models",
+      "lessons": [
+        {
+          "code": "F19",
+          "title": "Language-model batches and loss",
+          "question": "Which tokens contribute to the loss?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "F20",
+          "title": "AdamW and an actual training loop",
+          "question": "What does the optimizer remember between steps?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "F21",
+          "title": "Evaluation and checkpoint recovery",
+          "question": "Can I stop training and resume with the same result?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "F22",
+          "title": "A trained local text classifier",
+          "question": "Can a small model classify the records on my machine?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "F23",
+          "title": "Typed decisions and Jev",
+          "question": "How do I turn a score into a checkable decision?",
+          "stage": "Planned",
+          "notebooks": []
+        }
+      ]
+    },
+    {
+      "name": "Retrieval and task-specific context",
+      "lessons": [
+        {
+          "code": "F24",
+          "title": "Exact and approximate vector indexes",
+          "question": "Which neighbors does a faster search miss?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "F25",
+          "title": "Hybrid candidate retrieval",
+          "question": "Do lexical and dense search find different candidates?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "F26",
+          "title": "Training a retrieval encoder",
+          "question": "Which examples should move closer in embedding space?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "F27",
+          "title": "Reranking and learned ranking",
+          "question": "Which useful records does a second ranking pass recover?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "F28",
+          "title": "Structured and relational retrieval",
+          "question": "Which relationships should I follow before selecting context?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "F29",
+          "title": "Context selection and assembly",
+          "question": "What earns a place in the context window?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "F30",
+          "title": "Layered reductive views",
+          "question": "What disappears when I shorten a record?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "F31",
+          "title": "A fully traced local RAG pipeline",
+          "question": "Which source did the answer depend on?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "F32",
+          "title": "Memory and invalidation",
+          "question": "What should expire when the source changes?",
+          "stage": "Planned",
+          "notebooks": []
+        }
+      ]
+    },
+    {
+      "name": "Post-training and the experiment boundary",
+      "lessons": [
+        {
+          "code": "F33",
+          "title": "SFT and LoRA",
+          "question": "What changes when I train only a small adapter?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "F34",
+          "title": "Preference and preservation objectives",
+          "question": "What does a preference update accidentally undo?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "F35",
+          "title": "Harness contracts and trace replay",
+          "question": "Can I replay the decision from its saved inputs?",
+          "stage": "Planned",
+          "notebooks": []
+        },
+        {
+          "code": "F36",
+          "title": "A bounded Telos research experiment",
+          "question": "Does different context change the quality of an agent’s work?",
+          "stage": "Planned",
+          "notebooks": []
+        }
+      ]
+    },
+    {
+      "name": "Extension after the capstone",
+      "lessons": [
+        {
+          "code": "F37",
+          "title": "Quantization and block-wise dequantized inference",
+          "question": "How much error does a smaller numeric format introduce?",
+          "stage": "Notebook drafted",
+          "notebooks": [
+            "F37_quantization_and_blockwise_dequant.ipynb"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "K-nearest neighbors",
+      "lessons": [
+        {
+          "code": "F38",
+          "title": "k-nearest neighbors as a classifier and as retrieval",
+          "question": "Which nearby examples decide the label?",
+          "stage": "Worked through",
+          "notebooks": [
+            "F38_k_nearest_neighbors.ipynb"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Slice evaluation and dataset assembly",
+      "lessons": [
+        {
+          "code": "F39",
+          "title": "Slice evaluation",
+          "question": "Where does an average conceal a failure?",
+          "stage": "Notebook drafted",
+          "notebooks": [
+            "F39_slice_evaluation.ipynb"
+          ]
+        },
+        {
+          "code": "F40",
+          "title": "Dataset assembly for training and evaluation",
+          "question": "How can I keep related examples together?",
+          "stage": "Planned",
+          "notebooks": []
+        }
+      ]
+    },
+    {
+      "name": "Reinforcement learning with verifiable rewards",
+      "lessons": [
+        {
+          "code": "F41",
+          "title": "Reinforcement learning with verifiable rewards",
+          "question": "What if a program can check the reward?",
+          "stage": "Planned",
+          "notebooks": []
+        }
+      ]
+    },
+    {
+      "name": "Prompt optimization and compiled prompt programs",
+      "lessons": [
+        {
+          "code": "F42",
+          "title": "Prompt optimization and compiled prompt programs",
+          "question": "Which prompt change survives a held-out test?",
+          "stage": "Planned",
+          "notebooks": []
+        }
+      ]
+    }
+  ],
+  "extras": [
+    "00_environment_check.ipynb"
+  ]
+}

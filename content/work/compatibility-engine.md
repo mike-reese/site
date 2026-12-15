@@ -1,59 +1,120 @@
 +++
-title = "Compatibility engine"
-headline = "Turning \"will it fit my machine?\" into set intersection across 173 million pairs"
-org = "Matchpoint Intelligence"
+title = "The Matchpoint compatibility engine"
+headline = "How the compatibility engine works"
+org = "Attachments King and Matchpoint"
 period = "2024 to 2026"
-role = "Sole Developer"
-stack = ["Python", "AWS Step Functions", "Lambda", "SQS", "DynamoDB", "Neptune", "Gremlin", "OpenCypher", "CDK", "Bedrock"]
-summary = "Built a physics-based compatibility engine for heavy machinery and attachments on AWS. Modeled fit as the intersection of connect, power, and lift relations across hardware components, scaling to 25M nodes, 100M edges, and 13.99M validated fit edges across 230+ manufacturers with under 1 minute single-entity recompute."
-agentic = 0.2
-order = 1
-tags = ["AWS", "Python", "Graph data"]
+role = "Founder"
+stack = ["Python","Bedrock","Amazon Neptune","AWS Step Functions","MCP"]
+summary = "I turned manufacturer specs into checks for the mount, power and lift capacity. Each match in the graph kept the measurements behind it."
+order = 2
+tags = ["AWS","Python","Graph data"]
 +++
 
 ## Problem
 
-A buyer looking at a heavy-equipment attachment has one question the industry does not answer online: will it work on my machine? Heavy equipment has no fitment standard like automotive's ACES and PIES. Across 4,586 machine configurations and 37,638 product variants, there were roughly 173 million possible pairs. Most of the industry relies on tribal knowledge and phone calls. Hand-maintained fitment spreadsheets fall behind every time a model or attachment changes, and they never explain *why* a pair fits or fails. Because attachment fit is a mechanical interaction governed by physics, computing compatibility directly from component specifications solves both accuracy and explanation.
+At [Attachments King](/work/storefront-fitment-filter/) I could get off the phone with the make and model of a customer’s tractor and the exact model of grapple they wanted to buy and still have to call them back.
+
+The tractor could come with different transmissions, hydraulic systems and attachment interfaces. Had the owner added a third function kit? That gives them another hydraulic control to open and close the grapple. And what mount was on the grapple?
+
+The same thing happened on the other side of the counter. A manufacturer could sell one model of mulcher in several widths and weights, with different motors and mounting plates. You could order a version that worked on your tractor and another version of that same mulcher that didn’t.
+
+That’s a many-to-many matching problem. Every option on either side can change the answer.
 
 ## First principles
 
-Physical fit reduces to three mutually exclusive mechanical relationships. Each relationship depends on one specific component of a machine, not the whole machine. Separating the responsible components and standardizing their specifications turns fitment into set math:
+What governed whether those two pieces of equipment worked together? The laws of physics. The two manufacturers didn’t have to know anything about one another for me to figure it out.
 
-- **Connect.** Does the machine's interface match the attachment's mount?
-- **Power.** Can the machine's hydraulic flow, pressure, or PTO horsepower run the attachment's motor?
-- **Lift.** Can the machine safely lift the attachment's operating weight?
+A different mounting plate won’t give a hydraulic pump more flow. A higher-flow pump won’t make the loader arms any stronger. I could answer those questions independently and reuse each answer everywhere the same parts showed up.
 
-Compatibility is then set intersection. Each machine group `g` requires a subset `Req(g)` of the three relations:
+That’s why I built a graph. I put the measurements on the components. When a hydraulic circuit could supply the motor on a particular variant, I stored that relationship as an edge. I could reuse it for every machine with that circuit. If a hundred attachments used the same mounting plate, they could all share one connection between that plate and an interface.
 
-    Compatible(g) = ⋂ { R_f : f ∈ Req(g) },   R_f ⊆ Configurations × Variants
+I learned the equipment by selling it. It took 1,005 models to get to 4,586 configurations. We covered 30 years of tractors and loaders. On the other side we had 4,660 products from over 230 attachment manufacturers. Choices like a different motor or mount turned those products into 37,638 variants.
+
+That left **172,607,868 possible pairs**. I split the problem into three calculations.
+
+- **Connect.** Does the mount match?
+- **Power.** For a hydraulic attachment, can the machine supply the required flow and pressure?
+- **Lift.** Is the weight within the machine’s lifting capacity?
+
+<h3 id="lookup">The last step was a lookup</h3>
+
+Take the mulcher in the example. I needed a connection from the coupler to the mounting plate, one from the hydraulics to the motor and one from the loader arms to the attachment they’d have to lift. The final check asked if all three relationships already existed. It didn’t have to look up a single measurement.
+
+A plain bucket doesn’t use a motor. I could leave the power check out and look for the mount and lift connections.
+
+A tractor gave me another problem. You might be able to put the attachment on the loader arms in front or on the hitch in back. I couldn’t let it borrow the mount from the front and the lift capacity from the back. I had to check a complete setup at a time.
+
+In OpenCypher, I used **EXISTS** for the required connections on each path and **UNION** to combine the complete matches from loaders, tractor loader arms and rear hitches. If any one path worked, I saved a direct compatibility edge from the configuration to the variant.
+
+[Change a component in the graph](#fit-graph) and follow the result to the other side.
+
+<figure id="graph-slice">
+<a href="/static/img/compatibility-graph.png"><img src="/static/img/compatibility-graph.png" alt="A configuration connects to a hitch, loader arm and auxiliary hydraulics. The hitch connects to the mount, and both the hitch and loader can lift this variant."></a>
+<figcaption>One small piece of the original graph. Start at the pink configuration. Follow its components out to the orange product variant. The direct edge between the two is the answer the customer sees.</figcaption>
+</figure>
 
 ## Approach
 
-I decomposed machines into components and configurations, and products into variants. Step Functions fans out the connect, power, and lift computations in parallel from canonical component facts. Every computed edge retains its physical margins (flow, pressure, lift), so every fit answer carries the exact reason behind it. Results bulk-load into Neptune Database for traversal writes and Neptune Analytics for low-latency reads.
+I used a language model on Amazon Bedrock to read manufacturers’ spec sheets and return a value and a citation for each measurement. I wrote Python checks for the range and for the source text. I wanted to be able to go back to the page where the model got a number before I let that number decide what we sold somebody.
 
-Upstream, an LLM extracts facts with citations from manufacturer spec sheets, and deterministic validators reject any record that fails a rule check before publication. Because connect, power, and lift are independent facets and machines and attachments sit on separate sides of the graph, recomputation shards cleanly and heals automatically. Editing one machine recomputes only the affected edges for that machine, and editing one attachment recomputes only the affected edges for that attachment. On a 25M-node, 100M-edge graph, a full single-machine or single-attachment recompute finishes in under 1 minute. Applications and agents query the results over REST, Streamable HTTP MCP, and a CLI, all generated from one OpenAPI contract.
+I standardized the data on both sides. The machine supplied a *configuration*. The attachment supplied a *variant you could actually order*. I wrote a rule for each pair of measurements I needed to compare.
 
-The five diagrams below show the full Dev architecture.
+<details>
+<summary>How one set of loader arms turned into twelve configurations</summary>
+<p>Take one loader arm, two choices for a kit, two leveling options, three base configurations and one interface. That’s 1 × 2 × 2 × 3 × 1, or twelve ways to configure that arm. I could assemble those options from their component records. A tractor could also come without the loader.</p>
+<p><a href="/static/img/compat-vehicle-sets.png">Open the original configuration diagram</a> or <a href="/static/img/compat-journey.png">follow a spec sheet from ingestion to the store</a>.</p>
+</details>
 
-[![The data journey, as specified for Dev. Inlets: a document fetcher for manufacturer pages and PDF spec sheets, public-source acquisition including portal submissions, and store webhooks, catalog runs and CSV files through provider adapters. Vehicle-Graph (LLM extraction with citations, seven validation layers, operator overrides, publication by pull request) and Product-Enrichment (persistent product ids, fields with provenance and confidence, ProductSourceRecord@v1) standardize the data under shared paired schemas. Machines land in an S3 vehicle bucket and products in the ProductMetadataExtensions table. A DiffDetector and Planner schedule only the affected work, including operator direct fits. The Compatibility Engine computes power, lift and connect edges, then fit edges, and a single writer loads Neptune Database and Analytics with a receipt per load. Compatibility-View, Agent Data Access (REST, MCP, CLI) and the store projection serve the results. The loop: fit results settle back into the product table, whose stream rebuilds each product's Bloom filter, and a change analyzer ignores the write-back so it never retriggers compute.](/static/img/compat-journey.png)](/static/img/compat-journey.png)
+[![How fields on a machine connect to the requirements of an attachment. The graph keeps a separate reason for each match.](/static/img/compat-paired.png)](/static/img/compat-paired.png)
 
-[![Building the machine graph with set algebra. A profile per family (tractor, tractor loader arms, loader) supplies the registries every stage reads. Canonical facts become vertices and properties, and vertices are filtered into sets by label: VE vehicle, AHS hydraulics, RH rear hitch, LA loader arms, TFK kit, AI interfaces, with THI the hitch interfaces and LAI = AI ∖ THI. Optional sets add the empty element, S_z = S ∪ {∅}. Loader-arms configurations are LAC = LA × TFK_z × MSL × BASE × LAI, which is 1 × 2 × 2 × 3 × 1 = 12 for one real arms model. Tractor configurations are C = VE × AHS × RH × LAC_z × CFG, so the count is VE · AHS · RH · (LAC + 1) · CFG, where the +1 is the tractor without a loader. Each tuple becomes a Configuration vertex with edges by rule: vehicle, hydraulics and rear hitch exactly once, loader arms zero or one times, and none for ∅. Registry UUIDs keep ids stable across rebuilds.](/static/img/compat-vehicle-sets.png)](/static/img/compat-vehicle-sets.png)
+<h3 id="self-healing">What made it self-healing?</h3>
 
-[![Paired schemas: each rule pairs a machine component field with a product variant field. can_power hydraulic: the machine's flow_rate_max must fall within the variant's minimum and maximum hydraulic flow, and its system_pressure may exceed the variant's max_operating_pressure_psi by no more than 5%. can_power PTO: engine_hp within the variant's minimum and maximum tractor horsepower. can_lift: variant weight no more than the rated lift capacity, meaning the 50% rating on wheeled loaders, the 35% rating on tracked loaders, or the loader-arm or 3-point hitch capacity on tractors. can_connect: one of 22 registered interface and mount pairs, 18 direct and 4 through an adapter, joining 24 shared interface nodes to shared mount nodes. A configuration fits a variant when power passes and any required connect and lift paths exist; margins stay on the power and lift edges, and a direct fit beats an adapter fit. One version set pins the schemas, rules, pairs, registry and Bloom format together.](/static/img/compat-paired.png)](/static/img/compat-paired.png)
+Say a manufacturer corrects the minimum flow on a motor. I can’t just recheck the machines I already had on the fit list. Lower that minimum and a machine I’d previously ruled out might be a match for the first time.
 
-[![Recompute only what changed. A change to a machine component or a product variant fires an object event or table stream. The DiffDetector diffs the subgraph before and after and names the edges to drop and the facets to recompute. The Planner, in Step Functions, syncs the graph, resolves ids, builds shards and launches the engine; bulk recompute releases a tenant's variants into the same queue in 1,000-variant chunks. Requests group into cohorts of up to 120 shards, flushed every 10 seconds, with five running at once. The minor phase computes power, lift and connect edges in parallel, one shard per facet and seed, 120 at a time. The single writer loads them into Neptune Database and Analytics, checks both hold the same edges and writes a receipt, and only then does the major phase build fit edges per variant or configuration. Postflow settles fits into the product table, syncs vehicle records to the store and tells the read model the plan is complete. For example, new hydraulics on a machine recompute only that component's power edges and the fits through them.](/static/img/compat-recompute.png)](/static/img/compat-recompute.png)
+I had the same problem in the opposite direction if a machine’s hydraulic specification changed. So I made every change start on one side and run against the other.
 
-[![Where the data lives. Systems of record: tenancy and access (tenants, clients, sites, users, entitlements, provider bindings), product identity (a ppid per tenant product and an rpid per reference product, each minted once), the enrichment workspace, machine registries (config_id, canonical facts, evidence, overrides) and the customer registry. Materialized: the product table with its stream, the vehicle bucket written only by publication, and each tenant's assortment. Graph: Neptune Database and Analytics holding the same edges, with ledgers for version sets, write receipts, bulk admission and direct fits. Projections: Compatibility-View, the store projection (a Bloom filter per product and vehicle records per store), the agent read model behind REST, MCP and CLI, and the analytics lake in S3 and Iceberg. Provider adapters ingest on one side and project on the other, chosen by each tenant's capability manifest with no default, and imports point one way: platforms, ecommerce, provider-core, compat-core. Each record has one owner, and everything downstream can be rebuilt from the records.](/static/img/compat-storage.png)](/static/img/compat-storage.png)
+- **Change a motor.** Recheck its power requirements against the machines. Remove the power relationships that no longer hold and add the ones that now do.
+- **Change a hydraulic system.** Recheck its output against the attachment variants. Update every configuration using that system.
+- **Keep the unaffected work.** Reuse the mount and lift results. Rebuild the final fit list from the new intersection.
 
-![A slice of the compatibility graph: a machine configuration links to its rear hitch, loader arm and auxiliary hydraulics; the rear hitch and loader arm each have a can_lift edge to a product variant, the rear hitch's interface connects to one of the variant's mounts, and the configuration has a COMPATIBLE edge to the variant](/static/img/compatibility-graph.png)
+When a dealer edited a product in Shopify, a webhook started that process. My software compared the old and new component records, recalculated the affected relationships and wrote the updated fit lists back to the store. The dealer could keep maintaining one catalog.
+
+In the [sample graph](#fit-graph), add the high-flow circuit to the standard loader. The machine can now use seven power connections the graph already has for that circuit. Three of those attachments could already run on standard flow. You get four new fits.
+
+<figure id="recomputation">
+<a href="/static/img/compat-recompute.png"><img src="/static/img/compat-recompute.png" alt="A change triggers a comparison between the two versions. The planner sends batches of component checks to workers. A shared writer confirms both graphs agree before the workers compute final fit."></a>
+<figcaption>The original design for recalculation. The first pass establishes which parts work together. The second pass uses those results to update what a customer can buy.</figcaption>
+</figure>
 
 ## Skills I taught myself
 
-- **Graph modeling and Neptune.** Writing Gremlin and OpenCypher bulk-load pipelines to store and traverse physical compatibility relations directly.
-- **AWS parallel orchestration.** Combining Step Functions, SQS, Lambda, DynamoDB, and CDK to shard independent facet computations and keep two Neptune stores consistent via write receipts.
-- **Validated LLM extraction.** Running Amazon Bedrock extraction with source citations behind seven deterministic validation layers so bad spec-sheet parses never enter the graph.
-- **Heavy machinery engineering specs.** Learned directly from founding Attachments King and selling equipment to operators myself.
+I could have one set of workers check the power requirements of a new motor while another checked lift capacity against the weight of each variant. I kept the interface and mount mappings separately. I split the work into shards by component and calculation. I used AWS Step Functions, Lambda and SQS to run them in parallel.
+
+Once I did that, the bottleneck was the number of calls I could make to Amazon Neptune. I was getting answers faster than I could load them.
+
+I put a gateway in front of Neptune. A semaphore gave each kind of operation a limited number of slots. A worker took a slot, did the work and handed it back. Instead of starting a load for every little piece of work, I grouped the results into bulk loads.
+
+<details>
+<summary>How I kept the two graphs in sync</summary>
+<p>I grouped up to 120 shards per phase, allowing up to ten seconds to collect a batch. A single writer loaded the component relationships into Neptune Database and Neptune Analytics. It checked that the two stores agreed before the second phase used those relationships to calculate final matches.</p>
+<p>This mattered on a correction. New motor specs paired with yesterday’s power relationships would produce an answer that looked plausible and was wrong. I recorded the version each stage had finished before letting dependent work proceed. <a href="/static/img/compat-storage.png">See where each record lived.</a></p>
+</details>
+
+The system could run **up to 126 compatibility operations in parallel**. Rechecking one machine or attachment against the other side took under a minute on average.
+
+You can [step through a small bulk load](#fg-build). Change how many workers the gateway lets through and watch which work has to wait.
 
 ## Result
 
-Scaled the production compatibility graph to 25M nodes, 100M edges, and 13.99M validated fit edges across more than 230 manufacturers, with under 1 minute full single-machine or single-attachment recomputation. The repository is private; I can walk through the full architecture on a call.
+My Amazon Neptune graph held **25 million nodes and 100 million edges**. Of those edges, **13.99 million** represented machine and attachment pairs that passed the applicable checks. Each match retained the margins behind it, like the extra 4.6 gallons per minute in the example above.
+
+<figure class="measure" id="catalog">
+<div class="measure-title">What the graph had to answer</div>
+<div class="meter-row"><span>Possible pairs</span><span class="meter"><i style="width:100%"></i></span><b>172.61 M</b></div>
+<div class="meter-row"><span>Matched pairs</span><span class="meter"><i style="width:8.105%"></i></span><b>13.99 M</b></div>
+<figcaption>4,586 configurations × 37,638 variants. The matches met the modeled requirements. The graph also held 7.69 million power relationships and 70.13 million lift relationships shared across configurations.</figcaption>
+</figure>
+
+When a competitor asked to buy the technology outright, it occurred to me that the most valuable part of my business might be the one thing on my site that was free. The software generated no revenue of its own. I was using it to sell low-margin attachments.
+
+I started Matchpoint Intelligence and sold it to companies I used to compete with. I built a REST API, a command line tool and an MCP server from one OpenAPI definition. For a dealer, that meant their counter staff, website and AI assistant could all give the same answer and explain why.

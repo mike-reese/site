@@ -1,0 +1,30 @@
+<svg class="fw-diagram" viewBox="120 12 960 560" role="img" aria-labelledby="fw-svg-title fw-svg-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="fw-svg-title">Subconscious GTM Flywheel</title>
+  <desc id="fw-svg-desc">Growth at the center of six connected nodes. An inner orange loop runs from Proof to Informed buyers to Calls and product usage to Objections and results and back to Proof. Growth and Proof both feed Lower acquisition cost structure, which unlocks Wider reach and feeds back into Informed buyers.</desc>
+  <defs>
+    <marker id="fw-ah-o" markerUnits="userSpaceOnUse" viewBox="0 0 16 16" markerWidth="16" markerHeight="16" refX="12.5" refY="8" orient="auto">
+      <path d="M3 2.5L12.5 8L3 13.5" fill="none" stroke="#ff5c28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="fw-ah-i" markerUnits="userSpaceOnUse" viewBox="0 0 16 16" markerWidth="16" markerHeight="16" refX="12.5" refY="8" orient="auto">
+      <path d="M3 2.5L12.5 8L3 13.5" fill="none" stroke="#101820" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <path d="M642.7 185.6A165 165 0 0 1 759.4 302.3" fill="none" stroke="#ff5c28" stroke-width="4.6" stroke-linecap="round" marker-end="url(#fw-ah-o)"/>
+  <path d="M759.4 387.7A165 165 0 0 1 664.5 496.9" fill="none" stroke="#ff5c28" stroke-width="4.6" stroke-linecap="round" marker-end="url(#fw-ah-o)"/>
+  <path d="M535.5 496.9A165 165 0 0 1 440.6 387.7" fill="none" stroke="#ff5c28" stroke-width="4.6" stroke-linecap="round" marker-end="url(#fw-ah-o)"/>
+  <path d="M440.6 302.3A165 165 0 0 1 557.3 185.6" fill="none" stroke="#ff5c28" stroke-width="4.6" stroke-linecap="round" marker-end="url(#fw-ah-o)"/>
+  <path d="M534.9 279.9C485 235 410 194 352 124" fill="none" stroke="#f6f3ef" stroke-width="12"/>
+  <path d="M534.9 279.9C485 235 410 194 352 124" fill="none" stroke="#101820" stroke-width="3" stroke-linecap="round" marker-end="url(#fw-ah-i)"/>
+  <path d="M552 162C516 148 478 138 440 122" fill="none" stroke="#101820" stroke-width="3" stroke-linecap="round" marker-end="url(#fw-ah-i)"/>
+  <path d="M492 70C556 34 658 34 720 69" fill="none" stroke="#101820" stroke-width="3" stroke-linecap="round" marker-end="url(#fw-ah-i)"/>
+  <path d="M832 106C858 172 856 242 828 306" fill="none" stroke="#101820" stroke-width="3" stroke-linecap="round" marker-end="url(#fw-ah-i)"/>
+  <circle cx="600" cy="345" r="92" fill="#101820"/>
+  <text text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="27" font-weight="600" fill="#ffffff"><tspan x="600" y="354.5">Growth</tspan></text>
+  <circle cx="534.9" cy="279.9" r="6" fill="#ff5c28" stroke="#f6f3ef" stroke-width="2"/>
+  <text text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="27" font-weight="600" fill="#101820"><tspan x="600" y="174.4">Proof</tspan></text>
+  <text text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="27" font-weight="600" fill="#101820"><tspan x="795" y="338.9">Informed</tspan><tspan x="795" y="369.9">buyers</tspan></text>
+  <text text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="27" font-weight="600" fill="#101820"><tspan x="600" y="507">Calls &amp;</tspan><tspan x="600" y="538">product usage</tspan></text>
+  <text text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="27" font-weight="600" fill="#101820"><tspan x="405" y="338.9">Objections</tspan><tspan x="405" y="369.9">&amp; results</tspan></text>
+  <text text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="27" font-weight="600" fill="#101820"><tspan x="355" y="73.5">Lower acquisition</tspan><tspan x="355" y="104.5">cost structure</tspan></text>
+  <text text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-size="27" font-weight="600" fill="#101820"><tspan x="820" y="89.5">Wider reach</tspan></text>
+</svg>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Will it fit my machine? | Mike Reese</title>
+  <meta name="description" content="Pick a loader, try different motors on a brush mulcher and follow the machine ID from a Shopify fit filter to a sample order.">
+  <link rel="stylesheet" href="/static/brand/tokens.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="shop.css">
+  <link rel="stylesheet" href="graph.css">
+</head>
+<body>
+  <main id="main" class="lab">
+    <a class="back" href="/work/storefront-fitment-filter/">← The Attachments King storefront</a>
+    <h1>Will it fit my machine?</h1>
+    <p class="shop-intro">At Attachments King, a customer could pick the right mulcher and still order the wrong motor. I rebuilt that choice here. The standard loader supplies 23 gallons per minute. Try the <strong>12–25 gpm</strong> motor, then <a href="#fit-graph">see why it fits</a>.</p>
+    <p class="shop-note">This offline demo uses sample products and machine IDs. Checkout stays in this tab.</p>
+
+    <section id="shop" aria-label="Sample Attachments King store" tabindex="-1">
+      <div id="shop-fallback">
+        <h2>One loader, three motors</h2>
+        <p>The standard loader exceeds the 8–20 gpm motor’s upper limit. The 12–25 gpm option fits. A 32–40 gpm motor needs the high-flow package, which supplies 36.6 gpm.</p>
+        <p>I stored a compact set of matching machine IDs on each variant. The browser could filter the full collection before showing the first page, then put the machine ID on the order so our team could check it again. <a href="/work/compatibility-engine/">See how I calculated fit.</a></p>
+      </div>
+      <div id="shop-live" hidden>
+        <div class="store-bar">
+          <h2><img src="/static/img/attachments-king-video.png" alt="Attachments King" width="150" height="66"></h2>
+          <input id="shop-search" aria-label="Search attachments by name, SKU or option" type="search" placeholder="Search attachments" autocomplete="off">
+          <button type="button" id="open-orders">Orders <span id="order-count">(0)</span></button>
+          <button type="button" id="open-cart">Cart <span id="cart-count">(0)</span></button>
+        </div>
+        <div class="store-layout">
+          <aside aria-label="Saved machines and filters">
+            <fieldset>
+              <legend>Your machines</legend>
+              <div id="saved-machines"></div>
+            </fieldset>
+            <button id="manage-machines" class="store-link" type="button">Add a machine</button>
+            <fieldset id="shop-filters">
+              <legend>Show only</legend>
+              <label><input id="compatible" type="checkbox">Fits my machine</label>
+              <label><input id="stocked" type="checkbox">In stock</label>
+            </fieldset>
+          </aside>
+          <div id="shop-view">
+            <div id="listing">
+              <div class="listing-head">
+                <h3 id="catalog-count" aria-live="polite" tabindex="-1"></h3>
+                <label>Sort by
+                  <select id="shop-sort">
+                    <option value="featured">Featured</option>
+                    <option value="name">Name A–Z</option>
+                    <option value="weight">Lightest first</option>
+                  </select>
+                </label>
+              </div>
+              <div id="products"></div>
+              <div class="shop-pager" id="pager">
+                <button type="button" id="prev-page">← Previous</button>
+                <span id="page-number"></span>
+                <button type="button" id="next-page">Next →</button>
+              </div>
+            </div>
+            <div id="product" hidden></div>
+          </div>
+        </div>
+        <p class="shop-bottom"><span id="shop-caption"></span> <button class="store-link" id="trace-example" type="button" hidden>Try the mulcher example</button> <a href="#fit-graph">See the fit checks ↓</a> <a href="#bloom-demo">Inspect the filter ↓</a></p>
+        <p id="shop-status" class="store-sr" role="status" aria-atomic="true"></p>
+        <dialog id="store-dialog" aria-labelledby="dialog-title">
+          <div class="dialog-head">
+            <h2 id="dialog-title" tabindex="-1"></h2>
+            <button id="close-dialog" type="button">Close</button>
+          </div>
+          <div id="dialog-content"></div>
+        </dialog>
+      </div>
+    </section>
+
+    <div id="fit-graph">
+      <details id="fg-records">
+        <summary>What the fit checks look for</summary>
+        <p>First I check the mount. Then I compare hydraulic flow, pressure and weight with the limits on the selected parts. A failed check rules out the variant.</p>
+      </details>
+      <details id="fg-build">
+        <summary>How I updated the graph</summary>
+        <p>Workers compare the changed component with every part on the other side. The gateway batches their results into a bulk load before it calculates final matches.</p>
+        <p><a href="/work/compatibility-engine/#updates">How I kept the two graphs in sync</a></p>
+      </details>
+    </div>
+
+    <section id="bloom-demo" aria-labelledby="filter-title" hidden>
+      <h2 id="filter-title">How did the browser know?</h2>
+      <p>I put a Bloom filter on each Shopify variant. For every matching machine, I hashed the ID of its configuration and switched on a few bits. Your browser checks those same positions for the machine you picked.</p>
+      <div class="bloom-controls">
+        <label>Machine
+          <select id="probe-machine"></select>
+        </label>
+        <label>Attachment and option
+          <select id="probe-variant"></select>
+        </label>
+      </div>
+      <div class="bloom-test">
+        <div>
+          <p class="shop-note">Shopify machine ID</p>
+          <code id="probe-id"></code>
+          <div id="bit-grid" aria-hidden="true"></div>
+          <p class="shop-note">The dark cells are set. Outlines mark the positions this ID checks.</p>
+        </div>
+        <div>
+          <p id="bit-answer" role="status" aria-atomic="true"></p>
+          <p id="bit-reason"></p>
+          <p id="bit-compare"></p>
+        </div>
+      </div>
+      <details id="collision">
+        <summary>Can the filter show a bucket that won’t fit?</summary>
+        <p>I can make that happen by giving the filter just four bits. The mini bucket with a pin mount fits one mini loader. Try checking the standard track loader against that tiny filter.</p>
+        <fieldset>
+          <legend>Space for the same two hashes</legend>
+          <label><input type="radio" name="bit-count" value="4" checked>4 bits</label>
+          <label><input type="radio" name="bit-count" value="8">8 bits</label>
+        </fieldset>
+        <div id="trial-bits" aria-hidden="true"></div>
+        <p id="collision-result" role="status" aria-atomic="true"></p>
+        <p class="shop-note">This changes only the illustration. The shop keeps its full filter.</p>
+      </details>
+      <details>
+        <summary>See the variant’s stored value and how I sized it</summary>
+        <p id="filter-size"></p>
+        <code id="filter-value"></code>
+        <p id="filter-scale"></p>
+        <p>Different IDs can light up the same bits. A positive result can be wrong, and bad specifications can put the wrong machine in the set. That’s why our team kept the machine on the order for a final check.</p>
+      </details>
+      <p class="shop-source">In the store I ran the <a href="/work/compatibility-engine/">fit calculations</a> on AWS. This example builds the filters in your browser from sample specifications, including the 23 and 36.6 gpm readings from my test data. <a href="#shop">Back to the shop ↑</a></p>
+    </section>
+  </main>
+  <script src="catalog.js"></script>
+  <script src="equipment.js"></script>
+  <script src="graph.js"></script>
+  <script src="shop.js"></script>
+</body>
+</html>

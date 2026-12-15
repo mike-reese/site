@@ -3,7 +3,8 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use serde_json::Value;
+use dom_query::Document;
+use serde_json::{Value, json};
 use site_core::{Site, server_spec};
 
 fn repo() -> PathBuf {
@@ -40,6 +41,23 @@ fn read(out: &Path, path: &str) -> String {
     std::fs::read_to_string(out.join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
 }
 
+const RESUME: &str = "/static/resume/Mike_Reese_Master_Resume.pdf";
+
+fn page(out: &Path, path: &str) -> Document {
+    Document::from(read(out, path).as_str())
+}
+
+fn links(doc: &Document, selector: &str) -> Vec<String> {
+    doc.select(selector)
+        .nodes()
+        .iter()
+        .map(|node| {
+            let href = node.attr("href").expect("link has no destination");
+            href.strip_prefix("https://mikereese.dev").unwrap_or(&href).to_string()
+        })
+        .collect()
+}
+
 fn jsonld(html: &str) -> Value {
     let start = html.find("application/ld+json\">").unwrap() + "application/ld+json\">".len();
     let end = start + html[start..].find("</script>").unwrap();
@@ -60,6 +78,7 @@ fn writes_every_page_and_machine_readable_file() {
         "index.md",
         "agents/index.html",
         "404.html",
+        "methodology/index.html",
         "robots.txt",
         "static/style.css",
         "data/experiments/G001.json",
@@ -69,17 +88,19 @@ fn writes_every_page_and_machine_readable_file() {
         assert!(out.join(path).exists(), "missing {path}");
     }
     let sitemap = read(&out, "sitemap.xml");
-    let demo_pages = std::fs::read_dir(repo().join("demos"))
-        .ok()
-        .map(|entries| {
-            entries
-                .filter_map(|e| e.ok())
-                .filter(|e| e.path().is_dir() && e.path().join("index.html").is_file())
-                .count()
-        })
-        .unwrap_or(0);
     assert_eq!(site.tracks.len(), 5);
-    assert_eq!(sitemap.matches("<loc>").count(), 19 + site.tracks.len() + demo_pages);
+    let standalone = ["/", "/agents/", "/methodology/"];
+    for path in standalone {
+        assert!(sitemap.contains(&format!("<loc>https://mikereese.dev{path}</loc>")));
+    }
+    let locations = standalone.len()
+        + site.work.len()
+        + site.experiment_groups.len()
+        + site.experiments().count()
+        + site.self_study.len()
+        + site.tracks.len()
+        + DEMOS.len();
+    assert_eq!(sitemap.matches("<loc>").count(), locations);
     assert_eq!(site.self_study.len(), 2);
     for s in &site.self_study {
         assert!(read(&out, &format!("self-study/{}/index.html", s.slug)).contains(&s.title));
@@ -113,17 +134,28 @@ fn resume_and_structured_data_are_valid() {
     assert_eq!(resume["basics"]["name"], "Mike Reese");
     assert_eq!(resume["work"].as_array().unwrap().len(), 4);
     assert_eq!(resume["projects"].as_array().unwrap().len(), 8);
-    assert_eq!(resume["basics"]["profiles"][0]["username"], "mike-reese");
-    assert_eq!(resume["basics"]["profiles"][2]["network"], "X");
-    assert_eq!(resume["basics"]["profiles"][2]["url"], "https://x.com/MikeReeseX");
-    assert_eq!(resume["basics"]["profiles"][2]["username"], "MikeReeseX");
-
-    let home_html = read(&out, "index.html").replace("&#x2f;", "/");
-    assert!(home_html.contains(r#"<a class="name" href="/">Mike Reese</a>"#));
+    assert_eq!(
+        resume["basics"]["profiles"],
+        json!([{"network": "GitHub", "url": "https://github.com/mike-reese", "username": "mike-reese"}])
+    );
+    let home_html = read(&out, "index.html");
+    let doc = Document::from(home_html.as_str());
+    assert_eq!(
+        doc.select("header a[href='/'][aria-label='Mike Reese home']")
+            .text()
+            .trim(),
+        "Mike Reese"
+    );
     assert!(!home_html.contains("Personal Portfolio"));
-    assert!(home_html.contains(r#"<a href="https://x.com/MikeReeseX">X</a>"#));
-    assert!(home_html.contains(r#"<a href="/static/resume/Mike_Reese_Master_Resume.pdf">Résumé (PDF)</a>"#));
-    assert!(out.join("static/resume/Mike_Reese_Master_Resume.pdf").exists());
+    assert_eq!(
+        doc.select("footer a[href='https://github.com/mike-reese']")
+            .text()
+            .as_ref(),
+        "GitHub"
+    );
+    assert_eq!(links(&doc, "header a.download"), [RESUME]);
+    assert_eq!(links(&doc, "#current a[href$='.pdf']"), [RESUME]);
+    assert!(std::fs::read(out.join(&RESUME[1..])).unwrap().starts_with(b"%PDF-"));
     assert!(!home_html.contains("Mike_Reese_Context_Research_Resume"));
     assert!(
         !out.join("static/resume/Mike_Reese_Context_Research_Resume.pdf")
@@ -131,29 +163,25 @@ fn resume_and_structured_data_are_valid() {
     );
     assert!(!home_html.contains("Résumé (Word)"));
     assert!(!home_html.contains("Résumé (JSON)"));
-    assert!(!home_html.contains(r#"<a href="/agents/">For agents</a>"#));
-    assert!(!home_html.contains("<h2>For AI agents</h2>"));
-    assert!(home_html.contains(r#"For AI agents: <a href="/agents/">How to connect</a>"#));
+    assert_eq!(doc.select("footer a[href='/agents/']").text().as_ref(), "Project data");
+    assert_eq!(
+        doc.select("footer a[href='/methodology/']").text().as_ref(),
+        "Methodology"
+    );
     assert!(!home_html.contains("Mike_Reese_Context_Research_Resume.docx"));
     assert!(
         !out.join("static/resume/Mike_Reese_Context_Research_Resume.docx")
             .exists()
     );
-    assert!(read(&out, "llms.txt").contains("[X](https://x.com/MikeReeseX)"));
+    assert!(read(&out, "llms.txt").contains("[GitHub](https://github.com/mike-reese)"));
 
-    let home = jsonld(&read(&out, "index.html"));
+    let home = jsonld(&home_html);
     assert_eq!(
         (home["@context"].as_str(), home["@type"].as_str()),
         (Some("https://schema.org"), Some("ProfilePage"))
     );
     assert_eq!(home["mainEntity"]["name"], "Mike Reese");
-    assert!(
-        home["mainEntity"]["sameAs"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|u| u == "https://x.com/MikeReeseX")
-    );
+    assert_eq!(home["mainEntity"]["sameAs"], json!(["https://github.com/mike-reese"]));
     for page in ["experiments/e022-e023/index.html", "experiments/g001/index.html"] {
         let report = jsonld(&read(&out, page));
         assert_eq!(report["@type"], "Report");
@@ -205,9 +233,10 @@ fn experiment_numbers_come_from_the_exported_data() {
         } else {
             "Not supported"
         };
-        assert!(md.contains("## Results at a glance"), "{id}: the comparison is missing");
+        let sections: Vec<_> = md.lines().filter_map(|line| line.strip_prefix("## ")).collect();
+        assert_eq!(sections, ["The arms", "Results", "Totals", "Details"], "{id}");
         assert!(
-            md.contains(&format!("## Stage evidence\n\n**{verdict}.**")),
+            md.contains(&format!("## Results\n\n**{verdict}.**")),
             "{id}: the verdict is not the data's"
         );
         if id == "E009-E010" {
@@ -263,7 +292,9 @@ fn experiment_numbers_come_from_the_exported_data() {
             }
         }
     }
-    let html = read(&out, "experiments/g001/index.html");
+    let group = page(&out, "experiments/g001/index.html");
+    let plot = group.select("figure.dot-plot");
+    assert_eq!(plot.length(), 1);
     let scored: usize = data["conditions"]
         .as_array()
         .unwrap()
@@ -294,28 +325,23 @@ fn experiment_numbers_come_from_the_exported_data() {
         })
         .sum();
     assert_eq!(
-        html.matches("class=\"plot-dot\"").count(),
+        plot.select(".plot-dot").length(),
         scored,
         "one dot per scored stage of each arm"
     );
-    let plot = html
-        .split("<figure class=\"chart dot-plot\">")
-        .nth(1)
-        .unwrap()
-        .split("</figure>")
-        .next()
-        .unwrap();
-    assert_eq!(
-        plot.matches("class=\"plot-success\"").count(),
-        plot.matches("class=\"plot-run").count(),
-        "each plotted run needs its condition's shaded quality region"
-    );
+    let runs = plot.select("details.series");
+    assert!(runs.exists());
+    for run in runs.iter() {
+        assert_eq!(run.select("summary .plot-success").length(), 1);
+        assert_eq!(run.select("li").length(), run.select(".plot-dot").length());
+    }
+    let labels = plot.select(".plot-label").text();
     for c in data["conditions"].as_array().unwrap() {
         for run in c["runs"].as_array().unwrap() {
             let model = run["builder"]["model_id"].as_str().unwrap();
             let effort = run["builder"]["reasoning_effort"].as_str().unwrap();
             assert!(
-                plot.contains(&format!("{model} · {effort}")),
+                labels.contains(&format!("{model} · {effort}")),
                 "plot omits model effort for {model}"
             );
         }
@@ -353,7 +379,13 @@ fn rust_conversion_pages_show_the_preceding_stages_recorded_python_complexity() 
         }
         let id = c["id"].as_str().unwrap().to_lowercase();
         let page = read(&out, &format!("experiments/{id}.md"));
-        let overview = page.split("## What changed in this condition").next().unwrap();
+        let totals = page
+            .split_once("## Totals")
+            .unwrap()
+            .1
+            .split_once("## Details")
+            .unwrap()
+            .0;
         for run in c["runs"].as_array().unwrap() {
             let stages = run["stages"].as_array().unwrap();
             let previous = &stages[stages.len() - 2];
@@ -363,7 +395,7 @@ fn rust_conversion_pages_show_the_preceding_stages_recorded_python_complexity() 
                     .as_f64()
                     .unwrap();
                 assert!(
-                    overview.contains(&format!("{cc:.2}")),
+                    totals.contains(&format!("{cc:.2}")),
                     "{id}: missing pre-Rust CC for {name}"
                 );
             }
@@ -418,7 +450,7 @@ fn every_arm_is_described_and_the_hypothesis_arms_are_set_apart() {
 fn copy_site() -> (tempfile::TempDir, PathBuf) {
     let dir = tempfile::tempdir().unwrap();
     let copy = dir.path().join("site");
-    for sub in ["content", "templates", "static", "data"] {
+    for sub in ["content", "templates", "static", "data", "demos"] {
         copy_tree(&repo().join(sub), &copy.join(sub));
     }
     (dir, copy)
@@ -542,96 +574,79 @@ fn selected_work_follows_explicit_order() {
     assert_eq!(
         slugs,
         [
-            "compatibility-engine",
             "storefront-fitment-filter",
-            "local-ci",
+            "compatibility-engine",
             "loop-harness",
             "gas-city",
-            "experiment-harness",
             "telos",
+            "experiment-harness",
             "subconscious-gtm",
+            "local-ci",
         ]
     );
-    let factories: Vec<&str> = site
-        .work
-        .iter()
-        .filter(|w| w.group.as_deref() == Some("Software factories"))
-        .map(|w| w.slug.as_str())
-        .collect();
-    assert_eq!(factories, ["loop-harness", "gas-city"]);
-
-    // The template engine writes `/` in attributes as `&#x2f;`, which browsers decode.
-    let home = read(&out, "index.html").replace("&#x2f;", "/");
-    assert!(!home.contains(">Agentic<"));
-    assert!(!home.contains(">Deterministic<"));
-    let (first, last) = (
-        home.find("/work/compatibility-engine/").unwrap(),
-        home.find("/work/subconscious-gtm/").unwrap(),
-    );
-    assert!(first < last, "selected work does not follow explicit order");
-    assert_eq!(
-        home.matches(r#"<li class="group" data-group="software-factories">Software factories</li>"#)
-            .count(),
-        1
-    );
-    assert!(read(&out, "llms.txt").contains("(Software factories · AWS, Containers, Python, Graph data, Skills)"));
-    assert!(
-        read(&out, "work/telos/index.html")
-            .replace("&#x2f;", "/")
-            .contains("Next → <a href=\"https://mikereese.dev/work/subconscious-gtm/\">")
-    );
+    let home = page(&out, "index.html");
+    let projects: Vec<_> = slugs.iter().map(|slug| format!("/work/{slug}/")).collect();
+    assert_eq!(links(&home, "#project-list li a"), projects);
+    assert_eq!(links(&home, "#about .actions a"), projects[..2]);
+    for (i, slug) in slugs.iter().enumerate() {
+        let doc = page(&out, &format!("work/{slug}/index.html"));
+        assert_eq!(
+            links(&doc, "nav.next a"),
+            projects.get(i + 1).map(String::as_str).as_slice(),
+            "{slug}"
+        );
+        let jumps = links(&doc, "nav.jump a");
+        assert!(!jumps.is_empty(), "{slug} has no section links");
+        for href in jumps {
+            assert_eq!(doc.select(&href).length(), 1, "{slug} has no unique target for {href}");
+        }
+    }
 }
 
 #[test]
 fn projects_carry_infrastructure_tags_for_the_filters() {
     let (_dir, out) = built();
-    let home = read(&out, "index.html");
-    for tag in [
-        "aws",
-        "containers",
-        "rust",
-        "python",
-        "graph-data",
-        "frontend",
-        "mcp",
-        "hooks",
-        "skills",
-        "evals",
-    ] {
-        assert!(
-            home.contains(&format!(r#"class="chip" data-tag="{tag}""#)),
-            "no filter for {tag}"
-        );
+    let home = page(&out, "index.html");
+    assert!(home.select("a[href='#project-list']").exists());
+    assert!(home.select("details#project-list > summary").exists());
+    assert!(home.select("#project-list .picker[hidden] select#technology").exists());
+    assert!(home.select("#project-list label[for='technology']").exists());
+    assert!(home.select("#project-list [role=status]").exists());
+    assert!(home.select("script[defer][src='/static/browse.js']").exists());
+    assert!(out.join("static/browse.js").is_file());
+    assert!(!home.select("#project-list li[hidden]").exists());
+    let tags = home.select("#project-list li[data-tags]");
+    assert_eq!(tags.length(), 8);
+    for item in tags.nodes() {
+        let keys = item.attr("data-tags").unwrap();
+        assert!(!keys.trim().is_empty());
+        for tag in keys.split_whitespace() {
+            assert_eq!(
+                home.select(&format!("#technology option[value='{tag}']")).length(),
+                1,
+                "{tag}"
+            );
+        }
     }
-    // Without JavaScript the filters stay hidden and every project shows.
-    assert!(home.contains(r#"<div class="filters" hidden>"#));
-    assert!(
-        home.contains(r#"data-tags="containers rust python graph-data frontend mcp hooks evals""#),
-        "Telos has the wrong tags"
-    );
-    assert!(!home.contains(r#"data-tags="""#), "a project has no tags");
-    assert!(read(&out, "llms.txt").contains("· AWS, Containers, Python, Graph data, Skills):"));
-    let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
-    assert!(
-        site.work.iter().any(|w| w.tags.len() > 1),
-        "no project has more than one tag"
-    );
+    let telos = tags.filter(":has(a[href$='/work/telos/'])");
+    let telos_tags = telos.attr("data-tags").unwrap();
+    assert_eq!(telos_tags.trim(), "rust python graph-data mcp hooks evals");
+    assert!(read(&out, "llms.txt").contains("(Rust, Python, Graph data, MCP, Hooks, Evals):"));
 }
 
 #[test]
-fn current_work_sits_between_about_and_selected_work() {
+fn current_work_is_in_research_the_project_list_and_llms() {
     let (_dir, out) = built();
     let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
     let current = site.current_work().expect("profile.toml names the current work");
-    let home = read(&out, "index.html").replace("&#x2f;", "/");
-    let at = |needle: &str| home.find(needle).unwrap_or_else(|| panic!("missing {needle}"));
-    assert!(at("<h2>About</h2>") < at("<h2>Current work</h2>"));
-    assert!(at("<h2>Current work</h2>") < at("<h2>Selected work</h2>"));
-    let section = &home[at("<h2>Current work</h2>")..at("<h2>Selected work</h2>")];
-    assert!(section.contains(&format!("href=\"{}\"", current.url)));
-    // Selected work still lists every project, the current one included.
-    assert!(home[at("<h2>Selected work</h2>")..].contains(&format!("href=\"{}\"", current.url)));
-
+    assert_eq!(current.slug, "telos");
+    let home = page(&out, "index.html");
+    assert_eq!(
+        links(&home, "#experiments #telos a[href$='/work/telos/']"),
+        ["/work/telos/"]
+    );
+    assert!(links(&home, "#project-list li a").contains(&"/work/telos/".to_string()));
+    assert!(home.select("#current a[href^='mailto:']").exists());
     let llms = read(&out, "llms.txt");
     let entry = format!("## Current work\n\n- [{}]({})", current.title, current.markdown_url);
     assert!(llms.find(&entry).unwrap() < llms.find("## Selected work").unwrap());
@@ -639,14 +654,10 @@ fn current_work_sits_between_about_and_selected_work() {
 
 #[test]
 fn a_current_work_that_names_no_project_fails_the_build() {
-    let dir = tempfile::tempdir().unwrap();
-    let copy = dir.path().join("site");
-    for sub in ["content", "templates", "static", "data"] {
-        copy_tree(&repo().join(sub), &copy.join(sub));
-    }
+    let (dir, copy) = copy_site();
     let profile = copy.join("content/profile.toml");
     let text = std::fs::read_to_string(&profile).unwrap();
-    std::fs::write(&profile, text.replace(r#"current = "local-ci""#, r#"current = "nope""#)).unwrap();
+    std::fs::write(&profile, text.replace(r#"current = "telos""#, r#"current = "nope""#)).unwrap();
     let result = run(&copy, &dir.path().join("dist"), false);
     assert!(!result.status.success());
     assert!(String::from_utf8_lossy(&result.stderr).contains(r#"`current = "nope"` under [work] names no file"#));
@@ -654,11 +665,7 @@ fn a_current_work_that_names_no_project_fails_the_build() {
 
 #[test]
 fn a_tag_outside_the_list_fails_the_build() {
-    let dir = tempfile::tempdir().unwrap();
-    let copy = dir.path().join("site");
-    for sub in ["content", "templates", "static", "data"] {
-        copy_tree(&repo().join(sub), &copy.join(sub));
-    }
+    let (dir, copy) = copy_site();
     let page = copy.join("content/work/telos.md");
     let text: String = std::fs::read_to_string(&page)
         .unwrap()
@@ -679,76 +686,87 @@ fn a_tag_outside_the_list_fails_the_build() {
 }
 
 #[test]
-fn filters_come_in_two_labeled_rows_and_a_tag_lives_in_one() {
+fn technology_options_are_grouped_and_a_tag_lives_in_one_group() {
     let (_dir, out) = built();
-    let home = read(&out, "index.html");
-    let at = |needle: &str| home.find(needle).unwrap_or_else(|| panic!("missing {needle}"));
-    let order = [
-        ">Infra</span>",
-        r#"data-tag="aws""#,
-        ">LLM tooling</span>",
-        r#"data-tag="mcp""#,
-        r#"class="reset idle""#,
-    ];
-    assert!(
-        order.windows(2).all(|p| at(p[0]) < at(p[1])),
-        "filter rows are out of order"
+    let home = page(&out, "index.html");
+    assert_eq!(
+        home.select("#technology > option[value='']").text().as_ref(),
+        "All technologies"
     );
-
-    let dir = tempfile::tempdir().unwrap();
-    let copy = dir.path().join("site");
-    for sub in ["content", "templates", "static", "data"] {
-        copy_tree(&repo().join(sub), &copy.join(sub));
+    let groups = home.select("#technology optgroup");
+    assert_eq!(groups.length(), 2);
+    for (group, (name, tags)) in groups.iter().zip([
+        (
+            "Engineering",
+            &["aws", "containers", "rust", "python", "graph-data", "frontend"][..],
+        ),
+        ("Coding agents", &["mcp", "hooks", "skills", "evals"][..]),
+    ]) {
+        assert_eq!(group.attr("label").as_deref(), Some(name));
+        let values: Vec<_> = group
+            .select("option")
+            .nodes()
+            .iter()
+            .map(|option| option.attr("value").unwrap().to_string())
+            .collect();
+        assert_eq!(values, tags);
     }
+
+    let (dir, copy) = copy_site();
     let profile = copy.join("content/profile.toml");
     let text = std::fs::read_to_string(&profile)
         .unwrap()
         .replacen(r#"tags = ["AWS","#, r#"tags = ["MCP", "AWS","#, 1);
     std::fs::write(&profile, text).unwrap();
     let result = run(&copy, &dir.path().join("dist"), false);
+    assert!(!result.status.success());
     assert!(String::from_utf8_lossy(&result.stderr).contains("tag `MCP` appears in more than one filter row"));
 }
 
 #[test]
 fn experiments_are_nested_in_their_group() {
     let (_dir, out) = built();
-    let home = read(&out, "index.html").replace("&#x2f;", "/");
+    let home = page(&out, "index.html");
+    assert_eq!(
+        links(&home, "#algebraic-context a[href*='/experiments/']"),
+        ["/experiments/g001/"]
+    );
     let site: Site = serde_json::from_str(&read(&out, "data/site.json")).unwrap();
-    let group = &site.experiment_groups[0];
-    let heading = format!(
-        r#"<h3 class="question" id="group-g001"><a href="https://mikereese.dev/experiments/g001/">{}"#,
-        group.question.replace('\'', "&#x27;")
-    );
-    let at = |needle: &str| home.find(needle).unwrap_or_else(|| panic!("missing {needle}"));
-    let order = [
-        r#"<article class="exp-group""#,
-        heading.as_str(),
-        r#"<ol class="exp-list">"#,
-        ">E009-E010<",
-        ">E015-E017<",
-        ">E018-E025<",
-        ">E020-E026<",
-        ">E022-E023<",
-        ">E024<",
-        "</ol>",
-        "</article>",
-    ];
-    assert!(
-        order.windows(2).all(|p| at(p[0]) < at(p[1])),
-        "experiments are not nested in run order"
-    );
-    assert!(home.contains("Generation · fresh codebase · 7 declarative stages · z3-checked algebra"));
-    assert!(home.contains("Generation · fresh codebase · 5 imperative stages · z3-checked algebra"));
-
     assert_eq!(site.experiment_groups.len(), 1);
-    assert_eq!(site.experiment_groups[0].experiments.len(), 6);
+    let group = &site.experiment_groups[0];
+    let ids = ["E009-E010", "E015-E017", "E018-E025", "E020-E026", "E022-E023", "E024"];
+    assert_eq!(group.experiments.iter().map(|e| e.id.as_str()).collect::<Vec<_>>(), ids);
+    let report = page(&out, "experiments/g001/index.html");
+    let expected: Vec<_> = ids
+        .iter()
+        .map(|id| format!("/experiments/{}/", id.to_lowercase()))
+        .collect();
+    assert_eq!(links(&report, ".dot-plot a"), expected);
+    assert_eq!(links(&report, ".summary-table a"), expected);
+    let conditions = report.select(".dot-plot a").text();
+    assert!(conditions.contains("Generation · fresh codebase · 7 declarative stages · z3-checked algebra"));
+    assert!(conditions.contains("Generation · fresh codebase · 5 imperative stages · z3-checked algebra"));
     let llms = read(&out, "llms.txt");
     assert!(llms.contains(&format!("### G001: {}", group.question)));
     assert!(llms.contains(&format!("Hypothesis: {}", group.hypothesis)));
-    let page = read(&out, "experiments/e022-e023/index.html").replace("&#x2f;", "/");
-    assert!(page.contains("5 questions · z3-checked algebra · Result: not supported"));
-    assert!(page.contains("Experiments / G001 / E022-E023"));
-    assert!(page.contains(r#"<a href="/experiments/g001/">Experiments / G001"#));
+    let condition = page(&out, "experiments/e022-e023/index.html");
+    assert!(
+        condition
+            .select(".meta")
+            .text()
+            .contains("5 questions · z3-checked algebra · Result: not supported")
+    );
+    assert!(
+        condition
+            .select(".back")
+            .text()
+            .contains("Experiments / G001 / E022-E023")
+    );
+    assert_eq!(links(&condition, ".back"), ["/experiments/g001/"]);
+    assert_eq!(
+        condition.select(".meta a[href='/experiments/g001/']").text().as_ref(),
+        group.question
+    );
 }
 
 #[test]
@@ -772,42 +790,78 @@ fn self_study_tracks_render_across_home_pages_llms_and_search() {
     let slugs: Vec<&str> = site.self_study.iter().map(|s| s.slug.as_str()).collect();
     assert_eq!(slugs, ["inference-engineering-fundamentals", "ai-ml-fundamentals"]);
 
-    let home = read(&out, "index.html").replace("&#x2f;", "/");
-    let at = |needle: &str| home.find(needle).unwrap_or_else(|| panic!("missing {needle}"));
-    assert!(at("<h2>Experiments</h2>") < at("<h2>Self-study</h2>"));
-    assert!(at("<h2>Self-study</h2>") < at("<h2>Experience</h2>"));
-    assert!(home.contains(r#"<a href="/#self-study">Self-study</a>"#));
-    assert!(home.contains("/self-study/inference-engineering-fundamentals/"));
-    assert!(home.contains("/self-study/ai-ml-fundamentals/"));
-    assert!(home.contains("https://github.com/mike-reese/inference-engineering-practice"));
-    assert!(home.contains("https://github.com/mike-reese/ai-ml-fundamentals-practice"));
-    for private in [
-        "github.com/mike-reese/inference-engineering-fundamentals",
-        "github.com/mike-reese/telos-ml-fundamentals",
-        "/home/mike/",
-    ] {
-        assert!(!home.contains(private), "home leaked {private}");
-    }
-
+    let home = page(&out, "index.html");
+    assert!(home.select("#experiments + #self-study + #project-list").exists());
+    assert!(home.select("nav a[href='/#self-study']").exists());
     let llms = read(&out, "llms.txt");
     assert!(llms.contains("## Self-study"));
-    assert!(llms.contains("/self-study/inference-engineering-fundamentals.md"));
-    assert!(llms.contains("/self-study/ai-ml-fundamentals.md"));
-
     let full = read(&out, "llms-full.txt");
-    assert!(full.contains("FEVER v1.0 claim verification"));
-    assert!(full.contains("TensorRT-LLM 1.2.1"));
-    for private in [
-        "github.com/mike-reese/inference-engineering-fundamentals",
-        "github.com/mike-reese/telos-ml-fundamentals",
-        "/home/mike/",
+    assert!(full.contains("[FEVER dataset](https://fever.ai/dataset/fever.html)"));
+    assert!(full.contains("Qwen3-8B-FP8 on an RTX 5060 Ti"));
+    assert!(out.join("static/lessons.js").is_file());
+    for (slug, other, title, demo, practice, total) in [
+        (
+            slugs[0],
+            slugs[1],
+            "Inference engineering",
+            "ccv",
+            "inference-engineering-practice",
+            35,
+        ),
+        (
+            slugs[1],
+            slugs[0],
+            "AI & ML fundamentals",
+            "notebook",
+            "ai-ml-fundamentals-practice",
+            42,
+        ),
     ] {
-        assert!(!full.contains(private), "llms-full.txt leaked {private}");
+        assert!(
+            home.select(&format!("#self-study a[href='/self-study/{slug}/']"))
+                .exists()
+        );
+        assert!(llms.contains(&format!("/self-study/{slug}.md")));
+        let repo = format!("https://github.com/mike-reese/{practice}");
+        assert!(llms.contains(&repo));
+        let course = page(&out, &format!("self-study/{slug}/index.html"));
+        assert_eq!(course.select("h1").text().as_ref(), title);
+        assert!(course.select(&format!(".prose a[href='{repo}']")).exists());
+        assert_eq!(links(&course, ".back"), ["/#self-study"]);
+        assert_eq!(
+            links(&course, ".class-top .actions a"),
+            [format!("/demos/{demo}/"), "#syllabus".into()]
+        );
+        assert_eq!(
+            links(&course, "#syllabus .course-nav"),
+            [format!("/self-study/{other}/#syllabus")]
+        );
+        assert!(course.select("#syllabus input#look-lesson[type=search]").exists());
+        assert_eq!(course.select("#lesson-progress option").length(), 4);
+        assert!(course.select("#all-lessons[aria-expanded=false]").exists());
+        assert_eq!(course.select("#syllabus li[data-stage]").length(), total);
+        assert!(course.select("script[src='/static/lessons.js']").exists());
+        if slug == slugs[0] {
+            assert_eq!(links(&course, "nav.next a"), ["/self-study/ai-ml-fundamentals/"]);
+        }
     }
-
-    let ie_page = read(&out, "self-study/inference-engineering-fundamentals/index.html").replace("&#x2f;", "/");
-    assert!(ie_page.contains(r#"<a href="/#self-study">Self-study</a>"#));
-    assert!(ie_page.contains("Next → <a href=\"https://mikereese.dev/self-study/ai-ml-fundamentals/\">"));
+    for path in [
+        "index.html",
+        "llms.txt",
+        "llms-full.txt",
+        "data/site.json",
+        "self-study/ai-ml-fundamentals/index.html",
+        "self-study/inference-engineering-fundamentals/index.html",
+    ] {
+        let text = read(&out, path);
+        for private in [
+            "github.com/mike-reese/inference-engineering-fundamentals",
+            "github.com/mike-reese/telos-ml-fundamentals",
+            "/home/mike/",
+        ] {
+            assert!(!text.contains(private), "{path} leaked {private}");
+        }
+    }
 
     let hits = site_core::search::search(&site, "TensorRT-LLM", 5);
     assert_eq!(hits[0].kind, "self_study");
@@ -831,24 +885,105 @@ fn self_study_rejects_half_configured_repo_link() {
 }
 
 #[test]
-fn demos_directory_is_copied_and_listed_in_sitemap() {
+fn courses_reject_local_notebook_paths_and_duplicate_topic_anchors() {
     let (dir, copy) = copy_site();
-    for slug in ["inference", "eval-lab", "merge-train"] {
-        let demo_dir = copy.join("demos").join(slug);
-        std::fs::create_dir_all(&demo_dir).unwrap();
-        std::fs::write(demo_dir.join("index.html"), format!("<h1>{slug}</h1>")).unwrap();
+    let path = "data/courses/ai-ml-fundamentals.json";
+    let course: Value = serde_json::from_str(&read(&copy, path)).unwrap();
+    let mut private = course.clone();
+    private["groups"][0]["lessons"][0]["notebooks"] = json!(["/home/mike/notes.ipynb"]);
+    let mut duplicate = course;
+    duplicate["groups"][0]["lessons"][1]["code"] = json!("f01");
+    for (input, error) in [
+        (private, "expected a public notebook filename"),
+        (duplicate, "duplicate topic f01"),
+    ] {
+        std::fs::write(copy.join(path), input.to_string()).unwrap();
+        let result = run(&copy, &dir.path().join("dist"), true);
+        let stderr = String::from_utf8_lossy(&result.stderr);
+        assert!(!result.status.success() && stderr.contains(error), "{stderr}");
     }
-    let out = dir.path().join("dist");
-    let result = run(&copy, &out, false);
-    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+}
 
+const DEMOS: &[&str] = &[
+    "agent-queue",
+    "algebra",
+    "ccv",
+    "command-center",
+    "decisions",
+    "eval-lab",
+    "fitment",
+    "flywheel",
+    "inference",
+    "merge-train",
+    "ml",
+    "notebook",
+    "ontology",
+    "studio",
+    "telos",
+];
+
+#[test]
+fn demos_are_linked_copied_and_listed_in_sitemap() {
+    let (_dir, out) = built();
+    let directory = page(&out, "tracks/devrel/index.html");
+    let demos = links(&directory, ".demo-directory a[target='_blank'][rel~='noopener']");
     let sitemap = read(&out, "sitemap.xml");
-    for slug in ["inference", "eval-lab", "merge-train"] {
+    for slug in DEMOS {
+        assert!(demos.contains(&format!("/demos/{slug}/")), "no demo link for {slug}");
         assert!(out.join(format!("demos/{slug}/index.html")).is_file());
         assert!(
             sitemap.contains(&format!("<loc>https://mikereese.dev/demos/{slug}/</loc>")),
             "sitemap missing demo {slug}"
         );
+    }
+    for area in ["map", "signals", "slice", "wbr"] {
+        assert!(demos.contains(&format!("/demos/command-center/#{area}")));
+    }
+    let module = std::fs::read(out.join("demos/merge-train/merge_train_wasm.wasm")).unwrap();
+    assert!(module.starts_with(b"\0asm"));
+}
+
+#[test]
+fn equipment_pages_offer_the_storefront_and_the_matching_graph() {
+    let (_dir, out) = built();
+    for (slug, controls, scripts) in [
+        (
+            "storefront-fitment-filter",
+            &[
+                "input#shop-search[type=search]",
+                "input#compatible[type=checkbox]",
+                "button#open-cart",
+                "button#open-orders",
+                "select#probe-machine",
+                "select#probe-variant",
+            ][..],
+            &["catalog", "equipment", "graph", "shop"][..],
+        ),
+        (
+            "compatibility-engine",
+            &["select#machine-type", "select#product-type", "button#original-pair"][..],
+            &["catalog", "graph", "engine"][..],
+        ),
+    ] {
+        let doc = page(&out, &format!("work/{slug}/index.html"));
+        assert_eq!(doc.select("#fit-graph").length(), 1);
+        for selector in controls {
+            assert_eq!(doc.select(selector).length(), 1, "{slug}: {selector}");
+        }
+        let sources: Vec<_> = doc
+            .select("script[src*='/demos/fitment/']")
+            .nodes()
+            .iter()
+            .map(|node| node.attr("src").unwrap().to_string())
+            .collect();
+        let expected: Vec<_> = scripts
+            .iter()
+            .map(|script| format!("/demos/fitment/{script}.js"))
+            .collect();
+        assert_eq!(sources, expected, "{slug}");
+        for source in sources {
+            assert!(out.join(&source[1..]).is_file(), "{source}");
+        }
     }
 }
 
@@ -864,7 +999,7 @@ fn role_tracks_render_pages_markdown_llms_sitemap_and_mcp() {
     assert_eq!(resolved.len(), 5);
     assert_eq!(
         resolved[0].lead_projects,
-        ["loop-harness", "experiment-harness", "subconscious-gtm"]
+        ["loop-harness", "gas-city", "telos", "experiment-harness"]
     );
 
     let llms = read(&out, "llms.txt");
@@ -873,34 +1008,43 @@ fn role_tracks_render_pages_markdown_llms_sitemap_and_mcp() {
     assert!(llms.contains("## Role tracks"));
 
     for track in &site.tracks {
-        let html = read(&out, &format!("tracks/{}/index.html", track.slug)).replace("&#x2f;", "/");
+        let doc = page(&out, &format!("tracks/{}/index.html", track.slug));
         let md = read(&out, &format!("tracks/{}.md", track.slug));
-        assert!(html.contains(&track.title), "{} html missing title", track.slug);
-        assert!(
-            html.contains("Download Résumé (PDF)"),
-            "{} html missing resume CTA",
-            track.slug
-        );
-        assert!(
-            html.contains("HONEST GAPS"),
-            "{} html missing honest gaps card",
-            track.slug
-        );
-        assert!(
-            html.contains("MEASURED PROOF POINTS"),
-            "{} html missing proof points card",
-            track.slug
-        );
-        for proj_slug in &track.lead_projects {
+        assert_eq!(doc.select("h1").text().as_ref(), track.title);
+        assert_eq!(links(&doc, "header a.download"), [RESUME]);
+        assert_eq!(track.resume_url, format!("https://mikereese.dev{RESUME}"));
+        assert!(md.starts_with(&format!("# {}", track.title)));
+        assert!(md.contains(&format!("Résumé: {}", track.resume_url)));
+        assert!(md.contains("## Lead projects"));
+        assert_eq!(md.contains("## Proof points"), !track.proof_points.is_empty());
+        assert_eq!(md.contains("## Honest gaps"), !track.gaps.is_empty());
+        for slug in &track.lead_projects {
+            assert!(md.contains(&format!("/work/{slug}.md")));
+        }
+        if track.slug == "devrel" {
+            assert_eq!(doc.select(".demo-directory section").length(), 4);
+            assert_eq!(
+                links(&doc, ".demo-directory a[href^='/work/']"),
+                ["/work/storefront-fitment-filter/", "/work/compatibility-engine/"]
+            );
+        } else {
+            let projects: Vec<_> = track
+                .lead_projects
+                .iter()
+                .map(|slug| format!("/work/{slug}/"))
+                .collect();
+            assert_eq!(links(&doc, ".prose h2 a"), projects);
+            assert_eq!(doc.select(".prose a[href*='/tracks/']").length(), site.tracks.len() - 1);
+        }
+        let demos = links(&doc, "main a[href*='/demos/']");
+        for demo in &track.lead_demos {
+            assert!(md.contains(demo));
             assert!(
-                html.contains(&format!("/work/{proj_slug}/")),
-                "{} html missing lead project {proj_slug}",
+                demos.contains(&demo.strip_prefix(&site.url).unwrap().to_owned()),
+                "{} missing {demo}",
                 track.slug
             );
         }
-        assert!(md.starts_with(&format!("# {}", track.title)));
-        assert!(md.contains("## Proof points"));
-        assert!(md.contains("## Honest gaps"));
         assert!(
             llms.contains(&format!("/tracks/{}.md", track.slug)),
             "llms.txt missing track {}",
@@ -923,13 +1067,26 @@ fn role_tracks_render_pages_markdown_llms_sitemap_and_mcp() {
     let agents_md = read(&out, "tracks/agents.md");
     assert!(!agents_html.to_lowercase().contains("484 card touches"));
     assert!(!agents_md.to_lowercase().contains("484 card touches"));
+}
 
-    // Invalid lead_projects slug must fail the build.
+#[test]
+fn role_tracks_export_optional_evidence_and_reject_unknown_projects() {
     let (dir, copy) = copy_site();
     let track_file = copy.join("content/tracks/agents.toml");
-    let broken = std::fs::read_to_string(&track_file)
+    let text = std::fs::read_to_string(&track_file)
         .unwrap()
-        .replace(r#""loop-harness""#, r#""nonexistent-project""#);
+        .replace("proof_points = []", r#"proof_points = ["Test evidence"]"#)
+        .replace("gaps = []", r#"gaps = ["Test limitation"]"#);
+    std::fs::write(&track_file, &text).unwrap();
+    let out = dir.path().join("dist");
+    let result = run(&copy, &out, false);
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+    for path in ["tracks/agents.md", "llms-full.txt"] {
+        let md = read(&out, path);
+        assert!(md.contains("## Proof points\n\n- Test evidence"), "{path}");
+        assert!(md.contains("## Honest gaps\n\n- Test limitation"), "{path}");
+    }
+    let broken = text.replace(r#""loop-harness""#, r#""nonexistent-project""#);
     std::fs::write(&track_file, broken).unwrap();
     let result = run(&copy, &dir.path().join("dist"), false);
     assert!(!result.status.success());

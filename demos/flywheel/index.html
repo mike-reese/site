@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Could I keep adding 60 people a day? | Mike Reese</title>
+  <meta name="description" content="Try a decision from my week at Subconscious. Budget a single mailbox for new emails and follow-ups, then see how many accounts moved into conversation.">
+  <link rel="stylesheet" href="/static/brand/tokens.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="flywheel.css">
+</head>
+<body>
+  <main id="main" class="lab">
+    <a class="back" href="/work/subconscious-gtm/#flywheel">← The GTM Command Center</a>
+    <h1>Could I keep adding 60 people a day?</h1>
+    <p>At Subconscious I wanted to reach developers who ran coding agents overnight. For three days I added 60 people a day to an email campaign. On Thursday my scheduler stopped adding people. I still sent 125 emails.</p>
+
+    <section id="planner" aria-labelledby="plan-title" hidden>
+      <div class="heading">
+        <h2 id="plan-title">Try Thursday’s decision</h2>
+        <span>One mailbox, 125 emails a day</span>
+      </div>
+      <div class="sheet">
+        <div class="controls">
+          <div class="line">
+            <label for="pace">New people per day</label>
+            <output id="pace-value" for="pace" aria-live="off">60</output>
+          </div>
+          <input id="pace" type="range" min="0" max="60" step="1" value="60" aria-describedby="assumption">
+          <div class="presets" role="group" aria-label="Choose how many people to add each day">
+            <button type="button" data-pace="0">Pause</button>
+            <button type="button" data-pace="31">Try 31</button>
+            <button type="button" data-pace="32">Try 32</button>
+            <button type="button" data-pace="60">Try 60</button>
+          </div>
+          <p id="assumption">Assume one email right away and three follow-ups. Eventually each day has one new group and three earlier groups due for follow-ups. Nothing gets sent here.</p>
+          <div class="decision" role="status" aria-atomic="true">
+            <span id="summary"></span>
+            <p id="verdict"></p>
+          </div>
+        </div>
+
+        <div class="forecast">
+          <div class="key" aria-hidden="true">
+            <span class="new">New people</span>
+            <span class="earlier">Already enrolled</span>
+            <span class="excess">Over the limit</span>
+          </div>
+          <div class="projection">
+            <div class="line">
+              <h3>Thursday’s queue</h3>
+              <strong id="delayed"></strong>
+            </div>
+            <div id="today" class="scale" aria-hidden="true">
+              <span class="new"></span><span class="earlier"></span><span class="excess"></span>
+            </div>
+            <div class="axis" aria-hidden="true"><span>0</span><span>Limit of 125</span><span>250</span></div>
+            <p id="allocation"></p>
+          </div>
+          <div class="projection">
+            <div class="line">
+              <h3 id="horizon">If I kept this pace</h3>
+              <strong id="balance"></strong>
+            </div>
+            <div id="steady" class="scale" aria-hidden="true">
+              <span class="new"></span><span class="earlier"></span><span class="excess"></span>
+            </div>
+            <div class="axis" aria-hidden="true"><span>0</span><span>Limit of 125</span><span>250</span></div>
+            <p id="demand"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <noscript>
+      <p>With 129 messages ready and room for 125, even a pause left four waiting. Adding 60 people every day would eventually require 240 daily slots if everyone got all four emails. At 31 a day I’d need 124. At 32 I’d need 128.</p>
+    </noscript>
+
+    <section class="record" aria-labelledby="actual-title">
+      <h2 id="actual-title">What went out that week?</h2>
+      <div class="actual">
+        <table id="week">
+          <caption>Coding agent campaign, December 2026</caption>
+          <thead>
+            <tr><th scope="col">Day</th><th scope="col">People added</th><th scope="col">First emails sent</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Mon 7</th><td>60</td><td>0</td></tr>
+            <tr><th scope="row">Tue 8</th><td>60</td><td>0</td></tr>
+            <tr><th scope="row">Wed 9</th><td>60</td><td>36</td></tr>
+            <tr class="thursday"><th scope="row">Thu 10</th><td>0</td><td>80</td></tr>
+            <tr><th scope="row">Fri 11</th><td>31</td><td>35</td></tr>
+          </tbody>
+        </table>
+        <div>
+          <p>Adding someone put them in line. Their first email could go out days later.</p>
+          <p>On Thursday, 129 messages were ready across two campaigns. Of the 125 I sent, 80 were first emails to people I’d already added to this one. The other 45 belonged to the earlier campaign.</p>
+          <p>On Friday <a href="/work/subconscious-gtm/#capacity">the scheduler I built</a> added 31 people. At that pace, I could budget for all four emails. If someone replied, I could stop the sequence early.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="review" aria-labelledby="review-title">
+      <h2 id="review-title">What would earn a conversation?</h2>
+      <p>In <a href="/work/subconscious-gtm/#bottleneck">the previous week’s review</a>, only <strong>3 of 374 accounts</strong> moved from Contacted to Conversation. I knew where to look. I still needed to figure out what to say to those developers.</p>
+      <p>On two calls I’d heard about agents forgetting instructions on long jobs. I wanted to give the next team a way to test that problem, then use what they learned to improve the test. That’s the idea behind <a href="/static/img/subconscious-w49-p2.png">my flywheel</a>.</p>
+      <p>I wrote an email about an overnight run that went off track. I offered 151 people a coding benchmark and credits to try our model on a real job.</p>
+      <p><a href="/static/img/subconscious-w50-p11.png">The next review</a> showed <strong>1 of 519 accounts</strong> moving into conversation. I checked the date. It happened on Monday, two days before I sent the first email in that campaign. I couldn’t credit the new pitch.</p>
+
+      <details id="counting">
+        <summary>Why did the bottleneck move when that rate got worse?</summary>
+        <table id="stages">
+          <caption>Accounts that moved forward at three stages</caption>
+          <thead>
+            <tr><th scope="col">Stage</th><th scope="col"><a href="/static/img/subconscious-w49-p11.png">Nov 30 to Dec 6</a></th><th scope="col"><a href="/static/img/subconscious-w50-p11.png">Dec 7 to 13</a></th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Contacted</th><td><strong>3 of 374</strong></td><td>1 of 519</td></tr>
+            <tr><th scope="row">Qualified</th><td>2 of 30</td><td><strong>0 of 29</strong></td></tr>
+            <tr><th scope="row">Evaluating</th><td>0 of 9</td><td>0 of 9</td></tr>
+          </tbody>
+        </table>
+        <p>I looked first for the lowest rate from Contacted onward among stages with at least ten accounts still open. That ruled out Evaluating both weeks. The rate at Contacted fell from 0.8% to 0.19%, but the rate at Qualified fell to zero.</p>
+        <p>To get 374, I counted 370 accounts still at Contacted on December 6, three that moved forward and one that left the pipeline. Both reviews include accounts from earlier weeks. Neither tells me the reply rate for one campaign.</p>
+      </details>
+    </section>
+  </main>
+  <script src="flywheel.js"></script>
+</body>
+</html>

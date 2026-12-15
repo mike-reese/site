@@ -1,0 +1,34 @@
+#desk .ws{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+#desk .ws :is(p,h3){margin:0 0 12px}
+#desk .ws .cc-label{margin:0 0 6px}
+#desk .ws-nav,#desk .ws-row,#desk .ws-option{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;text-align:left}
+#desk .ws-nav button{border-radius:24px}
+#desk .ws-row{padding:12px 0;border-top:1px solid var(--line)}
+#desk .ws-option{width:100%;margin-top:6px}
+#desk .ws-option small{display:block;font-size:12px;font-weight:500;margin-top:3px}
+#desk .ws-four,#desk .ws-three,#desk .ws-pair{display:grid;gap:14px;align-items:start;grid-template-columns:repeat(4,minmax(0,1fr))}
+#desk .ws-four strong{display:block;font:600 24px var(--mono)}
+#desk .ws-three{grid-template-columns:repeat(3,minmax(0,1fr))}
+#desk .ws-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+#desk .ws-wheel{width:100%;max-height:350px;object-fit:contain}
+#desk .ws :is(.cc-panel,button,span){min-width:0;overflow-wrap:anywhere}
+#desk .op-top nav{max-width:100%;flex-wrap:wrap}
+#desk .op-top:has(nav button:nth-child(5)){flex-wrap:wrap}
+#desk .op-top nav button{padding-inline:13px}
+#desk .ops-native .btn-stable{display:inline-grid}
+#desk .ops-native .ops-segmented{display:flex;flex-wrap:wrap}
+#desk .ops-native [data-panel=ops-wl-controls]{overflow:visible}
+@media(max-width:1040px){#desk .ws-four{grid-template-columns:repeat(2,minmax(0,1fr))}#desk .ws-three{grid-template-columns:100%}}
+@media(max-width:780px){#desk .ws-pair{grid-template-columns:100%}#desk .ws-four>div{height:100%}}
+@media(max-width:490px){#desk .ops-native [data-panel=ops-wl-controls] .ops-filters>div{display:flex;flex-wrap:wrap;min-width:0;max-width:100%}#desk .ops-native [data-panel=ops-wl-controls] .ops-filters button{font-size:12px;padding-inline:7px}#desk .op-top nav{gap:6px}#desk .op-top nav button{font-size:12px;padding:7px 9px}}
+#desk .cc-crm-sr{white-space:nowrap}
+@media(max-width:415px){
+#desk .cc-toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:3px 4px}
+#desk .cc-toolbar .cc-clock{display:contents}
+#desk .cc-toolbar #week{order:1;min-width:0;max-width:calc(100% - 103px);flex:1 0 63%;padding:5px;font-size:12px}
+#desk .cc-toolbar #cc-next{order:2;flex:0 0 99px;padding-inline:4px;white-space:nowrap}
+#desk .cc-toolbar #cc-state{order:3}
+#desk .cc-toolbar .cc-history{order:4;width:auto;max-width:100%;flex:0 1 auto}
+#desk .op-top .cc-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+#desk .op-top .cc-row button{min-width:0;overflow-wrap:normal}
+}

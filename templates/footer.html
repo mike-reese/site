@@ -1,0 +1,4 @@
+<footer class="colophon">
+  <div><a href="/">Mike Reese</a><a href="mailto:{{ profile.email | u }}">{{ profile.email | u }}</a></div>
+  <div><a href="https://github.com/mike-reese">GitHub</a><a href="/agents/">Project data</a><a href="/methodology/">Methodology</a>{% if markdown_url and title != profile.name %}<a href="{{ markdown_url }}">Markdown</a>{% endif %}<a href="#top">Back to top ↑</a></div>
+</footer>

@@ -1,403 +1,66 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
-<title>Preregistered Agent Eval Lab (G001) | Mike Reese</title>
-<meta name="description" content="Interactive explorer over live G001 coding-agent evaluation data with preregistered threshold controls, aggregation rules, replicate noise bands, and a p-hacking simulator.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/static/brand/tokens.css">
-<link rel="stylesheet" href="/static/style.css">
-<style>
-  .demo-shell {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 2.5vw, 2rem) 4rem;
-  }
-  .demo-crumb {
-    font-family: var(--mr-font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--mr-slate);
-    margin-bottom: 0.75rem;
-  }
-  .demo-crumb a { color: var(--mr-cobalt); text-decoration: none; }
-  .demo-crumb a:hover { color: var(--mr-scarlet-deep); }
-  .demo-h1 {
-    margin: 0 0 0.75rem;
-    font-family: var(--mr-font-display);
-    font-weight: 400;
-    font-style: normal;
-    font-size: clamp(2.1rem, 3.6vw, 3.1rem);
-    line-height: 1.08;
-    letter-spacing: -0.022em;
-    color: var(--mr-ink);
-  }
-  .demo-lead {
-    margin: 0 0 1.4rem;
-    max-width: 68ch;
-    color: var(--mr-ink-body);
-    font-size: 1.02rem;
-    line-height: 1.56;
-  }
-  .chamber {
-    background: var(--mr-dark-bg);
-    color: var(--mr-dark-ink);
-    border: 1px solid var(--mr-dark-rule);
-    border-radius: var(--mr-radius-lg);
-    box-shadow: var(--shadow-enamel);
-    padding: clamp(1.1rem, 2.4vw, 1.65rem);
-  }
-  .chamber h2, .chamber h3 { font-style: normal; color: var(--mr-dark-ink); margin: 0; }
-  .controls-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 0.85rem;
-    padding-bottom: 1.1rem;
-    margin-bottom: 1.1rem;
-    border-bottom: 1px solid var(--mr-dark-rule);
-  }
-  .ctrl-card {
-    background: var(--mr-dark-surface);
-    border: 1px solid var(--mr-dark-rule);
-    border-radius: 10px;
-    padding: 0.85rem 0.95rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-  .ctrl-card.is-phack-active {
-    border-color: rgba(255, 148, 162, 0.55);
-    background: rgba(200, 8, 40, 0.14);
-  }
-  .ctrl-label {
-    font-family: var(--mr-font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--mr-dark-slate);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .ctrl-select {
-    min-height: 44px;
-    border-radius: 8px;
-    border: 1px solid var(--mr-dark-rule);
-    background: #12161D;
-    color: var(--mr-dark-ink);
-    padding: 0.45rem 0.65rem;
-    font-size: 0.85rem;
-    cursor: pointer;
-  }
-  .ctrl-range {
-    width: 100%;
-    accent-color: var(--mr-scarlet);
-    min-height: 44px;
-    cursor: pointer;
-  }
-  .seg-group {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
-    background: #0D1016;
-    border: 1px solid var(--mr-dark-rule);
-    border-radius: 8px;
-    padding: 3px;
-  }
-  .seg-btn {
-    appearance: none;
-    min-height: 42px;
-    border: 1px solid transparent;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--mr-dark-slate);
-    font-family: var(--mr-font-mono);
-    font-size: 0.76rem;
-    cursor: pointer;
-    transition: background-color 160ms var(--mr-ease-silk), color 160ms var(--mr-ease-silk);
-  }
-  .seg-btn[aria-pressed="true"] {
-    background: var(--mr-dark-surface);
-    border-color: var(--mr-cobalt-spark);
-    color: var(--mr-dark-ink);
-  }
-  .switch-btn {
-    appearance: none;
-    min-height: 44px;
-    width: 100%;
-    border-radius: 8px;
-    border: 1px solid var(--mr-dark-rule);
-    background: #12161D;
-    color: var(--mr-dark-ink);
-    font-family: var(--mr-font-mono);
-    font-size: 0.8rem;
-    font-weight: 500;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.5rem 0.75rem;
-    transition: border-color 180ms var(--mr-ease-silk), background-color 180ms var(--mr-ease-silk);
-  }
-  .switch-btn[aria-pressed="true"] {
-    background: var(--mr-scarlet);
-    border-color: var(--mr-scarlet);
-    color: var(--mr-dark-ink);
-  }
-  .verdict-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 0.75rem;
-    margin-bottom: 1.15rem;
-  }
-  .kpi-box {
-    background: var(--mr-dark-surface);
-    border: 1px solid var(--mr-dark-rule);
-    border-radius: 10px;
-    padding: 0.8rem 0.95rem;
-  }
-  .kpi-label {
-    font-family: var(--mr-font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--mr-dark-slate);
-    margin-bottom: 0.25rem;
-  }
-  .kpi-val {
-    font-family: var(--mr-font-mono);
-    font-size: 1.18rem;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums lining-nums;
-    color: var(--mr-dark-ink);
-  }
-  .kpi-val.is-cobalt { color: var(--mr-cobalt-spark); }
-  .kpi-val.is-scarlet { color: var(--mr-dark-scarlet-text); }
-  .kpi-sub {
-    margin-top: 0.22rem;
-    font-size: 0.77rem;
-    color: var(--mr-dark-slate);
-    line-height: 1.4;
-  }
-  .phack-banner {
-    background: rgba(200, 8, 40, 0.14);
-    border: 1px solid rgba(255, 148, 162, 0.45);
-    border-radius: 10px;
-    padding: 0.95rem 1.1rem;
-    margin-bottom: 1.1rem;
-  }
-  .phack-banner h3 {
-    font-family: var(--mr-font-mono);
-    font-size: 0.74rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--mr-dark-scarlet-text);
-    margin-bottom: 0.35rem;
-  }
-  .phack-banner p {
-    margin: 0;
-    font-size: 0.88rem;
-    line-height: 1.52;
-    color: var(--mr-dark-ink);
-  }
-  .charts-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
-    margin-bottom: 1.1rem;
-  }
-  .chart-card {
-    background: #0D1016;
-    border: 1px solid var(--mr-dark-rule);
-    border-radius: 10px;
-    padding: 0.95rem 1rem;
-    overflow-x: auto;
-  }
-  .chart-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.7rem;
-  }
-  .legend-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.9rem;
-    font-family: var(--mr-font-mono);
-    font-size: 0.7rem;
-    color: var(--mr-dark-slate);
-  }
-  .legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.38rem;
-  }
-  .legend-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    display: inline-block;
-  }
-  .dark-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.8rem;
-    font-variant-numeric: tabular-nums lining-nums;
-  }
-  .dark-table th, .dark-table td {
-    padding: 0.48rem 0.55rem;
-    border-bottom: 1px solid var(--mr-dark-rule);
-    text-align: left;
-  }
-  .dark-table th {
-    font-family: var(--mr-font-mono);
-    font-size: 0.67rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--mr-dark-slate);
-  }
-  .dark-table td.num, .dark-table th.num {
-    text-align: right;
-    font-family: var(--mr-font-mono);
-  }
-  .dark-table tr.is-dropped {
-    opacity: 0.42;
-    text-decoration: line-through;
-  }
-  .dark-table tr.is-hyp {
-    border-left: 2px solid var(--mr-cobalt-spark);
-  }
-  .table-scroll {
-    overflow-x: auto;
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Did my design docs save time? | Mike Reese</title>
+  <meta name="description" content="Compare two coding models with and without design docs. Try the original score rule and the higher target I applied after the runs.">
+  <link rel="stylesheet" href="/static/brand/tokens.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="eval-lab.css">
 </head>
-<body class="page-doc" data-mcp-url="https://mikereese.dev/mcp" data-email="mike.reese1212@gmail.com">
-  <header class="ribbon">
-    <div class="ribbon-inner">
-      <div class="brand-lockup">
-        <a class="brand-mark-link" href="/" aria-label="Mike Reese Home">
-          <svg class="sheared-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-hidden="true">
-            <path d="M4 8H17L27 27H20L12 13V27H8V13Q8 11 4 11Z" fill="var(--mr-ink)"/>
-            <path d="M31 27L40 8H52V11Q48 11 48 14V27H39V17L35 27Z" fill="var(--mr-ink)"/>
-            <path class="sheared-laser" d="M4 30H50V34H4Z" fill="var(--mr-scarlet)"/>
-            <path d="M54 29H60V35H54Z" fill="var(--mr-cobalt)"/>
-            <g class="sheared-lower">
-              <path d="M14 37H18V51Q18 53 22 53V56H10V53Q14 53 14 51Z" fill="var(--mr-ink)"/>
-              <path d="M26 37H41L34 50Z" fill="var(--mr-ink)"/>
-              <path d="M45 37H54V51Q54 53 58 53V56H41V53Q45 53 45 51Z" fill="var(--mr-ink)"/>
-            </g>
-          </svg>
-        </a>
-        <span class="brand-meta">
-          <a class="name" href="/">Mike Reese</a>
-          <span class="brand-loc">Eval Lab</span>
-        </span>
+<body>
+  <main id="main" class="lab">
+    <a class="back" href="/work/experiment-harness/">← Experiment harness</a>
+    <h1>Did my design docs save time?</h1>
+    <p>I asked two coding models five questions about the same app. I thought giving them the design rules in algebra, with Z3 proof files, would save time and tokens. Neither model was faster on most questions.</p>
+
+    <div id="comparison" hidden>
+      <fieldset id="rule">
+        <legend>Answer score vs. code alone (0 to 1)</legend>
+        <div class="options">
+          <label>
+            <input type="radio" id="original" name="rule" checked>
+            <span>Original floor<small id="floor"></small></span>
+          </label>
+          <label>
+            <input type="radio" id="later" name="rule">
+            <span>Later target<small id="target"></small></span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div role="status" aria-atomic="true">
+        <h2 id="verdict"></h2>
+        <p id="example"></p>
       </div>
 
-      <nav class="site-nav" aria-label="Site">
-        <a href="/#work">Work</a>
-        <a href="/#experiments">Experiments</a>
-        <a href="/demos/inference/">Inference Lab</a>
-        <a href="/demos/merge-train/">Merge Train</a>
-        <a href="/experiments/g001/">G001 Report</a>
-      </nav>
+      <table class="tally" id="algebra">
+        <caption>Algebra and Z3 compared with code alone</caption>
+      </table>
+      <p class="key">Read the five questions left to right. A solid mark means the answer met that row’s rule.</p>
+      <p id="outcome"></p>
 
-      <div class="ribbon-actions">
-        <button type="button" class="ctrl-btn" id="cmdOpenBtn" title="Open Command Palette">
-          <span class="mono">⌘K</span>
-        </button>
-      </div>
+      <details id="measurements">
+        <summary>See each question and compare with plain prose</summary>
+        <p id="prose-result"></p>
+        <table class="tally" id="prose">
+          <caption>Prose compared with code alone</caption>
+        </table>
+        <p>A separate model graded seven parts of each answer from 0 to 4. I divided the sum by 28 for a score from 0 to 1. Tokens and seconds cover the agent answering the question. They exclude the judge.</p>
+        <div id="records"></div>
+      </details>
     </div>
-  </header>
 
-  <main class="demo-shell">
-    <div class="demo-crumb"><a href="/">Home</a> / <a href="/experiments/g001/">Experiments / G001</a> / Eval Lab</div>
-    <h1 class="demo-h1">Preregistered Agent Eval Lab</h1>
-    <p class="demo-lead">Every point, delta, and token count below is computed live in your browser from <a href="/data/experiments/G001.json"><code>/data/experiments/G001.json</code></a>. Test how decision thresholds, aggregation rules, and post-hoc cherry-picking interact with a 0.0301 replicate noise floor.</p>
+    <noscript>
+      <p>Only one answer with algebra and Z3 fell below my original score floor. It was the operation question in E023, the only one that model answered faster. No answer with algebra and Z3 reached the higher target.</p>
+    </noscript>
 
-    <section class="chamber" id="evalChamber">
-      <div class="controls-grid">
-        <div class="ctrl-card">
-          <div class="ctrl-label">
-            <span>Condition Scope</span>
-            <span class="enamel-cobalt">6 Conditions</span>
-          </div>
-          <select id="conditionSelect" class="ctrl-select" aria-label="Select G001 condition">
-            <option value="ALL">All 6 G001 Conditions</option>
-          </select>
-        </div>
-
-        <div class="ctrl-card">
-          <div class="ctrl-label">
-            <span>Decision Threshold</span>
-            <span class="mono" id="thresholdReadout" style="color:var(--mr-dark-ink)">+0.100</span>
-          </div>
-          <input type="range" id="thresholdSlider" class="ctrl-range" min="0.02" max="0.10" step="0.005" value="0.10" aria-label="Decision threshold delta">
-          <span class="mono" style="font-size:0.68rem;color:var(--mr-dark-slate)">Preregistered manifest rule: +0.100</span>
-        </div>
-
-        <div class="ctrl-card">
-          <div class="ctrl-label">
-            <span>Aggregation Rule</span>
-            <span class="mono" style="color:var(--mr-dark-slate)">Preregistered: every</span>
-          </div>
-          <div class="seg-group" role="group" aria-label="Aggregation rule">
-            <button type="button" class="seg-btn" data-agg="every" aria-pressed="true">every</button>
-            <button type="button" class="seg-btn" data-agg="most" aria-pressed="false">most</button>
-            <button type="button" class="seg-btn" data-agg="mean" aria-pressed="false">mean</button>
-          </div>
-        </div>
-
-        <div class="ctrl-card" id="phackCard">
-          <div class="ctrl-label">
-            <span>Statistical Integrity</span>
-            <span class="enamel-accent" id="phackLabel">Honest</span>
-          </div>
-          <button type="button" class="switch-btn" id="phackToggle" aria-pressed="false">
-            <span>Simulate p-hacking</span>
-            <span id="phackStateText">OFF</span>
-          </button>
-          <span class="mono" style="font-size:0.68rem;color:var(--mr-dark-slate)">Cherry-picks favorable stages/replicates</span>
-        </div>
-      </div>
-
-      <div id="evalBody" aria-live="polite">
-        <p class="mono" style="color:var(--mr-dark-slate)">Fetching live /data/experiments/G001.json...</p>
-      </div>
-    </section>
+    <h2>Which runs count?</h2>
+    <p>My grader left the docs out of the judge’s copy. I <a href="https://github.com/mike-reese/site/blob/dec2534c15e2dea8419bd3f043f35481259245b5/data/experiments/G001.json#L11768-L11787">excluded the first attempts</a>, fixed the grader and <a href="/experiments/e022-e023/">reran E022 and E023</a>. The answers changed too, so I can’t isolate the effect of the fix. The <a href="/data/experiments/G001.json">G001 export</a> lists each measurement.</p>
+    <p>I set the score floor before these runs. The higher target was part of the original plan for the <a href="/experiments/g001/">code-writing experiments</a>, which used a different rubric. Algebra fell short of that target on at least one scored stage in each build run. I <a href="https://github.com/mike-reese/site/blob/dec2534c15e2dea8419bd3f043f35481259245b5/data/experiments/G001.json#L6807-L6828">applied it to these answers</a> after both runs.</p>
   </main>
-
-  <footer class="site-footer">
-    <div class="site-footer-inner">
-      <span>Live dataset: <a href="/data/experiments/G001.json">/data/experiments/G001.json</a> · <a href="/experiments/g001/">Full G001 write-up</a></span>
-      <span class="footer-right">
-        <span class="footer-kbd-hint">Press <span class="mono">⌘K</span> for palette</span>
-      </span>
-    </div>
-  </footer>
-
-  <dialog class="cmd-dialog" id="cmdDialog" aria-label="Command Palette">
-    <div class="cmd-input-row">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <circle cx="11" cy="11" r="7"></circle>
-        <path d="M20 20l-3.5-3.5"></path>
-      </svg>
-      <input type="text" class="cmd-input" id="cmdInput" placeholder="Jump to caliber, role track, demo, MCP tool, or page..." autocomplete="off">
-      <span class="ctrl-kbd">ESC</span>
-    </div>
-    <div class="cmd-list" id="cmdList" role="listbox"></div>
-  </dialog>
-
-  <script src="/static/horology.js" defer></script>
-  <script src="eval-lab.js" defer></script>
+  <script src="retrieval.js"></script>
+  <script src="eval-lab.js"></script>
 </body>
 </html>

@@ -1,0 +1,123 @@
+[storefront-fitment-filter]
+sections = [
+  ["calls", "A problem our industry still solved by phone"],
+  ["collection", "What if the right bucket was on page six?"],
+  ["front-end", "Filtering the full store in the browser"],
+  ["error-rate", "What would a wrong answer cost?"],
+  ["sales", "The first month after launch"],
+]
+links = [
+  ["collection", "Shopify limits"],
+  ["front-end", "Rebuild"],
+  ["orders", "Orders"],
+  ["sales", "Sales"],
+]
+
+[compatibility-engine]
+sections = [
+  ["question", "Why even two model numbers weren’t enough"],
+  ["components", "The three things I could work out independently"],
+  ["graph", "Getting from a spec sheet to a graph"],
+  ["updates", "How I got the results into Neptune"],
+  ["matches", "13.99 million matches, each with a reason"],
+]
+links = [
+  ["lookup", "The final check"],
+  ["components", "Physics"],
+  ["self-healing", "Self-healing"],
+  ["updates", "Neptune"],
+  ["matches", "Results"],
+]
+
+[loop-harness]
+sections = [
+  ["migration", "Selling to dealers outside Shopify"],
+  ["prerequisites", "Which changes could happen at the same time?"],
+  ["scheduler", "From a work order to a reviewed change"],
+  ["timeline", "Where did the time go?"],
+  ["orders", "465 work orders merged into development"],
+]
+links = [
+  ["prerequisites", "Dependencies"],
+  ["scheduler", "Scheduler"],
+  ["orders", "Work orders"],
+  ["throughput", "Timing"],
+]
+
+[gas-city]
+sections = [
+  ["origin", "Running several projects at once"],
+  ["coordination", "Who owns a piece of work?"],
+  ["contributions", "Three contributions to Gas City"],
+  ["reproduction", "Reproducing a failure away from the cluster"],
+  ["merged", "What the maintainers merged"],
+]
+links = [
+  ["coordination", "Coordination"],
+  ["contributions", "Fixes"],
+  ["merged", "Results"],
+]
+
+[telos]
+sections = [
+  ["problem", "The conversation I kept having"],
+  ["principles", "What I wanted an agent to understand"],
+  ["prototypes", "Building Telos with Telos"],
+  ["study", "How I started studying machine learning"],
+  ["result", "Putting the idea to a test"],
+]
+links = [
+  ["principles", "First principles"],
+  ["context-layer", "Context"],
+  ["ontology", "Ontology"],
+  ["feedback", "The paper"],
+  ["release-test", "Release test"],
+]
+
+[experiment-harness]
+sections = [
+  ["question", "How many times do we pay for the same reasoning?"],
+  ["principles", "A rule a solver can check"],
+  ["approach", "Testing algebraic context"],
+  ["rules", "Deciding what would count as a win"],
+  ["result", "What the experiments showed"],
+]
+links = [
+  ["harness", "Harness"],
+  ["grader", "Grading error"],
+  ["rules", "Scoring rules"],
+  ["build-results", "Results"],
+]
+
+[subconscious-gtm]
+sections = [
+  ["problem", "The Subconscious flywheel"],
+  ["history", "Where was the bottleneck?"],
+  ["approach", "The GTM Command Center"],
+  ["performance", "Making the daily work faster"],
+  ["result", "The fifth week"],
+]
+links = [
+  ["flywheel", "Flywheel"],
+  ["bottleneck", "Bottleneck"],
+  ["capacity", "Capacity"],
+  ["agent-capacity", "Agents"],
+  ["database", "CRM"],
+  ["matrix", "Local model"],
+  ["studio", "Studio"],
+  ["leverage", "Results"],
+]
+
+[local-ci]
+sections = [
+  ["problem", "Twenty minutes for one change"],
+  ["batches", "One set of checks for the combined change"],
+  ["approach", "What I could stop doing"],
+  ["release", "Testing the release rules"],
+  ["result", "What changed on my workstation"],
+]
+links = [
+  ["batches", "Try the queue"],
+  ["release", "Release checks"],
+  ["timings", "Benchmarks"],
+]

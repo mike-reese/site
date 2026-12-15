@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can the importer start yet? | Mike Reese</title>
+  <meta name="description" content="Dispatch a sample catalog change, merge one branch at a time and check whether a Gas City crew still owns the job.">
+  <link rel="stylesheet" href="/static/brand/tokens.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="queue.css">
+</head>
+<body>
+  <main id="main" class="lab">
+    <a class="back" href="/work/loop-harness/">← Loop Harness</a>
+    <h1>Can the importer start yet?</h1>
+    <p>My scheduler once marked a job done with one branch still missing. Try that with a catalog where <code>0042</code> is a bolt and <code>42</code> is a washer. Drop the zeros and the washer overwrites the bolt.</p>
+    <p class="note">Loop Harness and <a href="#gas-city">Gas City</a> share a sample catalog here. Fixed rules stand in for the agents. Everything runs in this tab.</p>
+
+    <section class="bench" id="queue" aria-labelledby="queue-title" hidden>
+      <div class="bar">
+        <h2 id="queue-title">Loop Harness</h2>
+        <button type="button" id="reset">Reset queue</button>
+      </div>
+      <div class="split">
+        <div class="decision">
+          <div role="status" aria-atomic="true">
+            <h3 id="headline"></h3>
+            <p id="reason"></p>
+            <p id="preview"></p>
+          </div>
+          <fieldset id="format">
+            <legend>Store part numbers as</legend>
+            <label><input id="text" name="format" type="radio" value="text" checked>Text</label>
+            <label><input id="number" name="format" type="radio" value="number">Numbers</label>
+          </fieldset>
+          <div class="choices">
+            <button id="dispatch" type="button" hidden>Dispatch both jobs</button>
+            <button id="review" type="button" hidden>Run independent review</button>
+            <button id="retry" type="button" hidden>Retry with text</button>
+            <button id="merge-schema" type="button" hidden>Merge schema</button>
+            <button id="merge-writer" type="button" hidden>Merge writer</button>
+            <button id="hold" type="button" hidden>Keep in development</button>
+            <button id="again" type="button" hidden>Try another run</button>
+            <button id="approve" type="button" hidden>Approve sample release</button>
+          </div>
+        </div>
+        <div class="board">
+          <h3>Work queue</h3>
+          <dl>
+            <dt>Catalog <code>schema + writer</code></dt>
+            <dd id="catalog-state"></dd>
+            <dt>Test file <code>dealer-data</code></dt>
+            <dd id="data-state"></dd>
+            <dt>Importer <code>dealer-import</code></dt>
+            <dd id="import-state"></dd>
+            <dt>Production <span>Owner approval</span></dt>
+            <dd id="release-state"></dd>
+          </dl>
+        </div>
+      </div>
+      <details id="audit">
+        <summary>Inspect the branches and review history</summary>
+        <div class="split">
+          <section aria-labelledby="branches-title">
+            <h3 id="branches-title">Branches in development</h3>
+            <dl id="branches"></dl>
+            <p id="check"></p>
+          </section>
+          <section aria-labelledby="history-title">
+            <h3 id="history-title">Run history</h3>
+            <ol id="history"></ol>
+          </section>
+        </div>
+      </details>
+    </section>
+    <noscript>
+      <p>The test file can merge on its own. The importer waits for that file and both catalog branches. If the schema merges first, the old writer still saves both parts as 42. After the writer merges, the importer can keep both parts. Production still needs owner approval.</p>
+    </noscript>
+    <p>I found that reopening a work order could erase a second repository from the plan. Someone had to merge the missing branch by hand. I changed <a href="/work/loop-harness/#scheduler">the scheduler</a> to check that the last commit on every edited branch had reached its target. You can see where <a href="/static/img/loop-harness-work.png">review fits into the process</a>.</p>
+
+    <section id="gas-city" aria-labelledby="gas-title">
+      <h2 id="gas-title">Is someone already working on it?</h2>
+      <p>I ran <a href="/work/gas-city/">Gas City on Amazon EKS</a>. EventBridge could route a failed job back to the crew that owned the repository. A cleanup script then had to tell an abandoned job from one an agent still had open.</p>
+      <div class="bench split" id="cleanup" hidden>
+        <div class="settings">
+          <h3>Replay a sample failure</h3>
+          <label for="failure">What went wrong?</label>
+          <select id="failure">
+            <option value="writer">Writer dropped the zeros</option>
+            <option value="dealer-data">Test file was empty</option>
+            <option value="dealer-import">Importer skipped a row</option>
+          </select>
+          <label for="session">Which session is still running?</label>
+          <select id="session">
+            <option value="case"></option>
+            <option value="exact"></option>
+            <option value="other"></option>
+            <option value="stopped">None</option>
+          </select>
+        </div>
+        <div class="comparison" role="status" aria-atomic="true">
+          <h3 id="route"></h3>
+          <p>Job claimed by <code id="claim"></code></p>
+          <dl>
+            <dt>Old cleanup</dt><dd id="old-result"></dd>
+            <dt>With the fix</dt><dd id="new-result"></dd>
+          </dl>
+          <p id="consequence"></p>
+        </div>
+      </div>
+      <noscript>
+        <p>The catalog job belonged to Catalog-7. When the live session appeared as catalog-7, cleanup could give the job to a second agent. Comparing the names without regard to case kept the job assigned. Once the session stopped, cleanup could return it to the queue.</p>
+      </noscript>
+      <p>I <a href="https://github.com/gastownhall/gascity/pull/2712">contributed a fix and Go tests</a> for the case mismatch. The maintainer <a href="https://github.com/gastownhall/gascity/pull/2712#issuecomment-4581735461">adjusted the patch before merging it</a>.</p>
+    </section>
+  </main>
+  <script src="queue.js"></script>
+</body>
+</html>

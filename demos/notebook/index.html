@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What else changes when I teach it “Paris”? | Mike Reese</title>
+  <meta name="description" content="Try a prediction from my Jupyter notebook. Train a five-word network on France, test it on Germany and trace the change through all 30 weights.">
+  <link rel="stylesheet" href="/static/brand/tokens.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="notebook.css">
+</head>
+<body>
+  <main id="main" class="lab">
+    <a class="back" href="/self-study/ai-ml-fundamentals/#first-step">← Teaching myself machine learning</a>
+    <h1>What else changes when I teach it “Paris”?</h1>
+    <p class="intro">I asked my AI tutor for a network small enough to see every weight. We used five words, 30 weights and one training example, <strong>“capital France” → “Paris.”</strong></p>
+
+    <div id="notebook" hidden>
+      <section class="sheet" aria-label="Replay one training step">
+        <div id="prediction">
+          <h2 class="source">My tutor’s question, adapted from my Jupyter notebook</h2>
+          <fieldset>
+            <legend>After one training step, which of these changes first for “capital Germany”?</legend>
+            <div class="options">
+              <label><input type="radio" name="guess" id="guess-words" value="words">Input words</label>
+              <label><input type="radio" name="guess" id="guess-hidden" value="hidden">Hidden values</label>
+              <label><input type="radio" name="guess" id="guess-scores" value="scores">Word scores</label>
+              <label><input type="radio" name="guess" id="guess-none" value="none">Nothing</label>
+              <button type="button" id="train">Train once</button>
+            </div>
+          </fieldset>
+        </div>
+
+        <div id="explore" hidden>
+          <div class="feedback">
+            <div>
+              <h2 id="verdict" tabindex="-1" aria-describedby="answer"></h2>
+              <p id="answer"></p>
+            </div>
+            <button type="button" id="reset">Start over</button>
+          </div>
+          <fieldset id="probes">
+            <legend>Test input</legend>
+            <div class="options">
+              <label><input type="radio" name="probe" id="probe-shared" value="shared" checked>capital Germany</label>
+              <label><input type="radio" name="probe" id="probe-alone" value="alone">Germany alone</label>
+              <label><input type="radio" name="probe" id="probe-training" value="training">capital France</label>
+            </div>
+          </fieldset>
+        </div>
+
+        <figure aria-labelledby="reading">
+          <figcaption id="reading" role="status" aria-atomic="true">
+            <strong id="chance"></strong>
+            <span id="reason"></span>
+          </figcaption>
+          <div class="network">
+            <div class="column">
+              <h3>Input<span class="long"> words</span></h3>
+              <div id="input-values" class="nodes"></div>
+            </div>
+            <svg id="first-layer" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="column">
+              <h3>Hidden<span class="long"> values</span></h3>
+              <div id="hidden-values" class="nodes"></div>
+            </div>
+            <svg id="second-layer" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="column outputs">
+              <h3><span><span class="long">Word </span>scores</span><span>Chance</span></h3>
+              <div id="output-values" class="nodes"></div>
+            </div>
+          </div>
+          <p class="key" id="key"></p>
+        </figure>
+
+        <div id="controls" hidden>
+          <div class="adjust">
+            <label for="step">Training step <span id="step-value" aria-hidden="true"></span></label>
+            <input type="range" id="step" min="0" max="100" step="10" value="100">
+            <label><input type="checkbox" id="freeze">Hold output weights fixed</label>
+          </div>
+          <p class="hint" id="suggestion"></p>
+        </div>
+        <p id="printed-result"></p>
+      </section>
+
+      <section class="math" aria-labelledby="trace">
+        <h2 id="trace">Follow the score for “Paris”</h2>
+        <p id="arithmetic"></p>
+        <table aria-label="Contributions to the score for Paris">
+          <thead>
+            <tr><th scope="col">Unit</th><th scope="col">Value</th><th scope="col">× Weight</th><th scope="col">= Result</th></tr>
+          </thead>
+          <tbody id="terms"></tbody>
+          <tfoot><tr><th scope="row" colspan="3">Score for Paris</th><td id="score"></td></tr></tfoot>
+        </table>
+        <p>To turn that score into a probability, raise <i>e</i> to each word’s score. Divide the result for Paris by the sum for all five words. This is called softmax.</p>
+        <p class="formula" id="softmax"></p>
+
+        <details id="weights">
+          <summary>Inspect all 30 weights</summary>
+          <p>The first table gives each input word three weights. Add the rows for the words present and apply <code>tanh</code> to each sum to get the three hidden values. The second table shows how much each hidden value counts toward each word’s score.</p>
+          <fieldset id="views">
+            <legend>Show weights</legend>
+            <div class="options">
+              <label><input name="view" id="view-original" type="radio" value="original">Before</label>
+              <label><input name="view" id="view-current" type="radio" value="current" checked>Now</label>
+              <label><input name="view" id="view-delta" type="radio" value="delta">Change</label>
+            </div>
+          </fieldset>
+          <div id="matrices">
+            <table id="w1">
+              <caption>Input weights</caption>
+              <thead><tr><th scope="col">Word</th><th scope="col">h0</th><th scope="col">h1</th><th scope="col">h2</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <table id="w2">
+              <caption>Output weights</caption>
+              <thead><tr><th scope="col">Word</th><th scope="col">h0</th><th scope="col">h1</th><th scope="col">h2</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="key" id="weight-note"></p>
+          <p>The model starts with random weights. The training loss is the negative log of the probability of “Paris” for “capital France.” The gradient tells us how that loss changes with each weight. We subtract the learning rate times the gradient from each weight.</p>
+          <p class="formula" id="update"></p>
+        </details>
+      </section>
+    </div>
+
+    <noscript>
+      <p>When I ran “capital Germany” again, “Germany” still won. The chance of “Paris” rose from about 14% to 20%. I dropped “capital” so the two inputs shared no words. The three hidden values for “Germany” stayed exactly the same, yet the chance of “Paris” still rose. All five words used the same output weights.</p>
+    </noscript>
+
+    <section class="origin" aria-labelledby="design">
+      <h2 id="design">Why I asked for every step</h2>
+      <p>I was reading <a href="https://proceedings.mlr.press/v235/stephan24a.html">Stephan and colleagues’ paper on verbal feedback</a>. I wanted to know how far a correction could reach. I explained the chain rule back to my tutor, then asked where I could see one answer affecting another.</p>
+      <p>The winning word alone hid the effect. I asked to see what existed at each step, what changed and why. That gave me something I could predict before running the next cell.</p>
+      <p>This replay follows the interference exercise in my September 2026 Jupyter notebook, State 4a. It uses the same five words, PyTorch seed 0 and learning rate of 0.3. Your browser <a href="model.js">recalculates the step</a> from the original weights. The slider and the option to hold the output weights fixed are new here.</p>
+      <p>In later exercises we checked <a href="https://github.com/mike-reese/ai-ml-fundamentals-practice/blob/10918d98bd79ddca0e8f42604e546b5bdc1e7f5c/reps/F01-2-L1_softmax/README.md">the probabilities</a> and <a href="https://github.com/mike-reese/ai-ml-fundamentals-practice/blob/10918d98bd79ddca0e8f42604e546b5bdc1e7f5c/reps/F02-1-L1_SGD_step/README.md">the update rule</a> against PyTorch. For <a href="/work/telos/#feedback">Telos</a>, I wanted to keep the model fixed. When should I show an agent a past correction?</p>
+    </section>
+  </main>
+  <script src="model.js"></script>
+  <script src="notebook.js"></script>
+</body>
+</html>

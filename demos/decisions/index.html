@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Would I have thrown away a good lead? | Mike Reese</title>
+  <meta name="description" content="Change the two cutoffs I used at Subconscious. See which companies make the target list, which I’d miss and how much work I’d leave for review.">
+  <link rel="stylesheet" href="/static/brand/tokens.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="decisions.css">
+</head>
+<body>
+  <main id="main" class="lab">
+    <a class="back" href="/work/subconscious-gtm/#decision-model">← The GTM Command Center</a>
+    <h1>Would I have thrown away a good lead?</h1>
+    <p>At Subconscious I ran Kev-4B on my workstation to check which companies matched our target list. I’d rather take a second look at a questionable company than rule out a good one. So I set a higher bar for saying No.</p>
+
+    <section id="replay" aria-labelledby="test-title" hidden>
+      <div class="console">
+        <div class="line heading">
+          <h2 id="test-title">Target list · 24 synthetic test cases</h2>
+          <span id="mode"></span>
+        </div>
+        <div class="presets" role="group" aria-label="Try a pair of cutoffs">
+          <button type="button" id="mine" data-keep="8" data-drop="16">My rule</button>
+          <button type="button" id="all" data-keep="10" data-drop="10">Decide every case</button>
+          <button type="button" id="strict" data-keep="16" data-drop="16">Strict both ways</button>
+        </div>
+        <div class="bench">
+          <div class="controls">
+            <div class="line">
+              <label for="keep">Minimum score for Yes</label>
+              <output for="keep" id="keep-value" aria-live="off"></output>
+            </div>
+            <input id="keep" type="range" min="8" max="19" step="1" value="8" aria-describedby="rule">
+            <div class="line">
+              <label for="drop">Minimum score for No</label>
+              <output for="drop" id="drop-value" aria-live="off"></output>
+            </div>
+            <input id="drop" type="range" min="10" max="20" step="1" value="16" aria-describedby="rule">
+            <p id="rule">The model’s Yes and No scores add to 1. If neither reaches its cutoff, I review the case. The sliders adjust to keep the two decisions from overlapping.</p>
+          </div>
+          <div class="results">
+            <p id="verdict" role="status" aria-atomic="true"></p>
+            <table id="matrix" aria-label="Expected answers by row and decisions by column">
+              <thead>
+                <tr><th scope="col">Expected</th><th scope="col">Yes</th><th scope="col">No</th><th scope="col">Review</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Yes</th><td id="tp"></td><td id="fn"></td><td id="held-yes"></td></tr>
+                <tr><th scope="row">No</th><td id="fp"></td><td id="tn"></td><td id="held-no"></td></tr>
+              </tbody>
+            </table>
+            <p class="legend"><span class="right">Correct</span><span class="wrong">Wrong</span><span class="held">For review</span></p>
+          </div>
+        </div>
+        <div class="limits">
+          <div>
+            <h3>Matches rejected</h3>
+            <p><strong id="misses"></strong> <span id="miss-limit"></span></p>
+          </div>
+          <div>
+            <h3>Cases sent to review</h3>
+            <p><strong id="reviews"></strong> <span id="review-limit"></span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="scores">
+        <div>
+          <h3>All test cases</h3>
+          <dl>
+            <div><dt>Coverage</dt><dd id="coverage"></dd></div>
+            <div><dt>Matches kept directly</dt><dd id="direct"></dd></div>
+          </dl>
+        </div>
+        <div>
+          <h3>Decided cases only</h3>
+          <dl>
+            <div><dt>Accuracy</dt><dd id="accuracy"></dd></div>
+            <div><dt>Precision</dt><dd id="precision"></dd></div>
+            <div><dt>Recall</dt><dd id="recall"></dd></div>
+            <div><dt>F1</dt><dd id="f1"></dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <details id="breakdown">
+        <summary>How do the scores add up?</summary>
+        <p id="arithmetic"></p>
+        <p>F1 balances precision and recall. I count twice the correct Yes answers and divide by that same count plus all wrong answers. A score shows N/A when its denominator is zero.</p>
+      </details>
+      <details id="distribution">
+        <summary>Which cases change when I move a cutoff?</summary>
+        <p>I grouped the saved Yes scores in steps of 0.05. No case landed exactly on a boundary. The No score is 1 minus the Yes score.</p>
+        <p id="boundary"></p>
+        <table id="bands">
+          <caption id="change-count"></caption>
+          <thead>
+            <tr><th scope="col">Yes score</th><th scope="col">Matches</th><th scope="col">Others</th><th scope="col">My rule</th><th scope="col">Now</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </details>
+    </section>
+
+    <noscript>
+      <p>On the target list test I required 0.40 for Yes and 0.80 for No. I kept 11 of the 12 matches and left one for review. One company outside the list got through. At 0.50 both ways I’d have rejected two matches. <a href="/work/subconscious-gtm/#matrix">See the original confusion matrix</a>.</p>
+    </noscript>
+
+    <section class="story" aria-labelledby="choice">
+      <h2 id="choice">How I picked the cutoffs</h2>
+      <p>I tried pairs of cutoffs on validation examples. I checked precision and recall and gave priority to avoiding a wrong No. I fixed the cutoffs at 0.40 for Yes and 0.80 for No before scoring the test. The sliders replay those saved test scores.</p>
+      <p>Two of my test limits explain the tradeoff. I could reject at most 5% of good matches and send at most 30% of all cases to review. At 0.50 both ways I’d reject two of the 12 matches. At 0.80 both ways I’d get every decision right, but I’d still have ten cases to read.</p>
+      <p>My rule got <strong>100% recall on decided cases</strong>. Only 11 of the 12 matches went straight through. I still had to check the last one.</p>
+      <p>One company outside the list slipped through with a Yes score between 0.70 and 0.75. Try raising just my Yes cutoff to 0.75. That company goes to review, along with five more good matches.</p>
+      <p>A No here only meant the company was off our target list. It could still qualify on <a href="/work/subconscious-gtm/#decision-model">product fit</a>. For that question I used 0.55 for Yes and 0.80 for No.</p>
+    </section>
+
+    <section class="story" aria-labelledby="evidence">
+      <h2 id="evidence">How I tested 15 different decisions</h2>
+      <p>I built a separate test for each question. The 1,170 synthetic examples split into 389 training examples, 389 validation examples and 392 test examples. I checked for repeated IDs, identical inputs, shared groups and near duplicates across splits. I tuned the rules with Kev-4B’s weights fixed.</p>
+      <p>In the reply test the model mistook two neutral replies for requests to get back in touch later. I required a future date in the message before my software would pause a follow-up.</p>
+      <p class="guide" id="suite-note">These are the original results. Review cases stay out of the four scores. For yes-or-no questions, precision, recall and F1 describe the positive answer. For multiple classes, each is a macro average that gives equal weight to every class expected or predicted on decided cases.</p>
+      <table id="suites" aria-describedby="suite-note">
+        <caption>Original test results by question</caption>
+        <thead>
+          <tr><th scope="col">Question</th><th scope="col">Decided</th><th scope="col">Review</th><th scope="col">Wrong</th><th scope="col">Accuracy</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">F1</th></tr>
+        </thead>
+        <tbody>
+<tr><th scope="row">Does the company match our target list?</th><td>21 of 24</td><td>3</td><td>1</td><td>95.2%</td><td>91.7%</td><td>100.0%</td><td>95.7%</td></tr>
+<tr><th scope="row">Does our product fit what the company needs?</th><td>24 of 25</td><td>1</td><td>0</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Did we learn enough on the call to qualify the lead?</th><td>25 of 25</td><td>0</td><td>0</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Which requirement did we miss? <small>Multiple classes</small></th><td>23 of 25</td><td>2</td><td>0</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Is this company relevant to outreach?</th><td>23 of 24</td><td>1</td><td>0</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Is this person relevant to outreach?</th><td>23 of 24</td><td>1</td><td>0</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Is this an introduction partner or a prospect?</th><td>22 of 24</td><td>2</td><td>1</td><td>95.5%</td><td>100.0%</td><td>87.5%</td><td>93.3%</td></tr>
+<tr><th scope="row">Is this a company or a personal brand?</th><td>19 of 24</td><td>5</td><td>1</td><td>94.7%</td><td>92.3%</td><td>100.0%</td><td>96.0%</td></tr>
+<tr><th scope="row">What kind of reply did we get? <small>Multiple classes</small></th><td>34 of 40</td><td>6</td><td>2</td><td>94.1%</td><td>95.0%</td><td>93.3%</td><td>93.1%</td></tr>
+<tr><th scope="row">Where is the account in the sales process? <small>Multiple classes</small></th><td>25 of 33</td><td>8</td><td>0</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">What kind of call is this? <small>Multiple classes</small></th><td>21 of 24</td><td>3</td><td>0</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Why did the deal fall through? <small>Multiple classes</small></th><td>24 of 28</td><td>4</td><td>0</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Does the message confirm we issued trial credits?</th><td>22 of 24</td><td>2</td><td>0</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Do the account records confirm a trial?</th><td>23 of 24</td><td>1</td><td>0</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
+<tr><th scope="row">Which kind of post is this? <small>Multiple classes</small></th><td>24 of 24</td><td>0</td><td>0</td><td>100.0%</td><td>100.0%</td><td>100.0%</td><td>100.0%</td></tr>
+
+        </tbody>
+      </table>
+      <p class="guide">These were small synthetic tests with provisional labels. Some scenarios recur across questions. I reused earlier test examples when I revised the product fit and discovery tests. <a href="/work/subconscious-gtm/#validation">The results</a> don’t tell me how often I’d make these mistakes with actual prospects.</p>
+    </section>
+  </main>
+  <script src="counts.js"></script>
+  <script src="decisions.js"></script>
+</body>
+</html>

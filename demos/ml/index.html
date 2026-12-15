@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How many tests did I really have? | Mike Reese</title>
+  <meta name="description" content="Replay a model comparison on FEVER. See how keeping claims from the same Wikipedia page together changes the uncertainty in the result.">
+  <link rel="stylesheet" href="/static/brand/tokens.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="ml.css">
+</head>
+<body>
+  <main id="main" class="lab">
+    <a class="back" href="/self-study/ai-ml-fundamentals/#fever">← Teaching myself machine learning</a>
+    <h1>How many tests did I really have?</h1>
+    <p id="intro">I expected a small neural network to beat logistic regression at checking claims against Wikipedia. It lost on all three training runs. How much did the gap depend on which pages I picked?</p>
+
+    <div id="replay" hidden>
+      <p id="setup"></p>
+      <fieldset id="runs">
+        <legend>Training runs</legend>
+        <label><input type="radio" name="run" id="all" value="all" checked>Mean of three</label>
+        <label><input type="radio" name="run" id="seed-0" value="0">Seed 0</label>
+        <label><input type="radio" name="run" id="seed-1" value="1">Seed 1</label>
+        <label><input type="radio" name="run" id="seed-2" value="2">Seed 2</label>
+      </fieldset>
+
+      <section id="comparison" aria-labelledby="lead">
+        <div role="status" aria-atomic="true">
+          <h2 id="lead"></h2>
+          <p id="effect"></p>
+        </div>
+        <figure aria-labelledby="measure">
+          <figcaption id="measure">Neural network score minus logistic regression score</figcaption>
+          <div class="distribution" id="by-claim">
+            <div class="band-label"><strong>Individual claims</strong><span id="claim-interval"></span></div>
+            <div class="plot" aria-hidden="true">
+              <div class="bars" id="claim-bars"></div>
+              <span class="interval" id="claim-band"></span>
+            </div>
+          </div>
+          <div class="distribution" id="by-page">
+            <div class="band-label"><strong>Whole pages</strong><span id="page-interval"></span></div>
+            <div class="plot" aria-hidden="true">
+              <div class="bars" id="page-bars"></div>
+              <span class="interval" id="page-band"></span>
+              <span id="marker"></span>
+            </div>
+          </div>
+          <div id="axis" aria-hidden="true"></div>
+          <p class="note" id="key"></p>
+        </figure>
+      </section>
+
+      <section id="sample" aria-labelledby="question">
+        <h2 id="question">Can I find a sample where the network wins?</h2>
+        <p id="drawing"></p>
+        <p>Try <strong>Seed 0</strong>, then jump to the network’s best draw.</p>
+        <div class="draw-controls">
+          <label for="draw" id="draw-label">Draw <span id="draw-id" aria-hidden="true"></span></label>
+          <input id="draw" type="range" min="1" value="1" step="1">
+          <button type="button" id="next-draw">Next draw</button>
+          <button type="button" id="best">Network’s best draw</button>
+        </div>
+        <div id="sample-result" role="status" aria-atomic="true">
+          <p id="outcome"></p>
+          <p id="composition"></p>
+        </div>
+        <table aria-describedby="metric">
+          <caption class="visually-hidden" id="score-caption"></caption>
+          <thead>
+            <tr><th scope="col">Macro F1</th><th scope="col">Test set</th><th scope="col" id="selected-draw"></th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Neural network</th><td id="network"></td><td id="draw-network"></td></tr>
+            <tr><th scope="row">Logistic regression</th><td id="logistic"></td><td id="draw-logistic"></td></tr>
+            <tr><th scope="row">Gap</th><td id="gap"></td><td id="draw-gap"></td></tr>
+          </tbody>
+        </table>
+        <p class="note" id="metric">Higher scores are better. Macro F1 gives equal weight to each verdict. I use the full scores to calculate the gap before rounding.</p>
+      </section>
+    </div>
+
+    <noscript>
+      <p>Many test claims use the same Wikipedia page. I sampled whole pages so those claims stayed together. That widened the 95% interval for the score gap, but it still favored logistic regression. The <a href="https://github.com/mike-reese/ai-ml-fundamentals-practice/blob/07a9c30cc6cf6a8af41996fdaf349ac33d724009/experiments/X1_fever_model_comparison/README.md?plain=1#L177-L201">published comparison</a> shows the scores for each run.</p>
+    </noscript>
+
+    <details id="method">
+      <summary>How the replay works</summary>
+      <p>The two models saw the same word counts weighted by rarity (TF-IDF) and the same overlap features. Each had to decide whether the evidence supported a claim, contradicted it or left it unresolved. For each verdict I calculated F1 from correct calls, false alarms and misses, then averaged the three scores.</p>
+      <p>I kept entire pages together when I split the data. For the <a href="https://github.com/mike-reese/ai-ml-fundamentals-practice/blob/07a9c30cc6cf6a8af41996fdaf349ac33d724009/experiments/X1_fever_model_comparison/src/analysis.py#L81-L101">paired bootstrap</a>, I drew pages with replacement. Both models saw the same sample on every training seed. I scored each pair first, then averaged the three differences. I took the 2.5th and 97.5th percentiles of those averages.</p>
+      <p>This offline replay uses anonymous counts from the <a href="https://github.com/mike-reese/ai-ml-fundamentals-practice/tree/07a9c30cc6cf6a8af41996fdaf349ac33d724009/experiments/X1_fever_model_comparison/results/test/predictions">saved predictions</a>. Your browser repeats the page draws from the <a href="https://github.com/mike-reese/ai-ml-fundamentals-practice/blob/07a9c30cc6cf6a8af41996fdaf349ac33d724009/experiments/X1_fever_model_comparison/results/test/test_report.json">original test</a>. The mean and seed 0 use the same sequence. Seeds 1 and 2 each use their own.</p>
+      <p>I calculated the individual-claim distributions in advance. The combined claim comparison is new here. It uses the same claims for all three pairs in each draw.</p>
+      <p>The interval measures how the test sample affects these particular models. Training again could change the result. Switch seeds to see how far the gap moved across runs.</p>
+    </details>
+
+    <section id="evidence" aria-labelledby="change">
+      <h2 id="change">Why I changed the data</h2>
+      <p>I questioned a citation. While checking it, my AI tutor found that the <a href="https://huggingface.co/datasets/fever/fever/blob/2a74f2909caf2b8656343aeb8203e50bf84dcb56/fever.py#L193">dataset converter</a> treated sentence number zero as missing. In <a href="https://fever.ai/dataset/fever.html">FEVER</a>, zero means the first sentence. We <a href="https://github.com/mike-reese/ai-ml-fundamentals-practice/blob/7f217a9f4194929de762bc0f711a44da38493ae9/scripts/get_data.py#L39-L52">switched to the original files</a>. We also changed the Wikipedia source, so I couldn’t isolate the effect of that fix.</p>
+      <p>I chose the question and <a href="https://github.com/mike-reese/ai-ml-fundamentals-practice/blob/a51c1dd285d02b60c277809750ba10198dd13c40/experiments/X1_fever_model_comparison/claim.json#L3-L32">kept the settings</a> after a weak validation run. My tutor and coding agents helped implement the comparison, run it and analyze the errors. We’d already seen one test score when we <a href="https://github.com/mike-reese/ai-ml-fundamentals-practice/blob/07a9c30cc6cf6a8af41996fdaf349ac33d724009/experiments/X1_fever_model_comparison/README.md?plain=1#L286-L293">restarted to save the model weights</a>.</p>
+    </section>
+  </main>
+  <script src="counts.js"></script>
+  <script src="bootstrap.js"></script>
+  <script src="ml.js"></script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+.lab {
+  width: min(100% - 40px, 850px);
+  margin: clamp(1.5rem, 5vw, 3rem) auto 4rem;
+  color: var(--mr-ink-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.lab .back {
+  display: inline-block;
+  font-size: var(--mr-size-ui);
+}
+
+.lab h1 {
+  margin: 1.2rem 0 0.8rem;
+  text-wrap: balance;
+}
+
+.lab .lead {
+  margin: 0 0 1.5rem;
+  font-size: clamp(1.06rem, 1.8vw, 1.23rem);
+}
+
+.lab strong {
+  color: var(--mr-ink);
+}
+
+.lab h2 {
+  margin: 2.35rem 0 0.7rem;
+}
+
+.lab p {
+  max-width: 68ch;
+  margin: 0.7rem 0 1rem;
+}
+
+.lab .pair {
+  margin: 0;
+  padding: clamp(1rem, 3.2vw, 1.75rem);
+  border-block: 1px solid var(--mr-rule);
+  background: var(--mr-surface-hi);
+  font-size: var(--mr-size-ui);
+  line-height: 1.45;
+}
+
+.lab figcaption {
+  color: var(--mr-ink-body);
+  max-width: 65ch;
+}
+
+.lab fieldset {
+  margin: 1.15rem 0 1rem;
+  border: none;
+  min-width: 0;
+  padding: 0;
+}
+
+.lab legend {
+  float: left;
+  padding: 0 1.2rem 0 0;
+  line-height: 46px;
+  font-weight: 600;
+}
+
+.lab .choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.lab .choices label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.56rem;
+  min-height: 46px;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--mr-rule-strong);
+  cursor: pointer;
+}
+
+.lab .choices label:hover {
+  background: var(--mr-surface);
+  border-color: var(--mr-ink);
+}
+
+.lab .choices label:has(:checked) {
+  color: var(--mr-ink);
+  background: var(--mr-bg);
+  border-color: var(--mr-ink);
+  border-bottom-width: 3px;
+}
+
+.lab .choices input {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  accent-color: var(--mr-ink);
+  cursor: pointer;
+  margin: 0;
+}
+
+.lab :is(a, summary, input):focus-visible,
+.lab label:has(:focus-visible) {
+  outline: 3px solid var(--mr-cobalt);
+  outline-offset: 2px;
+}
+
+.lab .plot {
+  --label: 1.65rem;
+  --value: 8.5rem;
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-size-mono);
+  color: var(--mr-ink);
+}
+
+.lab .timeline {
+  display: grid;
+  align-items: center;
+  grid-template-columns: var(--label) minmax(0, 1fr) var(--value);
+  min-height: 2.15rem;
+}
+
+.lab .timeline > :last-child {
+  text-align: right;
+}
+
+.lab .track {
+  display: flex;
+  height: 1.1rem;
+  background: var(--mr-bg);
+}
+
+.lab .track span {
+  flex: none;
+}
+
+.lab .headers {
+  background: var(--mr-ink);
+}
+
+.lab .waiting {
+  background: var(--mr-scarlet-deep);
+}
+
+.lab .stream {
+  background: repeating-linear-gradient(-45deg, var(--mr-slate) 0 3px, var(--mr-surface) 3px 5px);
+}
+
+.lab .axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.2rem var(--value) 0 var(--label);
+  font-size: 0.75rem;
+  color: var(--mr-slate);
+}
+
+.lab .axis span {
+  flex: 1;
+}
+
+.lab .axis span:nth-child(2) {
+  text-align: center;
+}
+
+.lab .axis span:last-child {
+  text-align: right;
+}
+
+.lab .finding {
+  max-width: none;
+  font-size: 1rem;
+  margin: 1.1rem 0 1.35rem;
+  min-height: 2.9em;
+}
+
+.lab table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--mr-size-ui);
+  line-height: 1.35;
+}
+
+.lab caption {
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: 0.55rem;
+}
+
+.lab th,
+.lab td {
+  padding: 0.43rem 0;
+  text-align: right;
+  border-bottom: 1px solid var(--mr-rule);
+  vertical-align: baseline;
+}
+
+.lab th:first-child {
+  text-align: left;
+  font-weight: 400;
+}
+
+.lab td {
+  padding-left: 0.67rem;
+  font-family: var(--mr-font-mono);
+  font-size: var(--mr-size-mono);
+}
+
+.lab thead th {
+  color: var(--mr-slate);
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
+.lab tfoot th:first-child {
+  font-weight: 600;
+}
+
+.lab .swatch {
+  display: inline-block;
+  width: 0.82rem;
+  height: 0.82rem;
+  margin-right: 0.6rem;
+  vertical-align: -0.025rem;
+}
+
+.lab .source {
+  max-width: none;
+  margin: 1rem 0 0;
+  font-size: 0.875rem;
+  color: var(--mr-slate);
+}
+
+.lab details {
+  border-bottom: 1px solid var(--mr-rule);
+}
+
+.lab details:first-of-type {
+  margin-top: 2rem;
+  border-top: 1px solid var(--mr-rule);
+}
+
+.lab summary {
+  min-height: 44px;
+  padding: 0.95rem 0;
+  font-weight: 600;
+  color: var(--mr-ink);
+  cursor: pointer;
+}
+
+.lab summary::marker {
+  color: var(--mr-scarlet-deep);
+}
+
+.lab summary:hover {
+  color: var(--mr-cobalt);
+}
+
+.lab details table {
+  max-width: 68ch;
+  margin-block: 1.3rem;
+}
+
+@media (max-width: 49rem) {
+  .lab legend {
+    float: none;
+    padding: 0 0 0.5rem;
+    line-height: inherit;
+  }
+
+  .lab .choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .lab .choices label {
+    padding-inline: 0.3rem;
+  }
+}
+
+@media (max-width: 36rem) {
+  .lab {
+    width: calc(100% - 32px);
+    margin-bottom: 2.5rem;
+  }
+
+  .lab .pair {
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+  }
+
+  .lab .choices label {
+    gap: 0.35rem;
+    flex-direction: column;
+    justify-content: flex-start;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    padding: 0.65rem 0.1rem;
+    text-align: center;
+  }
+
+  .lab .timeline {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 0.25rem;
+    margin-top: 0.65rem;
+  }
+
+  .lab .track {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .lab .axis {
+    margin: 0.65rem 0 0;
+  }
+
+  .lab table {
+    font-size: 0.875rem;
+  }
+
+  .lab td {
+    font-size: clamp(0.72rem, 3vw, 0.82rem);
+    padding-left: 0.4rem;
+  }
+
+  .lab .swatch {
+    width: 0.65rem;
+    height: 0.65rem;
+    margin-right: 0.35rem;
+  }
+}
+
+@media print {
+  .lab {
+    width: 100%;
+    margin: 0 auto;
+    color: #000;
+  }
+
+  .lab .back,
+  .lab details:not([open]),
+  .lab fieldset {
+    display: none;
+  }
+
+  .lab .pair {
+    padding: 1rem 0;
+    break-inside: avoid;
+  }
+
+  .lab .track,
+  .lab .swatch {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .lab h2,
+  .lab summary {
+    break-after: avoid;
+  }
+
+  .lab table,
+  .lab tr {
+    break-inside: avoid;
+  }
+}

@@ -1,223 +1,37 @@
 {% extends "base.html" %}
 {% block main %}
-<style>
-  .track-switcher {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.4rem 0.55rem;
-    margin-bottom: 1.35rem;
-    padding: 0.65rem 0.85rem;
-    background: rgba(255, 255, 255, 0.96);
-    border: 1px solid var(--mr-rule);
-    border-radius: 12px;
-  }
-  .track-switcher a.is-current {
-    background: var(--mr-ink);
-    border-color: var(--mr-ink);
-    color: var(--mr-dark-ink);
-    font-weight: 500;
-  }
-  .track-header-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem;
-    margin-top: 1.15rem;
-  }
-  .track-btn-primary {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: 42px;
-    padding: 0 0.9rem;
-    border-radius: 8px;
-    background: var(--mr-scarlet);
-    border: 1px solid var(--mr-scarlet);
-    color: var(--mr-dark-ink);
-    font-size: 0.8rem;
-    font-weight: 500;
-    text-decoration: none;
-  }
-  .track-btn-primary:hover {
-    background: var(--mr-scarlet-deep);
-    border-color: var(--mr-scarlet-deep);
-    color: var(--mr-dark-ink);
-  }
-  .track-enamel-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    gap: 0.9rem;
-  }
-  .track-enamel-list {
-    margin: 0;
-    padding-left: 1.15rem;
-    display: grid;
-    gap: 0.6rem;
-    font-size: 0.88rem;
-    line-height: 1.54;
-    color: var(--mr-dark-ink);
-  }
-  .track-enamel-list.is-gaps {
-    color: var(--mr-dark-slate);
-  }
-  .track-demo-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 0.85rem;
-  }
-  .track-omitted {
-    margin-top: 2rem;
-    padding: 0.9rem 1.1rem;
-    background: var(--mr-surface);
-    border: 1px solid var(--mr-rule);
-    border-radius: 12px;
-    font-size: 0.85rem;
-    color: var(--mr-slate);
-  }
-  .track-omitted strong {
-    color: var(--mr-ink);
-    font-weight: 600;
-  }
-  @media (max-width: 760px) {
-    .track-enamel-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>
-
-<article class="doc-article track-page" data-track-slug="{{ track.slug }}">
-  <header class="doc-hero">
-    <div class="doc-hero-wash" aria-hidden="true">
-      <svg class="grid-gradient-svg" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="trackHeroSweep" x1="0%" y1="15%" x2="100%" y2="85%">
-            <stop offset="0%" stop-color="#1848CA" />
-            <stop offset="40%" stop-color="#5E6778" />
-            <stop offset="76%" stop-color="#C80828" />
-            <stop offset="100%" stop-color="#F46A82" />
-          </linearGradient>
-          <linearGradient id="trackHeroFade" x1="0%" y1="50%" x2="100%" y2="20%">
-            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
-            <stop offset="44%" stop-color="#FFFFFF" stop-opacity="0.18" />
-            <stop offset="78%" stop-color="#FFFFFF" stop-opacity="0.68" />
-            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1" />
-          </linearGradient>
-          <pattern id="trackMinorGrid" width="28" height="28" patternUnits="userSpaceOnUse">
-            <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#FFFFFF" stroke-width="0.75" stroke-opacity="0.55" />
-          </pattern>
-          <pattern id="trackMajorGrid" width="140" height="140" patternUnits="userSpaceOnUse">
-            <path d="M 140 0 L 0 0 0 140" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.85" />
-            <path d="M -3.5 0 H 3.5 M 0 -3.5 V 3.5 M 136.5 0 H 143.5 M 140 -3.5 V 3.5" fill="none" stroke="#FFFFFF" stroke-width="1.15" stroke-opacity="1" />
-          </pattern>
-          <mask id="trackLinesMask">
-            <rect width="100%" height="100%" fill="url(#trackMinorGrid)" />
-            <rect width="100%" height="100%" fill="url(#trackMajorGrid)" />
-          </mask>
-          <mask id="trackFadeMask">
-            <rect width="100%" height="100%" fill="url(#trackHeroFade)" />
-          </mask>
-        </defs>
-        <g mask="url(#trackFadeMask)">
-          <rect width="100%" height="100%" fill="url(#trackHeroSweep)" mask="url(#trackLinesMask)" />
-        </g>
-      </svg>
-    </div>
-
-    <div class="doc-hero-inner">
-      <div class="crumbs"><a href="/">Home</a> / Role track / {{ track.slug }}</div>
-
-      <nav class="track-switcher track-links" aria-label="Switch role track">
-        <span class="subribbon-label">Role doors</span>
-        {% for item in all_tracks %}
-        <a href="{{ item.url }}"{% if item.slug == track.slug %} class="is-current" aria-current="page"{% endif %}>{{ item.short_label }}</a>
-        {% endfor %}
-      </nav>
-
-      <h1>{{ track.title }}</h1>
-      <p class="meta">{{ track.headline }} · Audience: {{ track.audience }}</p>
-      <p class="prose-lead">{{ track.summary | c }}</p>
-
-      <div class="track-header-actions">
-        <a class="track-btn-primary" href="{{ track.resume_url }}">Download Résumé (PDF)</a>
-        <a class="ctrl-btn" href="mailto:{{ profile.email | u }}">Email {{ profile.email | u }}</a>
-        <a class="ctrl-btn" href="{{ track.markdown_url }}"><span class="mono">.md</span> Markdown dossier</a>
-        <a class="ctrl-btn" href="/agents/"><span class="mono">MCP</span> Query via agent</a>
-      </div>
-    </div>
-  </header>
-
-  <section class="agents-console-shell" aria-label="Verified proof points and honest gaps">
-    <div class="inspector-head">
-      <div class="inspector-meta-row">
-        <span class="caliber-stamp">TRACK DOSSIER · {{ track.slug | upper }}</span>
-        <span class="live-badge">
-          <span class="signal-jewel" aria-hidden="true"></span>
-          <span>VERIFIED PROOF + CANDID GAPS</span>
-        </span>
-      </div>
-    </div>
-    <div class="inspector-body">
-      <div class="track-enamel-grid">
-        <div class="enamel-card">
-          <div class="enamel-card-label">
-            <span>MEASURED PROOF POINTS</span>
-            <span class="enamel-cobalt">{{ track.proof_points | length }} ITEMS</span>
-          </div>
-          <ul class="track-enamel-list">
-            {% for point in track.proof_points %}
-            <li>{{ point | c }}</li>
-            {% endfor %}
-          </ul>
-        </div>
-
-        <div class="enamel-card">
-          <div class="enamel-card-label">
-            <span>HONEST GAPS &amp; SCOPE LIMITS</span>
-            <span class="enamel-accent">UPFRONT CANDOR</span>
-          </div>
-          <ul class="track-enamel-list is-gaps">
-            {% for gap in track.gaps %}
-            <li>{{ gap | c }}</li>
-            {% endfor %}
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="mono-section" id="lead-projects">
-    <h2>Lead projects</h2>
-    <ul class="list">
-      {% for p in lead_projects %}
-      <li class="item">
-        <span class="t"><a href="{{ p.url }}">{{ p.title }}</a><span class="when">{{ p.org }} · {{ p.period }}</span></span>
-        <span class="d">{{ p.summary | c }}</span>
-        {% if p.stack %}<span class="tags">{% for s in p.stack %}<span>{{ s }}</span>{% endfor %}</span>{% endif %}
-      </li>
-      {% endfor %}
-    </ul>
-  </section>
-
-  {% if lead_demos %}
-  <section class="mono-section" id="lead-demos">
-    <h2>Interactive demos</h2>
-    <div class="track-demo-grid">
-      {% for d in lead_demos %}
-      <a class="try-card" href="{{ d.url }}">
-        <span class="try-kicker">{{ d.kicker }}</span>
-        <span class="try-title">{{ d.title }}</span>
-        <span class="try-desc">{{ d.description }}</span>
-      </a>
-      {% endfor %}
-    </div>
-  </section>
-  {% endif %}
-
-  {% if track.suppressed_topics %}
-  <div class="track-omitted">
-    <strong>Kept off this door:</strong> {{ track.suppressed_topics | join(", ") }}. Full cross-track work remains available on the <a href="/">home index</a> and via <code>list_tracks</code> on <a href="/agents/">/mcp</a>.
+<article class="doc topic">
+  <header class="doc-top"><a class="back" href="/#work">← Work</a><h1>{{ track.title }}</h1><p class="intro-line">{{ track.summary }}</p></header>
+{% if track.slug == 'devrel' %}
+<div class="demo-directory">
+<section><header><p class="eyebrow">Attachments King &amp; Matchpoint</p><h2>Selling heavy equipment</h2></header><div class="demo-offers"><article><h3>Shop by machine</h3><p>Choose a loader and filter the store. See what the fulfillment team gets with an order.</p><a class="button" href="/work/storefront-fitment-filter/">Shop the sample store <span aria-hidden="true">→</span></a></article>
+<article><h3>The compatibility graph</h3><p>Change the hydraulics. See which connections break and which answers the engine can reuse.</p><a class="button secondary" href="/work/compatibility-engine/">Change a component <span aria-hidden="true">→</span></a></article>
+<article><h3>One change from end to end</h3><p>Follow the same product from a buyer’s cart back to its matching rules.</p><a class="button secondary" href="/demos/fitment/">Follow a match <span aria-hidden="true">→</span></a></article></div></section>
+<section><header><p class="eyebrow">Subconscious</p><h2>Running go-to-market</h2></header><div class="demo-offers"><article><h3>The Command Center</h3><p>Turn a reply into a paid invoice. Assign prep to an agent and trace the sale in the weekly review.</p><a class="button" href="/demos/command-center/">Open the CRM <span aria-hidden="true">→</span></a></article>
+<article><h3>Sales capacity</h3><p>Try reaching 60 new people every day. Find out when follow-ups fill the inbox.</p><a class="button secondary" href="/demos/flywheel/">Plan a week <span aria-hidden="true">→</span></a></article>
+<article><h3>The operating map</h3><p>Inspect the unwired work. Compare the time you have left with a task’s estimate.</p><a class="button secondary" href="/demos/command-center/#map">Inspect Operations <span aria-hidden="true">→</span></a></article>
+<article><h3>A signal worth following</h3><p>Route one public question to an account, a marketing topic or both.</p><a class="button secondary" href="/demos/command-center/#signals">Open Morning Review <span aria-hidden="true">→</span></a></article>
+<article><h3>Marketing Studio</h3><p>Slice a recording into channel drafts. Change an approved draft to see what has to pass review again.</p><a class="button secondary" href="/demos/command-center/#slice">Slice a recording <span aria-hidden="true">→</span></a></article>
+<article><h3>The decision model</h3><p>Move the cutoff. See who falls through the cracks and how much lands in review.</p><a class="button secondary" href="/demos/decisions/">Test the cutoff <span aria-hidden="true">→</span></a></article>
+<article><h3>A claim before publication</h3><p>Compare two waiting times. Decide which version of a post the data supports.</p><a class="button secondary" href="/demos/studio/">Check the claim <span aria-hidden="true">→</span></a></article>
+<article><h3>The weekly review</h3><p>Pick a metric. Compare six weeks and twelve months, then open the records for the selected week.</p><a class="button secondary" href="/demos/command-center/#wbr">Run the WBR <span aria-hidden="true">→</span></a></article></div></section>
+<section><header><p class="eyebrow">Engineering &amp; independent research</p><h2>Building with agents</h2></header><div class="demo-offers"><article><h3>Self-evolving ontology</h3><p>An agent read the rules and still couldn’t add a new one. Fix the original instructions and replay the change.</p><a class="button" href="/demos/ontology/">Extend the ontology <span aria-hidden="true">→</span></a></article>
+<article><h3>A release decision</h3><p>Change the scope of a rule. Compare your decision with the one a local model made.</p><a class="button secondary" href="/demos/telos/">Make the call <span aria-hidden="true">→</span></a></article>
+<article><h3>The merge queue</h3><p>Break one change in a batch. Decide what to rebuild before anything lands.</p><a class="button secondary" href="/demos/merge-train/">Test a batch <span aria-hidden="true">→</span></a></article>
+<article><h3>Parallel work orders</h3><p>Choose which changes can run at the same time and who owns the next one.</p><a class="button secondary" href="/demos/agent-queue/">Run the queue <span aria-hidden="true">→</span></a></article>
+<article><h3>Algebraic context</h3><p>Change the assumptions behind a design rule and see when the answer stops holding.</p><a class="button secondary" href="/demos/algebra/">Test a rule <span aria-hidden="true">→</span></a></article>
+<article><h3>The experiment harness</h3><p>Rescore paired runs with a stricter definition of success.</p><a class="button secondary" href="/demos/eval-lab/">Compare the runs <span aria-hidden="true">→</span></a></article></div></section>
+<section><header><p class="eyebrow">My curriculum</p><h2>Looking inside a model</h2></header><div class="demo-offers"><article><h3>Inference command center</h3><p>Replay two sample traces. Move from a token to the GPU kernels that produced it.</p><a class="button" href="/demos/ccv/">Open the viewer <span aria-hidden="true">→</span></a></article>
+<article><h3>One GPU, two requests</h3><p>Compare the time to the first HTTP response with the time to the first text.</p><a class="button secondary" href="/demos/inference/">Compare three clocks <span aria-hidden="true">→</span></a></article>
+<article><h3>A neural network by hand</h3><p>Update one weight and check whether the model forgot something it knew.</p><a class="button secondary" href="/demos/notebook/">Try the notebook <span aria-hidden="true">→</span></a></article>
+<article><h3>Measuring uncertainty</h3><p>Resample the same observations and see what changes when tests share a source.</p><a class="button secondary" href="/demos/ml/">Resample the tests <span aria-hidden="true">→</span></a></article></div></section>
+</div>
+{% else %}
+  <div class="prose">
+  {% for item in lead_projects %}<h2><a href="{{ item.url }}">{{ item.headline }}</a></h2><p>{{ item.summary | c }}</p>{% endfor %}
+  {% if lead_demos %}<h2>Try it</h2><ul class="reading">{% for d in lead_demos %}<li><a href="{{ d.url }}">{% if 'inference' in d.url %}Compare two requests to one GPU{% elif 'merge-train' in d.url %}Test a batch of changes{% else %}Compare the scoring rules{% endif %}</a></li>{% endfor %}</ul>{% endif %}
+  <h2>Other topics</h2><ul class="reading">{% for page in all_tracks %}{% if page.slug != track.slug %}<li><a href="{{ page.url }}">{{ page.title }}</a></li>{% endif %}{% endfor %}</ul>
   </div>
-  {% endif %}
+{% endif %}
 </article>
 {% endblock %}

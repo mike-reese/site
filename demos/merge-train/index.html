@@ -1,562 +1,95 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
-<title>Speculative Merge Train, TLA+ 17-Mutation Lab &amp; Ed25519 Receipts | Mike Reese</title>
-<meta name="description" content="In-browser Rust WebAssembly O(log B) speculative merge-train bisection, LocalCi.tla 17-mutation counterexample explorer, and live Ed25519 receipt tamper verifier.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/static/brand/tokens.css">
-<link rel="stylesheet" href="/static/style.css">
-<style>
-  .demo-shell {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 2.5vw, 2rem) 4rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-  .demo-crumb {
-    font-family: var(--mr-font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--mr-slate);
-    margin-bottom: 0.65rem;
-  }
-  .demo-crumb a { color: var(--mr-cobalt); text-decoration: none; }
-  .demo-crumb a:hover { color: var(--mr-scarlet-deep); }
-  .demo-h1 {
-    margin: 0 0 0.7rem;
-    font-family: var(--mr-font-display);
-    font-weight: 400;
-    font-style: normal;
-    font-size: clamp(2.1rem, 3.6vw, 3.1rem);
-    line-height: 1.08;
-    letter-spacing: -0.022em;
-    color: var(--mr-ink);
-  }
-  .demo-lead {
-    margin: 0;
-    max-width: 68ch;
-    color: var(--mr-ink-body);
-    font-size: 1.02rem;
-    line-height: 1.56;
-  }
-  .hero-row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 1rem;
-  }
-  .engine-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    background: var(--mr-dark-bg);
-    color: var(--mr-dark-ink);
-    border: 1px solid var(--mr-dark-rule);
-    border-radius: 999px;
-    padding: 0.45rem 0.9rem;
-    font-family: var(--mr-font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.05em;
-  }
-  .chamber {
-    background: var(--mr-dark-bg);
-    color: var(--mr-dark-ink);
-    border: 1px solid var(--mr-dark-rule);
-    border-radius: var(--mr-radius-lg);
-    box-shadow: var(--shadow-enamel);
-    padding: clamp(1.15rem, 2.4vw, 1.7rem);
-  }
-  .chamber h2, .chamber h3 {
-    font-style: normal;
-    color: var(--mr-dark-ink);
-    margin: 0;
-  }
-  .chamber-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 0.85rem;
-    padding-bottom: 1rem;
-    margin-bottom: 1.1rem;
-    border-bottom: 1px solid var(--mr-dark-rule);
-  }
-  .chamber-kicker {
-    font-family: var(--mr-font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--mr-cobalt-spark);
-    margin-bottom: 0.3rem;
-  }
-  .chamber-sub {
-    margin: 0.35rem 0 0;
-    font-size: 0.88rem;
-    color: var(--mr-dark-slate);
-    max-width: 66ch;
-    line-height: 1.5;
-  }
-  .controls-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.9rem;
-    background: var(--mr-dark-surface);
-    border: 1px solid var(--mr-dark-rule);
-    border-radius: 10px;
-    padding: 0.85rem 1rem;
-    margin-bottom: 1rem;
-  }
-  .slider-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    min-width: 170px;
-  }
-  .slider-group label {
-    font-family: var(--mr-font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--mr-dark-slate);
-    display: flex;
-    justify-content: space-between;
-  }
-  .slider-group input[type="range"] {
-    accent-color: var(--mr-scarlet);
-    cursor: pointer;
-    min-height: 44px;
-  }
-  .slots-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-  }
-  .slot-btn {
-    appearance: none;
-    min-height: 52px;
-    border-radius: 9px;
-    border: 1px solid var(--mr-dark-rule);
-    background: var(--mr-dark-surface);
-    color: var(--mr-dark-ink);
-    font-family: var(--mr-font-mono);
-    font-size: 0.76rem;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.18rem;
-    transition: border-color 160ms var(--mr-ease-silk), background-color 160ms var(--mr-ease-silk);
-  }
-  .slot-btn:hover { border-color: #4D5B76; }
-  .slot-btn.is-poison {
-    background: rgba(200, 8, 40, 0.24);
-    border-color: var(--mr-dark-scarlet-text);
-    color: var(--mr-dark-scarlet-text);
-  }
-  .slot-btn.is-landed {
-    border-color: rgba(88, 137, 255, 0.65);
-    background: rgba(88, 137, 255, 0.12);
-  }
-  .slot-btn.is-evicted {
-    background: rgba(200, 8, 40, 0.34);
-    border-color: var(--mr-scarlet-silk);
-    color: var(--mr-dark-scarlet-text);
-  }
-  .slot-tag {
-    font-size: 0.62rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--mr-dark-slate);
-  }
-  .slot-btn.is-poison .slot-tag,
-  .slot-btn.is-evicted .slot-tag {
-    color: var(--mr-dark-scarlet-text);
-  }
-  .kpi-strip {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-    gap: 0.7rem;
-    margin-bottom: 1rem;
-  }
-  .kpi-box {
-    background: var(--mr-dark-surface);
-    border: 1px solid var(--mr-dark-rule);
-    border-radius: 10px;
-    padding: 0.75rem 0.9rem;
-  }
-  .kpi-label {
-    font-family: var(--mr-font-mono);
-    font-size: 0.65rem;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    color: var(--mr-dark-slate);
-    margin-bottom: 0.22rem;
-  }
-  .kpi-val {
-    font-family: var(--mr-font-mono);
-    font-size: 1.15rem;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums lining-nums;
-    color: var(--mr-dark-ink);
-  }
-  .kpi-val.is-cobalt { color: var(--mr-cobalt-spark); }
-  .kpi-val.is-scarlet { color: var(--mr-dark-scarlet-text); }
-  .kpi-sub {
-    margin-top: 0.2rem;
-    font-size: 0.75rem;
-    color: var(--mr-dark-slate);
-  }
-  .viz-well {
-    background: #0D1016;
-    border: 1px solid var(--mr-dark-rule);
-    border-radius: 10px;
-    padding: 0.95rem;
-    margin-bottom: 0.9rem;
-    overflow-x: auto;
-  }
-  .steps-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    margin-top: 0.75rem;
-  }
-  .step-row {
-    display: grid;
-    grid-template-columns: 78px 90px 1fr;
-    gap: 0.65rem;
-    align-items: center;
-    padding: 0.55rem 0.75rem;
-    border-radius: 8px;
-    background: var(--mr-dark-surface);
-    border: 1px solid var(--mr-dark-rule);
-    font-size: 0.82rem;
-  }
-  .step-row.is-active {
-    border-color: var(--mr-cobalt-spark);
-    background: rgba(88, 137, 255, 0.14);
-  }
-  .step-row.is-evict {
-    border-color: rgba(255, 148, 162, 0.5);
-    background: rgba(200, 8, 40, 0.14);
-  }
-  .badge-status {
-    font-family: var(--mr-font-mono);
-    font-size: 0.67rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 0.18rem 0.48rem;
-    border-radius: 6px;
-    text-align: center;
-  }
-  .badge-passed { background: rgba(88, 137, 255, 0.18); color: var(--mr-cobalt-spark); }
-  .badge-failed { background: rgba(200, 8, 40, 0.2); color: var(--mr-dark-scarlet-text); }
-  .badge-evicted { background: var(--mr-scarlet); color: var(--mr-dark-ink); }
-  .mut-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.42rem;
-    margin-bottom: 1rem;
-  }
-  .mut-chip {
-    appearance: none;
-    min-height: 42px;
-    min-width: 48px;
-    padding: 0.4rem 0.72rem;
-    border-radius: 8px;
-    border: 1px solid var(--mr-dark-rule);
-    background: var(--mr-dark-surface);
-    color: var(--mr-dark-slate);
-    font-family: var(--mr-font-mono);
-    font-size: 0.76rem;
-    cursor: pointer;
-    transition: border-color 160ms var(--mr-ease-silk), color 160ms var(--mr-ease-silk), background-color 160ms var(--mr-ease-silk);
-  }
-  .mut-chip:hover { color: var(--mr-dark-ink); border-color: #4D5B76; }
-  .mut-chip[aria-pressed="true"] {
-    border-color: var(--mr-dark-scarlet-text);
-    background: rgba(200, 8, 40, 0.22);
-    color: var(--mr-dark-ink);
-  }
-  .tla-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-    gap: 0.9rem;
-  }
-  .state-kv {
-    width: 100%;
-    border-collapse: collapse;
-    font-family: var(--mr-font-mono);
-    font-size: 0.78rem;
-  }
-  .state-kv td {
-    padding: 0.42rem 0.5rem;
-    border-bottom: 1px solid var(--mr-dark-rule);
-  }
-  .state-kv td:first-child { color: var(--mr-dark-slate); }
-  .state-kv td:last-child { text-align: right; color: var(--mr-dark-ink); }
-  .receipt-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 1rem;
-  }
-  .receipt-status {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    padding: 0.85rem 1rem;
-    border-radius: 10px;
-    border: 1px solid var(--mr-dark-rule);
-    background: var(--mr-dark-surface);
-    margin-bottom: 0.9rem;
-  }
-  .receipt-status.is-rejected {
-    border-color: rgba(255, 148, 162, 0.65);
-    background: rgba(200, 8, 40, 0.16);
-  }
-  .receipt-textarea {
-    width: 100%;
-    min-height: 155px;
-    background: #0D1016;
-    color: var(--mr-dark-ink);
-    border: 1px solid var(--mr-dark-rule);
-    border-radius: 9px;
-    padding: 0.75rem;
-    font-family: var(--mr-font-mono);
-    font-size: 0.78rem;
-    line-height: 1.5;
-    resize: vertical;
-  }
-  .mono-field {
-    background: #0D1016;
-    border: 1px solid var(--mr-dark-rule);
-    border-radius: 8px;
-    padding: 0.55rem 0.7rem;
-    font-family: var(--mr-font-mono);
-    font-size: 0.74rem;
-    color: var(--mr-dark-ink);
-    word-break: break-all;
-    margin-top: 0.3rem;
-  }
-  .btn-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
-  }
-  .dark-btn {
-    min-height: 44px;
-    padding: 0.5rem 0.95rem;
-    font-size: 0.82rem;
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>When does batching cost more CI runs? | Mike Reese</title>
+  <meta name="description" content="Move two failing commits through a merge train. See why their positions change the number of CI runs, then check which revision a sample receipt covers.">
+  <link rel="stylesheet" href="/static/brand/tokens.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="merge-train.css">
 </head>
-<body class="page-doc" data-mcp-url="https://mikereese.dev/mcp" data-email="mike.reese1212@gmail.com">
-  <header class="ribbon">
-    <div class="ribbon-inner">
-      <div class="brand-lockup">
-        <a class="brand-mark-link" href="/" aria-label="Mike Reese Home">
-          <svg class="sheared-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-hidden="true">
-            <path d="M4 8H17L27 27H20L12 13V27H8V13Q8 11 4 11Z" fill="var(--mr-ink)"/>
-            <path d="M31 27L40 8H52V11Q48 11 48 14V27H39V17L35 27Z" fill="var(--mr-ink)"/>
-            <path class="sheared-laser" d="M4 30H50V34H4Z" fill="var(--mr-scarlet)"/>
-            <path d="M54 29H60V35H54Z" fill="var(--mr-cobalt)"/>
-            <g class="sheared-lower">
-              <path d="M14 37H18V51Q18 53 22 53V56H10V53Q14 53 14 51Z" fill="var(--mr-ink)"/>
-              <path d="M26 37H41L34 50Z" fill="var(--mr-ink)"/>
-              <path d="M45 37H54V51Q54 53 58 53V56H41V53Q45 53 45 51Z" fill="var(--mr-ink)"/>
-            </g>
-          </svg>
-        </a>
-        <span class="brand-meta">
-          <a class="name" href="/">Mike Reese</a>
-          <span class="brand-loc">Merge Train &amp; TLA+ Lab</span>
-        </span>
-      </div>
+<body>
+  <main id="main" class="lab">
+    <a class="back" href="/work/local-ci/">← Local CI</a>
+    <h1>When does batching cost more CI runs?</h1>
+    <p class="intro">I built a merge train to test several agents’ commits in one CI run. If the batch fails, I split it in half and test both sides. Try moving the two failures apart.</p>
 
-      <nav class="site-nav" aria-label="Site">
-        <a href="/#work">Work</a>
-        <a href="/work/local-ci/">Local CI</a>
-        <a href="/demos/inference/">Inference Lab</a>
-        <a href="/demos/eval-lab/">Eval Lab</a>
-        <a href="/agents/">MCP Server</a>
-      </nav>
+    <p id="example">In a batch of eight, failures at commits 5 and 6 take seven runs to isolate. Move the first failure to commit 2 and it takes eleven. Now both halves need more tests. The interactive example needs JavaScript and WebAssembly.</p>
 
-      <div class="ribbon-actions">
-        <button type="button" class="ctrl-btn" id="cmdOpenBtn" title="Open Command Palette">
-          <span class="mono">⌘K</span>
-        </button>
+    <section id="simulator" aria-label="Merge train simulation" hidden>
+      <div class="outcome" role="status" aria-atomic="true">
+        <h2 id="verdict"></h2>
+        <p id="counts"></p>
+        <p id="reason"></p>
       </div>
+      <div class="controls">
+        <div class="presets" id="presets" role="group" aria-label="Example failures">
+          <button type="button" data-case="none">All pass</button>
+          <button type="button" data-case="one">One fails</button>
+          <button type="button" data-case="together">Two together</button>
+          <button type="button" data-case="apart">Two apart</button>
+        </div>
+        <div class="settings">
+          <label>Commits <select id="batch-size"></select></label>
+          <label>Jobs per round
+            <select id="parallel-jobs">
+              <option>1</option>
+              <option selected>2</option>
+              <option>3</option>
+              <option>4</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="schedule" id="schedule">
+        <p id="choose">Select a commit to change whether it fails.</p>
+        <div class="commit-row">
+          <span class="row-name">Commit</span>
+          <div id="commits" role="group" aria-labelledby="choose"></div>
+        </div>
+        <ol id="rounds" aria-label="CI runs by round"></ol>
+      </div>
+      <p class="legend">Each block is one run. I keep passing groups, split failing groups and hold back any commit that fails on its own.</p>
+    </section>
+
+    <div class="notes">
+      <p>My <a href="https://github.com/mike-reese/site/blob/dec2534c15e2dea8419bd3f043f35481259245b5/crates/site-core/src/proof.rs#L186-L328">Rust simulation</a> runs in your browser as <a href="merge_train_wasm.wasm" download>WebAssembly</a>. A bad commit always fails, even on its own. That leaves out flaky tests and bugs that only show up when two changes meet. Parallel jobs can cut the number of rounds. The simulation counts runs without estimating how long they take.</p>
+
+      <h2>Which commit passed?</h2>
+      <p>If another commit lands while the tests run, a passing result can already be stale. My <a href="https://github.com/mike-reese/local-ci/blob/eedd9df2acaaf57b722382a775327e901878ca18/src/receipt.rs#L102-L172">CI coordinator</a> checks a signed receipt that ties the result to the revision it tested.</p>
+
+      <details id="receipt" hidden>
+        <summary>Change one byte in a sample receipt</summary>
+        <p>This <a href="https://github.com/mike-reese/site/blob/dec2534c15e2dea8419bd3f043f35481259245b5/crates/site-core/src/proof.rs#L50-L156">fixed example</a> uses a publicly shared demo signing key. Change one digit in the commit ID while keeping the original signature. This checks only whether the sample bytes match the signature.</p>
+        <dl>
+          <dt>Sample commit ID</dt>
+          <dd><code id="receipt-commit"></code></dd>
+          <dt>SHA-256 of the receipt</dt>
+          <dd><code id="receipt-hash"></code></dd>
+        </dl>
+        <p id="receipt-status" role="status"></p>
+        <div class="actions">
+          <button type="button" id="change-byte">Change one byte</button>
+        </div>
+      </details>
+
+      <details id="model">
+        <summary>What if the coordinator accepts an old result?</summary>
+        <p>I checked the coordinator and build sandbox in a separate <a href="https://github.com/mike-reese/site/blob/dec2534c15e2dea8419bd3f043f35481259245b5/docker/local-ci-proof/spec/LocalCi.tla">TLA+ model</a>. I limited the coordinator to one repository and two revisions, and the sandbox to two jobs. The model checks one active job per repository. It doesn’t check the merge train or its parallel schedule.</p>
+        <p id="check-summary" hidden></p>
+        <div id="trace" hidden>
+          <label for="variant">Choose a model variant</label>
+          <select id="variant"></select>
+          <p id="consequence" role="status"></p>
+          <ol id="states"></ol>
+          <p class="rule">The last step breaks <code id="invariant"></code>.</p>
+        </div>
+        <p>The <a href="model-checks.json">saved checker output</a> includes every step of each counterexample. The <a href="local_ci_mutations.json">annotated examples</a> condense some steps and can follow a different path to the same failure.</p>
+      </details>
     </div>
-  </header>
-
-  <main class="demo-shell">
-    <div class="hero-row">
-      <div>
-        <div class="demo-crumb"><a href="/">Home</a> / <a href="/work/local-ci/">Local CI</a> / Rust-WASM &amp; TLA+ Lab</div>
-        <h1 class="demo-h1">Speculative Merge Train &amp; Cryptographic CI Lab</h1>
-        <p class="demo-lead">Three live instruments sharing the exact Rust core from <code>local-ci</code>: O(log B) speculative wave bisection, all 17 <code>LocalCi.tla</code> formal mutation counterexamples, and live Ed25519 receipt tamper verification.</p>
-      </div>
-      <div class="engine-pill" id="engineBadge" role="status">
-        <span class="signal-jewel" id="engineJewel" aria-hidden="true"></span>
-        <span id="engineBadgeText">ENGINE: INITIALIZING RUST-WASM...</span>
-      </div>
-    </div>
-
-    <!-- INSTRUMENT 1: SPECULATIVE MERGE TRAIN -->
-    <section class="chamber" aria-labelledby="inst1Title">
-      <div class="chamber-head">
-        <div>
-          <div class="chamber-kicker">Instrument 01 · O(log B) Bisection Simulator</div>
-          <h2 id="inst1Title" style="font-family:var(--mr-font-display);font-size:1.6rem;">12-Agent Speculative Merge Train</h2>
-          <p class="chamber-sub">Click any agent slot below to inject or clear a poison commit, tune wave size and parallel speculation depth, and run the Rust-WASM bisection engine.</p>
-        </div>
-        <div class="btn-row" style="margin-top:0;">
-          <button type="button" class="dark-btn" id="clearPoisonBtn">Clear Poison (Clean Wave)</button>
-          <button type="button" class="dark-btn btn-ruby" id="runWaveBtn">Run Wave</button>
-        </div>
-      </div>
-
-      <div class="controls-bar">
-        <div class="slider-group">
-          <label for="waveSizeSlider"><span>Wave Size (B)</span><span class="mono" id="waveSizeVal" style="color:var(--mr-dark-ink)">12</span></label>
-          <input type="range" id="waveSizeSlider" min="4" max="16" step="1" value="12">
-        </div>
-        <div class="slider-group">
-          <label for="specDepthSlider"><span>Speculation Depth</span><span class="mono" id="specDepthVal" style="color:var(--mr-dark-ink)">2</span></label>
-          <input type="range" id="specDepthSlider" min="1" max="4" step="1" value="2">
-        </div>
-        <div class="btn-row" style="margin-top:0;margin-left:auto;">
-          <button type="button" class="dark-btn" id="stepBackBtn">Prev Step</button>
-          <button type="button" class="dark-btn" id="stepNextBtn">Next Step</button>
-          <button type="button" class="dark-btn" id="stepAllBtn">Show All</button>
-        </div>
-      </div>
-
-      <div class="enamel-card-label" style="margin-bottom:0.45rem;">
-        <span>Agent Commit Queue (click slot to toggle poison commit)</span>
-        <span class="mono" id="poisonSummary">Poison slots: [7]</span>
-      </div>
-      <div class="slots-grid" id="agentSlotsGrid" role="group" aria-label="Agent commit slots"></div>
-
-      <div class="kpi-strip" id="trainKpis"></div>
-
-      <div class="viz-well" id="bisectionTreeHost"></div>
-      <div class="steps-list" id="trainStepsList"></div>
-    </section>
-
-    <!-- INSTRUMENT 2: LocalCi.tla 17-MUTATION EXPLORER -->
-    <section class="chamber" aria-labelledby="inst2Title">
-      <div class="chamber-head">
-        <div>
-          <div class="chamber-kicker">Instrument 02 · Formal Verification (everystate 0.4.1)</div>
-          <h2 id="inst2Title" style="font-family:var(--mr-font-display);font-size:1.6rem;">LocalCi.tla 17-Mutation Counterexample Explorer</h2>
-          <p class="chamber-sub">Every one of the 11 safety invariants (V01 to V11) is mutation-tested against deliberate regressions (V-01a to V-11a). Select any broken variant to step through its minimal counterexample trace.</p>
-        </div>
-        <div class="btn-row" style="margin-top:0;" role="group" aria-label="Filter mutation mode">
-          <button type="button" class="dark-btn is-selected" data-tla-mode="all">All (17)</button>
-          <button type="button" class="dark-btn" data-tla-mode="lifecycle">Lifecycle (9)</button>
-          <button type="button" class="dark-btn" data-tla-mode="sandbox">Sandbox (8)</button>
-        </div>
-      </div>
-
-      <div class="mut-chips" id="mutationChips" role="group" aria-label="Broken mutation variants"></div>
-      <div id="mutationDetailHost" aria-live="polite">
-        <p class="mono" style="color:var(--mr-dark-slate)">Loading local_ci_mutations.json...</p>
-      </div>
-    </section>
-
-    <!-- INSTRUMENT 3: LIVE ED25519 SIGNED RECEIPT VERIFIER -->
-    <section class="chamber" id="receiptChamber" aria-labelledby="inst3Title">
-      <div class="chamber-head">
-        <div>
-          <div class="chamber-kicker">Instrument 03 · Cryptographic Deploy Gate (ed25519-dalek)</div>
-          <h2 id="inst3Title" style="font-family:var(--mr-font-display);font-size:1.6rem;">Live Ed25519 Signed Receipt Tamper Verifier</h2>
-          <p class="chamber-sub">Verifies an actual Ed25519 signature over the canonical JSON deploy receipt using <code>verify_strict</code> in Rust-WASM. Flip 1 byte or edit any character in the payload to watch the deploy gate reject immediately.</p>
-        </div>
-        <div class="btn-row" style="margin-top:0;">
-          <button type="button" class="dark-btn btn-ruby" id="tamperBtn">Flip 1 Byte (Tamper)</button>
-          <button type="button" class="dark-btn" id="restoreReceiptBtn">Restore Signed Receipt</button>
-        </div>
-      </div>
-
-      <div class="receipt-status" id="receiptStatusBox" role="status" aria-live="polite">
-        <div style="display:flex;align-items:center;gap:0.6rem;">
-          <span class="signal-jewel" id="receiptJewel" aria-hidden="true"></span>
-          <strong class="mono" id="receiptVerdictText" style="font-size:0.95rem;">LOADING...</strong>
-        </div>
-        <span class="mono" id="receiptReasonText" style="font-size:0.78rem;color:var(--mr-dark-slate)"></span>
-      </div>
-
-      <div class="receipt-grid">
-        <div class="enamel-card">
-          <div class="enamel-card-label">
-            <span>Canonical Receipt Payload (editable)</span>
-            <span class="enamel-cobalt">Live verify on edit</span>
-          </div>
-          <textarea id="receiptPayloadInput" class="receipt-textarea" spellcheck="false" aria-label="Canonical JSON receipt payload"></textarea>
-          <div class="btn-row">
-            <button type="button" class="dark-btn" id="verifyReceiptBtn">Verify Payload Now</button>
-          </div>
-        </div>
-
-        <div class="enamel-card">
-          <div class="enamel-card-label">
-            <span>Ed25519 Cryptographic Envelope</span>
-            <span class="mono">demo_key: true</span>
-          </div>
-          <div style="margin-bottom:0.75rem;">
-            <span class="mono" style="font-size:0.68rem;color:var(--mr-dark-slate);text-transform:uppercase;">Computed Payload SHA-256</span>
-            <div class="mono-field" id="receiptShaField">-</div>
-          </div>
-          <div style="margin-bottom:0.75rem;">
-            <span class="mono" style="font-size:0.68rem;color:var(--mr-dark-slate);text-transform:uppercase;">Root Public Key (32 bytes hex)</span>
-            <div class="mono-field" id="receiptPkField">-</div>
-          </div>
-          <div>
-            <span class="mono" style="font-size:0.68rem;color:var(--mr-dark-slate);text-transform:uppercase;">Ed25519 Signature (64 bytes hex)</span>
-            <div class="mono-field" id="receiptSigField">-</div>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="site-footer-inner">
-      <span>Engine: <a href="/static/wasm/merge_train_wasm.wasm">merge_train_wasm.wasm</a> · <a href="local_ci_mutations.json">local_ci_mutations.json</a> · <a href="/work/local-ci/">Local CI write-up</a></span>
-      <span class="footer-right">
-        <span class="footer-kbd-hint">Press <span class="mono">⌘K</span> for palette</span>
-      </span>
-    </div>
-  </footer>
-
-  <dialog class="cmd-dialog" id="cmdDialog" aria-label="Command Palette">
-    <div class="cmd-input-row">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <circle cx="11" cy="11" r="7"></circle>
-        <path d="M20 20l-3.5-3.5"></path>
-      </svg>
-      <input type="text" class="cmd-input" id="cmdInput" placeholder="Jump to caliber, role track, demo, MCP tool, or page..." autocomplete="off">
-      <span class="ctrl-kbd">ESC</span>
-    </div>
-    <div class="cmd-list" id="cmdList" role="listbox"></div>
-  </dialog>
-
-  <script src="/static/horology.js" defer></script>
-  <script src="merge-train.js" defer></script>
+  <script src="examples.js"></script>
+  <script src="merge-train.js"></script>
 </body>
 </html>

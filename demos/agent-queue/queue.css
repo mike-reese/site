@@ -1,0 +1,385 @@
+.lab {
+  --inset: clamp(1rem, 3vw, 1.75rem);
+  width: min(100% - 4rem, 55rem);
+  margin: clamp(1.5rem, 3.4vw, 3rem) auto 4rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  overflow-wrap: anywhere;
+}
+
+.lab [hidden] {
+  display: none;
+}
+
+.lab h1 {
+  margin: .65rem 0 .75rem;
+}
+
+.lab h2 {
+  font-size: clamp(1.8rem, 3vw, 2.15rem);
+}
+
+.lab h3,
+.lab legend {
+  font: 600 1.04rem/1.38 var(--mr-font-body);
+  letter-spacing: -.012em;
+  color: var(--mr-ink);
+}
+
+.lab > p,
+.lab #gas-city > p {
+  max-width: 68ch;
+  margin-top: .72rem;
+  text-wrap: pretty;
+}
+
+.lab .note {
+  color: var(--mr-slate);
+  font-size: var(--mr-size-ui);
+}
+
+.lab .bench {
+  margin: 1.5rem calc(-1 * var(--inset)) 1.35rem;
+  padding-inline: var(--inset);
+  border-block: 1px solid var(--mr-rule-strong);
+  background: var(--mr-surface-hi);
+  font-size: 1rem;
+  line-height: 1.48;
+}
+
+.lab .bar,
+.lab .choices,
+.lab fieldset label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+}
+
+.lab .bar {
+  justify-content: space-between;
+  padding-block: .48rem;
+  border-bottom: var(--line);
+}
+
+.lab .bar h2 {
+  padding-top: .18em;
+}
+
+.lab .split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  padding-block: 1.2rem 1.35rem;
+}
+
+.lab .split > :first-child {
+  padding-right: var(--inset);
+}
+
+.lab .split > :last-child {
+  padding-left: var(--inset);
+  border-left: var(--line);
+}
+
+.lab .bench p {
+  margin-top: .5rem;
+  text-wrap: pretty;
+}
+
+.lab .decision {
+  display: flex;
+  flex-direction: column;
+}
+
+.lab #headline,
+.lab #new-result {
+  color: var(--mr-scarlet-deep);
+}
+
+.lab #preview {
+  margin: .9rem 0 .6rem;
+  font: 500 .86rem/1.6 var(--mr-font-mono);
+  color: var(--mr-ink);
+}
+
+.lab fieldset {
+  padding: 0;
+  margin: .25rem 0 0;
+  min-width: 0;
+  border: 0;
+}
+
+.lab legend {
+  padding: 0;
+  font-size: .97rem;
+}
+
+.lab fieldset label {
+  display: inline-flex;
+  gap: .5rem;
+  margin-right: 1.1rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.lab input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--mr-scarlet-deep);
+}
+
+.lab .choices {
+  margin-top: auto;
+  padding-top: .65rem;
+}
+
+.lab button,
+.lab select {
+  max-width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: .55rem .85rem;
+  background: var(--mr-surface-hi);
+  border: 1px solid var(--mr-rule-strong);
+  border-radius: var(--mr-radius-sm);
+  color: var(--mr-ink);
+  font-size: var(--mr-size-ui);
+}
+
+.lab button {
+  font-weight: 600;
+}
+
+.lab :is(#hold,#again) {
+  min-width: min(100%, 11.5rem);
+}
+
+.lab :is(#dispatch,#review,#merge-schema,#retry),
+.lab #merge-schema[hidden] + #merge-writer {
+  background: var(--mr-scarlet-deep);
+  border-color: var(--mr-scarlet-deep);
+  color: var(--mr-surface-hi);
+}
+
+.lab button:not(#reset):hover {
+  background: var(--mr-ink);
+  border-color: var(--mr-ink);
+  color: var(--mr-surface-hi);
+}
+
+.lab #reset {
+  padding-inline: 0;
+  border: 0;
+  font-weight: 500;
+  color: var(--mr-cobalt);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.lab #reset:hover {
+  color: var(--mr-scarlet-deep);
+}
+
+.lab dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  margin: .23rem 0 0;
+  font-size: .96rem;
+}
+
+.lab :is(dt,dd) {
+  align-content: center;
+  padding: .62rem 0;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.lab :is(dt,dd):nth-child(n+3) {
+  border-top: var(--line);
+}
+
+.lab dt {
+  padding-right: .56rem;
+  font-weight: 600;
+}
+
+.lab dd {
+  text-align: right;
+  text-wrap: pretty;
+}
+
+.lab dt :is(code,span) {
+  display: block;
+  margin-top: .16rem;
+  font-size: .81rem;
+  font-weight: 400;
+  color: var(--mr-slate);
+}
+
+.lab .board :is(dt,dd):nth-last-child(-n+2) {
+  padding-bottom: 0;
+}
+
+.lab details {
+  border-top: var(--line);
+}
+
+.lab summary {
+  min-height: 48px;
+  padding-block: .84rem;
+  font-weight: 600;
+}
+
+.lab summary::marker,
+.lab ol li::marker {
+  color: var(--mr-scarlet-deep);
+}
+
+.lab details .split {
+  padding-top: .5rem;
+  font-size: var(--mr-size-ui);
+}
+
+.lab #branches dt {
+  font: 400 .8rem/1.5 var(--mr-font-mono);
+}
+
+.lab ol {
+  margin: .7rem 0 0;
+  padding-left: 1.4rem;
+}
+
+.lab li {
+  padding-left: .2rem;
+}
+
+.lab li + li {
+  margin-top: .4rem;
+}
+
+.lab #gas-city {
+  margin-top: 2.45rem;
+}
+
+.lab .settings label {
+  display: block;
+  margin: .85rem 0 .3rem;
+}
+
+.lab select {
+  width: 100%;
+  padding-inline: .5rem;
+  font-size: 1rem;
+}
+
+.lab .comparison dl {
+  margin-top: .55rem;
+}
+
+.lab .comparison dd {
+  font-weight: 600;
+}
+
+@media (max-width: 790px) {
+  .lab {
+    --inset: 1.1rem;
+    width: min(100% - 2.5rem, 37rem);
+  }
+
+  .lab .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .lab .split > :first-child {
+    padding-right: 0;
+  }
+
+  .lab .split > :last-child {
+    padding: 1rem 0 0;
+    border-left: 0;
+    border-top: var(--line);
+  }
+}
+
+@media (max-width: 450px) {
+  .lab {
+    --inset: 1rem;
+    width: calc(100% - 2rem);
+    margin-top: .9rem;
+  }
+
+  .lab h1 {
+    font-size: 2.2rem;
+  }
+
+  .lab .bar h2 {
+    font-size: 1.6rem;
+  }
+
+  .lab #preview,
+  .lab dt code {
+    font-size: .78rem;
+  }
+
+  .lab button {
+    padding-inline: .62rem;
+  }
+
+  .lab dl {
+    font-size: .9rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .lab button {
+    border: 1px solid ButtonText;
+  }
+}
+
+@media print {
+  .lab {
+    width: 100%;
+    margin: 0;
+  }
+
+  .lab .back,
+  .lab button,
+  .lab fieldset,
+  .lab .choices,
+  .lab details:not([open]) {
+    display: none;
+  }
+
+  .lab .bench {
+    margin: .75rem 0;
+    padding-inline: 0;
+    font-size: 10pt;
+  }
+
+  .lab .split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    break-inside: avoid;
+  }
+
+  .lab .split > :last-child {
+    border: 0;
+    padding: 0;
+  }
+
+  .lab select {
+    color: var(--mr-ink);
+    background: transparent;
+    appearance: none;
+    padding: 0;
+    border: 0;
+    min-height: 0;
+  }
+
+  .lab #gas-city {
+    margin-top: 1.1rem;
+    break-inside: avoid;
+  }
+}
+.lab #cleanup.bench{margin-inline:0}

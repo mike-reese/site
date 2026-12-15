@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Did we cut the wait in half? | Mike Reese</title>
+  <meta name="description" content="Try the review process I built into Marketing Studio. Check one benchmark against the build logs, fix a link and see which drafts need a second look after an edit.">
+  <link rel="stylesheet" href="/static/brand/tokens.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="studio.css">
+</head>
+<body>
+  <main id="main" class="lab">
+    <a class="back" href="/work/subconscious-gtm/#studio">← The GTM Command Center</a>
+    <h1>Did we cut the wait in half?</h1>
+    <p>I could turn one benchmark into a week of posts. If I got the number wrong, I’d repeat the mistake in every one. I built Marketing Studio so I could check the claim once, then review each draft.</p>
+    <p class="sample">I made up Kitepin CI and its build logs. Two templates turn the sample data into drafts. Changes stay in this tab. Nothing gets sent.</p>
+
+    <section id="studio" aria-labelledby="studio-name" hidden>
+      <div class="toolbar">
+        <h2 id="studio-name">Marketing Studio</h2>
+        <span id="progress" role="status"></span>
+        <button type="button" id="reset">Reset</button>
+      </div>
+      <div class="pair">
+        <section class="pane" aria-labelledby="source-title">
+          <h3 id="source-title">Kitepin CI build log</h3>
+          <p class="muted" id="source-note">I ran the same five commits with each scheduler. These are the averages in minutes.</p>
+          <table id="means" aria-labelledby="source-title" aria-describedby="source-note">
+            <thead>
+              <tr><th scope="col">Time</th><th scope="col">Old</th><th scope="col">Kitepin</th><th scope="col">Change</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <details id="run-log">
+            <summary>See the five pairs of runs</summary>
+            <p class="muted" id="raw-note">Each commit took the same time to build under both schedulers. Only the queue changed. All times are in minutes.</p>
+            <table id="runs" aria-label="Time per commit" aria-describedby="raw-note">
+              <thead>
+                <tr><th scope="col">Commit</th><th scope="col">Old<br>queue</th><th scope="col">Kitepin<br>queue</th><th scope="col">Build</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </details>
+        </section>
+        <section id="claim" class="pane" aria-labelledby="claim-title" tabindex="-1">
+          <h3 id="claim-title">1. Check the shared claim</h3>
+          <div class="claim-fields">
+            <label>Measure
+              <select id="metric">
+                <option value="total">Total wait</option>
+                <option value="queue">Time in queue</option>
+              </select>
+            </label>
+            <label>Drop (%)
+              <input type="text" id="amount" inputmode="numeric" maxlength="3" pattern="[0-9]{1,3}" autocomplete="off" aria-describedby="claim-status">
+            </label>
+          </div>
+          <p id="claim-line"></p>
+          <p id="claim-status" role="status" aria-atomic="true"></p>
+          <div class="choices">
+            <button type="button" id="fix-claim" class="primary-action"></button>
+            <button type="button" id="approve-claim" class="primary-action" aria-describedby="claim-status">Approve claim</button>
+          </div>
+        </section>
+      </div>
+
+      <section id="drafts" aria-labelledby="draft-title">
+        <div class="picker">
+          <h3 id="draft-title" tabindex="-1">2. Review each draft</h3>
+          <div class="channels" role="group" aria-label="Choose a draft">
+            <button type="button" data-channel="linkedin" aria-pressed="true" aria-controls="editor">
+              LinkedIn <span id="linkedin-state"></span>
+            </button>
+            <button type="button" data-channel="newsletter" aria-pressed="false" aria-controls="editor">
+              Newsletter <span id="newsletter-state"></span>
+            </button>
+          </div>
+        </div>
+        <div class="pair" id="editor">
+          <div class="pane" id="fields">
+            <div class="opening">
+              <label id="hook-label" for="hook">Opening line</label>
+              <button type="button" id="alt-hook">Try another opening</button>
+            </div>
+            <textarea id="hook" rows="2" maxlength="180" autocomplete="off"></textarea>
+            <label for="body-copy">Body</label>
+            <textarea id="body-copy" rows="3" maxlength="500" autocomplete="off"></textarea>
+            <label for="cta">Call to action</label>
+            <textarea id="cta" rows="2" maxlength="140" autocomplete="off"></textarea>
+            <label for="tag">Link source <code>utm_source</code></label>
+            <div class="tag-row">
+              <input type="text" id="tag" maxlength="44" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="tag-note">
+              <button type="button" id="fix-tag">Fix link source</button>
+            </div>
+            <p id="tag-note"></p>
+          </div>
+          <section class="pane" id="preview" aria-labelledby="preview-title">
+            <h4 id="preview-title"></h4>
+            <p id="peek-hook"></p>
+            <p id="peek-body"></p>
+            <p id="peek-claim"></p>
+            <div id="reply">
+              <h4 id="first-comment">First comment</h4>
+              <p id="peek-cta"></p>
+              <code id="link"></code>
+            </div>
+            <div class="decision">
+              <p id="verdict" role="status" aria-atomic="true"></p>
+              <div class="choices">
+                <button type="button" id="save-draft"></button>
+                <button type="button" id="approve-draft" class="primary-action" aria-describedby="verdict"></button>
+                <button type="button" id="next-draft"></button>
+                <a id="edit-claim" href="#claim">Edit shared claim ↑</a>
+              </div>
+            </div>
+          </section>
+        </div>
+        <details id="versions">
+          <summary id="history-title">Compare versions</summary>
+          <div class="choices">
+            <label for="baseline">Compare with</label>
+            <select id="baseline"></select>
+            <button type="button" id="restore">Restore earlier copy</button>
+          </div>
+          <p id="history-note" class="muted"></p>
+          <div id="diff"></div>
+        </details>
+      </section>
+    </section>
+
+    <noscript>
+      <p>In this example the average queue fell from four minutes to two. The build itself still took six. Total wait fell from ten minutes to eight, so I’d claim a 20% drop in the total or a 50% drop in the queue. With JavaScript on, you can choose either line, fix a mislabeled link and see which drafts an edit sends back for review.</p>
+    </noscript>
+
+    <h2>What did I actually approve?</h2>
+    <p>In the <a href="/static/img/subconscious-gtm-mkt-workshop.png">original Workshop</a>, I could turn one article into drafts for several channels. I kept the <a href="/static/img/subconscious-gtm-mkt-workshop-inspector.png">source passage</a> next to the claim so I could catch a missing qualifier before it spread.</p>
+    <p>The <a href="/static/img/subconscious-gtm-mkt-qa-review.png">review screen</a> showed a hash of the saved version and the changes to the copy. Here I compare the text directly. Change an opening after approval and just that draft needs another look. Change the shared claim and both do.</p>
+    <p>The checks here cover the arithmetic, missing copy, extra percentages and the link source. I still have to read the words. “Every build got faster” passes all four checks. Look at commit E in the log.</p>
+  </main>
+  <script src="studio.js"></script>
+</body>
+</html>

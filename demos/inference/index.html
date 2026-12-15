@@ -1,464 +1,107 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
-<title>Inference Roofline &amp; Measured GPU Traces | Mike Reese</title>
-<meta name="description" content="Measured RTX 5060 Ti TensorRT-LLM 1.2.1 traces (I02A-L1 and I02C-L1) paired with analytical CS-4 vs GB300 NVL72 roofline and unit economics calculators.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="/static/brand/tokens.css">
-<link rel="stylesheet" href="/static/style.css">
-<style>
-  .demo-shell {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 2.5vw, 2rem) 4rem;
-  }
-  .demo-crumb {
-    font-family: var(--mr-font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--mr-slate);
-    margin-bottom: 0.75rem;
-  }
-  .demo-crumb a {
-    color: var(--mr-cobalt);
-    text-decoration: none;
-  }
-  .demo-crumb a:hover { color: var(--mr-scarlet-deep); }
-  .demo-h1 {
-    margin: 0 0 0.75rem;
-    font-family: var(--mr-font-display);
-    font-weight: 400;
-    font-style: normal;
-    font-size: clamp(2.1rem, 3.6vw, 3.1rem);
-    line-height: 1.08;
-    letter-spacing: -0.022em;
-    color: var(--mr-ink);
-  }
-  .demo-lead {
-    margin: 0 0 1.4rem;
-    max-width: 68ch;
-    color: var(--mr-ink-body);
-    font-size: 1.02rem;
-    line-height: 1.56;
-  }
-  .framing-banner {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 0.9rem;
-    margin-bottom: 1.5rem;
-  }
-  .framing-card {
-    background: var(--mr-surface-hi);
-    border: 1px solid var(--mr-rule);
-    border-radius: var(--mr-radius-md);
-    padding: 0.95rem 1.1rem;
-    box-shadow: var(--shadow-plate);
-  }
-  .framing-card.is-measured {
-    border-left: 3px solid var(--mr-cobalt);
-  }
-  .framing-card.is-analytical {
-    border-left: 3px solid var(--mr-scarlet);
-  }
-  .framing-kicker {
-    font-family: var(--mr-font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--mr-slate);
-    margin-bottom: 0.32rem;
-  }
-  .framing-card.is-measured .framing-kicker { color: var(--mr-cobalt); }
-  .framing-card.is-analytical .framing-kicker { color: var(--mr-scarlet-deep); }
-  .framing-card p {
-    margin: 0;
-    font-size: 0.9rem;
-    line-height: 1.5;
-    color: var(--mr-ink-body);
-  }
-  .demo-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 1.25rem;
-    border-bottom: 1px solid var(--mr-rule);
-    padding-bottom: 0.75rem;
-  }
-  .demo-tab {
-    appearance: none;
-    min-height: 44px;
-    padding: 0.55rem 1rem;
-    border-radius: 9px;
-    border: 1px solid var(--mr-rule);
-    background: var(--mr-surface-hi);
-    color: var(--mr-ink-body);
-    font-family: var(--mr-font-body);
-    font-size: 0.88rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: border-color 180ms var(--mr-ease-silk), background-color 180ms var(--mr-ease-silk), color 180ms var(--mr-ease-silk);
-  }
-  .demo-tab:hover {
-    border-color: var(--mr-rule-strong);
-    color: var(--mr-ink);
-  }
-  .demo-tab[aria-selected="true"] {
-    background: var(--mr-ink);
-    border-color: var(--mr-ink);
-    color: var(--mr-dark-ink);
-  }
-  .chamber {
-    background: var(--mr-dark-bg);
-    color: var(--mr-dark-ink);
-    border: 1px solid var(--mr-dark-rule);
-    border-radius: var(--mr-radius-lg);
-    box-shadow: var(--shadow-enamel);
-    padding: clamp(1.1rem, 2.4vw, 1.65rem);
-  }
-  .chamber h2, .chamber h3 {
-    font-style: normal;
-    color: var(--mr-dark-ink);
-    margin: 0;
-  }
-  .chamber-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.85rem;
-    padding-bottom: 1rem;
-    margin-bottom: 1.1rem;
-    border-bottom: 1px solid var(--mr-dark-rule);
-  }
-  .chamber-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    font-family: var(--mr-font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--mr-dark-slate);
-    background: var(--mr-dark-surface);
-    border: 1px solid var(--mr-dark-rule);
-    border-radius: 999px;
-    padding: 0.3rem 0.7rem;
-  }
-  .sub-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-  }
-  .sub-btn {
-    appearance: none;
-    min-height: 44px;
-    padding: 0.45rem 0.9rem;
-    border-radius: 8px;
-    border: 1px solid var(--mr-dark-rule);
-    background: var(--mr-dark-surface);
-    color: var(--mr-dark-slate);
-    font-size: 0.82rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: border-color 180ms var(--mr-ease-silk), color 180ms var(--mr-ease-silk), background-color 180ms var(--mr-ease-silk);
-  }
-  .sub-btn:hover { color: var(--mr-dark-ink); border-color: #46526B; }
-  .sub-btn[aria-pressed="true"] {
-    border-color: var(--mr-cobalt-spark);
-    background: rgba(88, 137, 255, 0.16);
-    color: var(--mr-dark-ink);
-  }
-  .kpi-strip {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 0.7rem;
-    margin-bottom: 1.15rem;
-  }
-  .kpi-box {
-    background: var(--mr-dark-surface);
-    border: 1px solid var(--mr-dark-rule);
-    border-radius: 10px;
-    padding: 0.75rem 0.85rem;
-  }
-  .kpi-label {
-    font-family: var(--mr-font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    color: var(--mr-dark-slate);
-    margin-bottom: 0.25rem;
-  }
-  .kpi-num {
-    font-family: var(--mr-font-mono);
-    font-size: 1.15rem;
-    font-weight: 500;
-    color: var(--mr-dark-ink);
-    font-variant-numeric: tabular-nums lining-nums;
-  }
-  .kpi-num.is-cobalt { color: var(--mr-cobalt-spark); }
-  .kpi-num.is-scarlet { color: var(--mr-dark-scarlet-text); }
-  .kpi-sub {
-    margin-top: 0.2rem;
-    font-size: 0.76rem;
-    color: var(--mr-dark-slate);
-  }
-  .scrubber-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.85rem;
-    background: var(--mr-dark-surface);
-    border: 1px solid var(--mr-dark-rule);
-    border-radius: 10px;
-    padding: 0.8rem 1rem;
-    margin-bottom: 1rem;
-  }
-  .scrubber-bar input[type="range"] {
-    flex: 1 1 240px;
-    accent-color: var(--mr-scarlet);
-    cursor: pointer;
-    min-height: 44px;
-  }
-  .scrubber-bar .dark-btn,
-  .iframe-toolbar .dark-btn {
-    min-height: 44px;
-    padding: 0.5rem 0.95rem;
-  }
-  .scrubber-readout {
-    font-family: var(--mr-font-mono);
-    font-size: 0.86rem;
-    color: var(--mr-dark-ink);
-    font-variant-numeric: tabular-nums lining-nums;
-    min-width: 140px;
-    text-align: right;
-  }
-  .trace-viz-panel {
-    background: #0D1016;
-    border: 1px solid var(--mr-dark-rule);
-    border-radius: 10px;
-    padding: 1rem;
-    margin-bottom: 1rem;
-    overflow-x: auto;
-  }
-  .trace-detail-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-    gap: 0.85rem;
-  }
-  .dark-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.82rem;
-    font-variant-numeric: tabular-nums lining-nums;
-  }
-  .dark-table th, .dark-table td {
-    text-align: left;
-    padding: 0.48rem 0.55rem;
-    border-bottom: 1px solid var(--mr-dark-rule);
-  }
-  .dark-table th {
-    font-family: var(--mr-font-mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--mr-dark-slate);
-  }
-  .dark-table td.num, .dark-table th.num {
-    text-align: right;
-    font-family: var(--mr-font-mono);
-  }
-  .dark-table tr.is-active {
-    background: rgba(88, 137, 255, 0.14);
-  }
-  .dark-table tr {
-    cursor: pointer;
-    transition: background-color 140ms var(--mr-ease-silk);
-  }
-  .dark-table tr:hover {
-    background: rgba(241, 243, 248, 0.05);
-  }
-  .hazard-box {
-    background: rgba(200, 8, 40, 0.12);
-    border: 1px solid rgba(255, 148, 162, 0.35);
-    border-radius: 10px;
-    padding: 0.85rem 1rem;
-    margin-top: 0.85rem;
-  }
-  .hazard-box .enamel-accent {
-    font-family: var(--mr-font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-bottom: 0.3rem;
-    display: block;
-  }
-  .hazard-box p {
-    margin: 0;
-    font-size: 0.86rem;
-    line-height: 1.5;
-    color: var(--mr-dark-ink);
-  }
-  .iframe-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    margin-bottom: 0.85rem;
-  }
-  .iframe-frame {
-    display: block;
-    width: 100%;
-    min-height: 920px;
-    height: 1060px;
-    border: 1px solid var(--mr-dark-rule);
-    border-radius: 10px;
-    color-scheme: dark;
-    background: #181818;
-  }
-  .chamber[hidden] .iframe-frame {
-    display: none;
-  }
-  .owner-dot {
-    display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 2px;
-    margin-right: 0.4rem;
-    vertical-align: middle;
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which request was faster? | Mike Reese</title>
+  <meta name="description" content="Follow two identical prompts through TensorRT-LLM on one RTX 5060 Ti. See how timing HTTP headers instead of the first text reverses the result.">
+  <link rel="stylesheet" href="/static/brand/tokens.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="inference.css">
 </head>
-<body class="page-doc" data-mcp-url="https://mikereese.dev/mcp" data-email="mike.reese1212@gmail.com">
-  <header class="ribbon">
-    <div class="ribbon-inner">
-      <div class="brand-lockup">
-        <a class="brand-mark-link" href="/" aria-label="Mike Reese Home">
-          <svg class="sheared-mark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-hidden="true">
-            <path d="M4 8H17L27 27H20L12 13V27H8V13Q8 11 4 11Z" fill="var(--mr-ink)"/>
-            <path d="M31 27L40 8H52V11Q48 11 48 14V27H39V17L35 27Z" fill="var(--mr-ink)"/>
-            <path class="sheared-laser" d="M4 30H50V34H4Z" fill="var(--mr-scarlet)"/>
-            <path d="M54 29H60V35H54Z" fill="var(--mr-cobalt)"/>
-            <g class="sheared-lower">
-              <path d="M14 37H18V51Q18 53 22 53V56H10V53Q14 53 14 51Z" fill="var(--mr-ink)"/>
-              <path d="M26 37H41L34 50Z" fill="var(--mr-ink)"/>
-              <path d="M45 37H54V51Q54 53 58 53V56H41V53Q45 53 45 51Z" fill="var(--mr-ink)"/>
-            </g>
-          </svg>
-        </a>
-        <span class="brand-meta">
-          <a class="name" href="/">Mike Reese</a>
-          <span class="brand-loc">Inference Lab</span>
-        </span>
-      </div>
+<body>
+  <main id="main" class="lab">
+    <a class="back" href="/self-study/inference-engineering-fundamentals/">← Inference engineering</a>
+    <h1>Which request was faster?</h1>
+    <p class="lead">I wrote a client with an AI tutor to send the same prompt twice to one RTX 5060 Ti. The second request got HTTP 200 in <strong data-reading="headers">2.9 ms</strong>. Its first text took <strong data-reading="text">2.91 seconds</strong>.</p>
 
-      <nav class="site-nav" aria-label="Site">
-        <a href="/#work">Work</a>
-        <a href="/#experiments">Experiments</a>
-        <a href="/#self-study">Self-study</a>
-        <a href="/demos/eval-lab/">Eval Lab</a>
-        <a href="/demos/merge-train/">Merge Train</a>
-      </nav>
-
-      <div class="ribbon-actions">
-        <button type="button" class="ctrl-btn" id="cmdOpenBtn" title="Open Command Palette">
-          <span class="mono">⌘K</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="demo-shell">
-    <div class="demo-crumb"><a href="/">Home</a> / <a href="/self-study/inference-engineering-fundamentals/">Inference Engineering</a> / Interactive Lab</div>
-    <h1 class="demo-h1">Inference Roofline &amp; Measured GPU Traces</h1>
-    <p class="demo-lead">Inspect real three-clock latency captures from TensorRT-LLM 1.2.1 on a local RTX 5060 Ti 16 GB, alongside analytical roofline and unit economics calculators comparing Cerebras CS-4 and NVIDIA GB300 NVL72.</p>
-
-    <section class="framing-banner" aria-label="Measurement boundary">
-      <div class="framing-card is-measured">
-        <div class="framing-kicker">Measured Local GPU Traces (RTX 5060 Ti 16 GB)</div>
-        <p>Every timestamp, segment duration, inter-token latency, and queue sum in the Trace Replay tab comes directly from saved TensorRT-LLM 1.2.1 runs (<code>I02A-L1</code> and <code>I02C-L1</code>) with container <code>tcpdump</code> captures and <code>/perf_metrics</code> reads.</p>
-      </div>
-      <div class="framing-card is-analytical">
-        <div class="framing-kicker">Calculated Roofline Bounds (CS-4 vs GB300 NVL72)</div>
-        <p>The Comparison Simulator and Unit Economics tabs are first-principles analytical calculators derived from published hardware specs. They model theoretical ceilings and cost curves; they are not live CS-4 or GB300 hardware benchmarks.</p>
-      </div>
-    </section>
-
-    <div class="demo-tabs" role="tablist" aria-label="Inference views">
-      <button type="button" class="demo-tab" role="tab" id="tab-traces" aria-controls="panel-traces" aria-selected="true">1. GPU Trace Replay (I02A &amp; I02C)</button>
-      <button type="button" class="demo-tab" role="tab" id="tab-comparison" aria-controls="panel-comparison" aria-selected="false">2. CS-4 vs GB300 Comparison</button>
-      <button type="button" class="demo-tab" role="tab" id="tab-economics" aria-controls="panel-economics" aria-selected="false">3. CS-4 vs GB300 Unit Economics</button>
-    </div>
-
-    <section id="panel-traces" role="tabpanel" aria-labelledby="tab-traces" class="chamber">
-      <div class="chamber-top">
-        <div>
-          <span class="chamber-badge"><span class="signal-jewel" aria-hidden="true"></span> MEASURED ARTIFACT REPLAY</span>
+    <figure class="pair" aria-label="Two recorded requests with tracing off">
+      <figcaption>The client sent B as soon as A returned text. Each timer starts at its own send. The scale changes with the stopping point.</figcaption>
+      <div id="comparison" hidden>
+        <fieldset>
+          <legend>Stop the timer at</legend>
+          <div class="choices">
+            <label><input type="radio" name="stop" value="headers"><span>HTTP headers</span></label>
+            <label><input type="radio" name="stop" value="text" checked><span>First text</span></label>
+            <label><input type="radio" name="stop" value="end"><span>Stream end</span></label>
+          </div>
+        </fieldset>
+        <div class="plot" aria-hidden="true">
+          <div class="timeline">
+            <span>A</span>
+            <div class="track"><span class="headers"></span><span class="waiting"></span><span class="stream"></span></div>
+            <span id="time-a"></span>
+          </div>
+          <div class="timeline">
+            <span>B</span>
+            <div class="track"><span class="headers"></span><span class="waiting"></span><span class="stream"></span></div>
+            <span id="time-b"></span>
+          </div>
+          <div class="axis"><span>0</span><span id="middle"></span><span id="limit"></span></div>
         </div>
-        <div class="sub-controls" role="group" aria-label="Select measured rep">
-          <button type="button" class="sub-btn" id="repBtnI02a" aria-pressed="true">I02A-L1: 7-Segment Streamed TTFT</button>
-          <button type="button" class="sub-btn" id="repBtnI02c" aria-pressed="false">I02C-L1: One-Slot Queue Overlap</button>
-        </div>
+        <p class="finding" aria-describedby="time-a time-b" role="status" aria-atomic="true"><strong id="difference"></strong> <span id="meaning"></span></p>
       </div>
+      <table>
+        <caption>Time spent in each interval, in milliseconds</caption>
+        <thead>
+          <tr><th scope="col">Interval</th><th scope="col">A</th><th scope="col">B</th></tr>
+        </thead>
+        <tbody id="intervals">
+          <tr><th scope="row"><span aria-hidden="true" class="swatch headers"></span>Send to headers</th><td data-us="6744">6.744</td><td data-us="2866">2.866</td></tr>
+          <tr><th scope="row"><span aria-hidden="true" class="swatch waiting"></span>Headers to first text</th><td data-us="38276">38.276</td><td data-us="2907937">2,907.937</td></tr>
+          <tr><th scope="row"><span aria-hidden="true" class="swatch stream"></span>First text to end</th><td data-us="2877300">2,877.300</td><td data-us="2815323">2,815.323</td></tr>
+        </tbody>
+      </table>
+      <p class="source">From the <a href="https://github.com/mike-reese/inference-engineering-practice/blob/9b80e616cfeb6a9e679f7b5f45ecf3a657898931/reps/I02C-L1_one_slot_queue/results/I02C_20261109T214947Z_f4f425/readout.json#L4-L99">November 9, 2026 recording</a> with tracing off. <a href="traces.json" download>Download the timing data</a> (JSON).</p>
+    </figure>
 
-      <div id="traceStageHost" aria-live="polite">
-        <p class="mono" style="color:var(--mr-dark-slate)">Loading measured traces from traces.json...</p>
-      </div>
-    </section>
+    <h2>How much of the wait was queueing?</h2>
+    <p>We set TensorRT-LLM to schedule one request at a time. The engine recorded <strong data-reading="queue">2.878 seconds</strong> of queue time across both requests. I couldn’t match its numeric IDs to A and B, so I can’t say how much of that time belonged to B.</p>
+    <p>I’d measure the reader’s wait from send to the first nonempty text event. I’d track queue time separately.</p>
 
-    <section id="panel-comparison" role="tabpanel" aria-labelledby="tab-comparison" class="chamber" hidden>
-      <div class="iframe-toolbar">
-        <div>
-          <span class="chamber-badge">ANALYTICAL ROOFLINE MODEL (NOT LIVE BENCHMARKS)</span>
-          <h2 style="margin-top:0.5rem;font-family:var(--mr-font-display);font-size:1.5rem;">Cerebras CS-4 vs NVIDIA GB300 NVL72 Comparison</h2>
-        </div>
-        <a class="dark-btn btn-ruby" href="comparison-standalone.html" target="_blank" rel="noopener">Open Fullscreen</a>
-      </div>
-      <iframe class="iframe-frame" id="frameComparison" title="CS-4 vs GB300 Comparison Simulator" data-src="comparison-standalone.html" loading="lazy"></iframe>
-    </section>
+    <details id="setup">
+      <summary>How we ran the pair</summary>
+      <p>We used one RTX 5060 Ti with 16 GB of memory, Qwen3-8B-FP8 and the PyTorch backend of TensorRT-LLM 1.2.1. We set the maximum batch size to one and turned off block reuse and thinking. After warm-up, each request used <span data-reading="input">42</span> prompt tokens and generated <span data-reading="output">128</span> tokens with greedy decoding.</p>
+      <p>The tutor and I wrote the <a href="https://github.com/mike-reese/inference-engineering-practice/blob/9b80e616cfeb6a9e679f7b5f45ecf3a657898931/scripts/locust_load.py#L67-L105">paired request driver</a> and the <a href="https://github.com/mike-reese/inference-engineering-practice/blob/9b80e616cfeb6a9e679f7b5f45ecf3a657898931/scripts/chat_client.py#L183-L189">first-text trigger</a>. Other AI agents updated the collector and replay, wrote the checks and <a href="https://github.com/mike-reese/inference-engineering-practice/blob/9b80e616cfeb6a9e679f7b5f45ecf3a657898931/reps/I02C-L1_one_slot_queue/README.md?plain=1#L5-L35">ran the experiments</a>. With one pair per setting, I can’t estimate typical latency or the cost of tracing.</p>
+    </details>
 
-    <section id="panel-economics" role="tabpanel" aria-labelledby="tab-economics" class="chamber" hidden>
-      <div class="iframe-toolbar">
-        <div>
-          <span class="chamber-badge">ANALYTICAL UNIT ECONOMICS MODEL (NOT LIVE BENCHMARKS)</span>
-          <h2 style="margin-top:0.5rem;font-family:var(--mr-font-display);font-size:1.5rem;">CS-4 vs GB300 NVL72 Cost per Million Tokens</h2>
-        </div>
-        <a class="dark-btn btn-ruby" href="economics-standalone.html" target="_blank" rel="noopener">Open Fullscreen</a>
-      </div>
-      <iframe class="iframe-frame" id="frameEconomics" title="CS-4 vs GB300 Unit Economics Calculator" data-src="economics-standalone.html" loading="lazy"></iframe>
-    </section>
+    <details id="replay">
+      <summary>What a separate replay caught with tracing on</summary>
+      <p>In the <a href="https://github.com/mike-reese/inference-engineering-practice/blob/9b80e616cfeb6a9e679f7b5f45ecf3a657898931/reps/I02C-L1_one_slot_queue/results/I02C-TRACE-live_20261109T220435Z_f54a96/readout.json#L4-L99">second recording</a>, B again got its headers sooner and waited longer for text.</p>
+      <table>
+        <caption>Replay time since each send, in milliseconds</caption>
+        <thead>
+          <tr><th scope="col">Client event</th><th scope="col">A</th><th scope="col">B</th></tr>
+        </thead>
+        <tbody id="replay-times">
+          <tr><th scope="row">HTTP headers</th><td>6.514</td><td>3.134</td></tr>
+          <tr><th scope="row">First text</th><td>43.892</td><td>2,725.091</td></tr>
+          <tr><th scope="row">Stream end</th><td>2,735.206</td><td>5,459.430</td></tr>
+        </tbody>
+      </table>
+      <p>At most one request was scheduled at a time. Only <span data-reading="snapshots">1</span> of <span data-reading="records">290</span> <a href="https://github.com/mike-reese/inference-engineering-practice/blob/9b80e616cfeb6a9e679f7b5f45ecf3a657898931/reps/I02C-L1_one_slot_queue/results/I02C-TRACE-live_20261109T220435Z_f54a96/engine_iterations_raw.jsonl">scheduler records</a> showed queued input. The engine still counted <span data-reading="replay-queue">2.691 seconds</span> in the queue across both requests. Looking at queue depth alone, I’d have missed how long the wait was.</p>
+    </details>
+
+    <details id="first-read">
+      <summary>Does the first read of the response body count?</summary>
+      <p>In an <a href="https://github.com/mike-reese/inference-engineering-practice/blob/9b80e616cfeb6a9e679f7b5f45ecf3a657898931/reps/I02A-L1_streamed_latency/README.md?plain=1#L79-L105">earlier guided exercise</a>, the client read just the assistant’s role at <span data-reading="role">34.957 ms</span>. The first token came at <span data-reading="single-text">35.564 ms</span>, or <span data-reading="after-headers">30.706 ms</span> after the client got the headers.</p>
+      <p>That was one request to a different model, Qwen2.5-0.5B in BF16. The <a href="https://github.com/mike-reese/inference-engineering-practice/blob/9b80e616cfeb6a9e679f7b5f45ecf3a657898931/reps/I02A-L1_streamed_latency/results/I02A_20261103T164324Z_348959/latency.json#L216-L428">November 3 trace</a> aligns the client, packet capture and engine clocks to the same send time. The longest interval includes the engine’s work to process the prompt.</p>
+      <table>
+        <caption>Seven intervals from send to first token, in milliseconds</caption>
+        <thead><tr><th scope="col">Interval</th><th scope="col">Duration</th></tr></thead>
+        <tbody id="single-times">
+          <tr><th scope="row">Send to last request byte on the wire</th><td>2.348</td></tr>
+          <tr><th scope="row">Last request byte to engine arrival</th><td>1.196</td></tr>
+          <tr><th scope="row">Engine arrival to scheduling</th><td>2.169</td></tr>
+          <tr><th scope="row">Scheduling to first token</th><td>27.309</td></tr>
+          <tr><th scope="row">First token to streaming handler</th><td>1.303</td></tr>
+          <tr><th scope="row">Streaming handler to first token on the wire</th><td>0.584</td></tr>
+          <tr><th scope="row">Wire to first token in the client</th><td>0.655</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">Time to first token</th><td data-reading="single-ms">35.564</td></tr></tfoot>
+      </table>
+    </details>
   </main>
-
-  <footer class="site-footer">
-    <div class="site-footer-inner">
-      <span>For AI agents: <a href="/agents/">How to connect</a> · <a href="/llms.txt">llms.txt</a> · <a href="/resume.json">resume.json</a></span>
-      <span class="footer-right">
-        <a href="/demos/inference/traces.json">traces.json</a>
-        <span class="footer-kbd-hint">Press <span class="mono">⌘K</span> for palette</span>
-      </span>
-    </div>
-  </footer>
-
-  <dialog class="cmd-dialog" id="cmdDialog" aria-label="Command Palette">
-    <div class="cmd-input-row">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <circle cx="11" cy="11" r="7"></circle>
-        <path d="M20 20l-3.5-3.5"></path>
-      </svg>
-      <input type="text" class="cmd-input" id="cmdInput" placeholder="Jump to caliber, role track, demo, MCP tool, or page..." autocomplete="off">
-      <span class="ctrl-kbd">ESC</span>
-    </div>
-    <div class="cmd-list" id="cmdList" role="listbox"></div>
-  </dialog>
-
-  <script src="/static/horology.js" defer></script>
-  <script src="inference-demo.js" defer></script>
+  <script src="inference-demo.js"></script>
 </body>
 </html>

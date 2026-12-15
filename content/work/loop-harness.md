@@ -1,62 +1,70 @@
 +++
-title = "Loop Harness"
-headline = "Autonomous multi-agent factory that merged 465 refactoring units across ~20 repos at 1B tokens/day"
+title = "Coordinating coding agents at Matchpoint"
+headline = "Moving beyond Shopify meant changing 20 repositories"
 org = "Matchpoint Intelligence"
-period = "2026"
-role = "Sole Developer"
-stack = ["Codex", "Claude Code", "Python", "SQLite", "git worktrees"]
-summary = "Built an autonomous Ideator, Author, Generator, Evaluator, and Judge pipeline that merged 465 work units across ~20 repositories into bounded-context monorepos at 1B tokens/day (peaking at 2.0B/day). Cut dispatch-to-merge p90 latency from 69.91 hours to 11.67 hours with 81.1% first-pass yield and automatic multi-account quota rotation."
-agentic = 1.0
-order = 4
-group = "Software factories"
-tags = ["Evals", "Python", "Hooks", "Skills"]
+period = "Summer 2026"
+role = "Founder"
+stack = ["Python","SQLite","Git worktrees","Codex","Claude Code"]
+summary = "I wrote a scheduler so agents could work in parallel on a migration across roughly 20 repositories. It tracked which changes depended on each other and checked each branch before releasing the next job."
+order = 3
+tags = ["Python","Evals","Hooks"]
 +++
 
 ## Problem
 
-Our initial compatibility matching system was tightly coupled to a single Shopify integration. Supporting other sales channels, such as physical dealerships, required decoupling the platform into provider-agnostic bounded-context monorepos and standardizing architecture across roughly 20 legacy repositories. That migration decomposed into 465 dependent work units. Doing 465 coordinated refactors by hand would have stalled the company for months, so I built a dependency-scheduled multi-agent factory in early 2026 to execute the transition safely at high throughput.
+At Attachments King I built software to tell a shopper [what fit their machine](/work/compatibility-engine/). I could do a lot of things the easy way because I knew every order would come through our Shopify store.
+
+Then one of our competitors asked to buy the software. I started Matchpoint and sold the technology to companies I’d been competing with. A dealer looking up a part at the counter had no reason to care what Shopify called a product.
+
+The math already worked independently. The code that described a product, connected a store and processed catalog updates was still tangled up with the storefront. Getting that right meant changing about 20 repositories.
 
 ## First principles
 
-- **Scope before autonomy.** A migration with explicit target boundaries (refactor, monorepo consolidation, and architecture standardization) can be broken into discrete verifiable work orders.
-- **Schedule dependent work like a build graph.** Expressing cross-repo dependencies in a DAG lets independent branches run in parallel while blocking downstream work until prerequisites merge cleanly.
-- **Separate generation from judgment.** An agent that writes code should never grade its own diff. Fresh-session evaluators and stop-judges eliminate self-confirmation bias before merge.
+I was spending time figuring out which changes I could hand off to a coding agent. If the new catalog interface wasn’t ready yet, an agent working on the importer would have to guess what it looked like. Meanwhile, a change in a separate part of the system could be done by lunch.
+
+That sounded a lot like scheduling a build. I gave each change a list of prerequisites and a test for completion. The work orders formed a directed acyclic graph. Anything whose prerequisites had merged could start.
+
+<p><a class="button" href="/demos/agent-queue/">Run a change across two repositories <span aria-hidden="true">→</span></a></p>
 
 ## Approach
 
-For each work unit, the Loop Harness:
+I built a Python scheduler backed by SQLite. It gave Codex and Claude Code separate Git worktrees. A fresh agent checked the implementation against the work order and sent it back if it failed. Another agent decided when to stop. I let the system merge into development and kept production approval for myself.
 
-1. parses work orders into a SQLite ledger with waves and a dependency graph;
-2. selects the next eligible frontier order and opens an isolated git worktree for it;
-3. dispatches a **generator** agent to implement the change;
-4. runs preflight checks and a fresh-session **evaluator** to inspect the result;
-5. runs a separate fresh-session **stop-judge** to render the final verdict;
-6. merges approved development work automatically while holding production changes for owner sign-off.
+[![The scheduler selects eligible work, assigns the change, checks it and either returns it for another pass or merges it into development.](/static/img/loop-harness-work.png)](/static/img/loop-harness-work.png)
 
-[![One work unit through the Loop Harness: campaign, ledger, frontier and dispatch; then a generator, preflight checks, an evaluator and a stop-judge; then a retry, an owner question, or a merge to Dev, with 465 merged](/static/img/loop-harness-work.png)](/static/img/loop-harness-work.png)
+### What counted as done?
 
-To keep long runs moving without manual babysitting, I added pause, stop, and recovery controls, a web command console, and an account pool that rotated cleanly across 14 Claude accounts and 3 OpenAI accounts with automatic session resume whenever rate limits hit. On every merge, background miner agents scanned the telemetry ledger to propose reusable design patterns, flag recurring incidents, and queue bloat-removal work orders back into the ledger.
+One work order changed two repositories. The system marked it complete after only one branch merged. The next agent could have started with half an interface.
 
-[![Telemetry and self-improvement: the sources of record feed collectors, a snapshot, the console and a shipper to AWS; open obligations spawn self-improvement agents, whose work orders go back into the ledger](/static/img/loop-harness-telemetry.png)](/static/img/loop-harness-telemetry.png)
+After the second change went in by hand, I changed the completion check. It now looks up every branch the agent edited and checks that its final commit is present in the target repository. If a branch is missing, dependent work waits.
+
+<details>
+<summary>Why the dashboard went blank</summary>
+<p>By late July I had 2.2 million alerts. Repeated alerts had grown one dashboard snapshot to 1.2 GB. I grouped duplicates, kept a count for each and sent the browser just the most recent 2,000 rows. The snapshot shrank to 10.5 MB and the browser received 3.5 MB. I kept the full history in the ledger.</p>
+<p>The screen worked again. Building the snapshot still took about four minutes because the collector was reading all that history.</p>
+</details>
 
 ## Skills I taught myself
 
-- **Multi-agent orchestration.** Coordinating Codex and Claude Code across isolated git worktrees with separated generator, evaluator, and stop-judge sessions.
-- **Factory observability and quota pooling.** Building throughput waterfalls, tripwire extinction tracking, and automated multi-account rotation with session resume.
-- **Ledger-driven DAG scheduling.** Driving concurrent waves, amendment campaigns, and miner-proposed work orders from a single SQLite ledger.
+I learned to measure the trip from assignment to merge. An agent could finish writing code in minutes and spend much longer waiting for a dependency, review or retry. I put each phase on the same timeline.
 
 ## Result
 
-Merged 465 work units across roughly 20 repositories into standardized monorepos, verified by 152 test files. Dispatch-to-merge p90 dropped from 69.91 hours to 11.67 hours (median 1.92 hours) with an 81.1% first-pass yield. One campaign applied a 105-work-order amendment at concurrency 6, and sustained throughput reached 1B tokens/day (peaking at 2.0B tokens in one day across 14 Claude accounts and 3 OpenAI accounts).
+By August 8 the system had merged **465 work orders** into development. Those included the migration and work on the scheduler itself.
 
-## Command center screenshots
+<figure class="measure" id="work-orders">
+<div class="measure-title">Where the 743 work orders stood on August 8</div>
+<div class="meter-row"><span>Merged</span><span class="meter"><i style="width:62.58%"></i></span><b>465</b></div>
+<div class="meter-row"><span>Pending</span><span class="meter"><i style="width:36.07%"></i></span><b>268</b></div>
+<div class="meter-row"><span>Dropped</span><span class="meter"><i style="width:1.35%"></i></span><b>10</b></div>
+<figcaption>One work order could take several pull requests. I counted it once after all of them reached development. I kept the decision to deploy separate.</figcaption>
+</figure>
 
-From the console's Telos view, as of 2026-08-08.
+I compared the trips from dispatch to merge on either side of a July 15 restart. Four orders crossed the restart, so I left them out of the timing comparison.
 
-[![The Telos view's tripwires: each tripwire's hits, its true, false and unadjudicated dispositions, median time to clear, trend, and extinction status, where a tripwire that never fires is reviewed for deletion](/static/img/loop-harness-tripwires.png)](/static/img/loop-harness-tripwires.png)
+<figure id="throughput">
+<a href="/static/img/loop-harness-throughput.png"><img src="/static/img/loop-harness-throughput.png" alt="The August dashboard compares time from dispatch to merge for the earlier and later groups of work orders."></a>
+<figcaption>The median stayed close to two hours. The slowest tenth started at about 70 hours in the earlier group and 12 hours in the later one. Only 37 orders started and finished after the cutoff, compared with 424 before it. The work changed too, so I can’t isolate what caused that difference.</figcaption>
+</figure>
 
-[![The Telos view's throughput: median 1.92 h and p90 11.67 h from dispatch to merge, against a pre-Telos baseline of 1.93 h and 69.91 h; a phase waterfall where generation is the widest bar; 81.1% first-pass yield; frontier starvation; and amendment latency](/static/img/loop-harness-throughput.png)](/static/img/loop-harness-throughput.png)
-
-[![The Telos view's recent wins: patterns minted by the standardization process, such as PAT-004 admission permit gate and PAT-025 evidence-command classification, alongside what-worked entries](/static/img/loop-harness-recent-wins.png)](/static/img/loop-harness-recent-wins.png)
-
-[![The console's self-improvement view: each miner's motions and last run, including 50 by the incident miner, 33 by the pattern miner and 11 by the efficiency miner](/static/img/loop-harness-miners.png)](/static/img/loop-harness-miners.png)
+The part I kept coming back to was harder to measure. An agent could deliver exactly what I’d written down and still make the wrong decision about the architecture. That’s what led me to [build Telos](/work/telos/).

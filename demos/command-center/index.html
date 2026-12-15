@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Try the Subconscious Command Center | Mike Reese</title>
+  <meta name="description" content="Follow one developer from an email to a paid invoice. Assign a task, review an agent’s work and see the same events in the weekly report.">
+  <link rel="stylesheet" href="/static/brand/tokens.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="command-center.css">
+  <link rel="stylesheet" href="crm.css">
+  <link rel="stylesheet" href="analytics.css">
+  <link rel="stylesheet" href="operations.css">
+  <link rel="stylesheet" href="map.css">
+  <link rel="stylesheet" href="workload.css">
+  <link rel="stylesheet" href="signals.css">
+  <link rel="stylesheet" href="workspace.css">
+  <link rel="stylesheet" href="marketing.css">
+</head>
+<body class="cc-body">
+<main id="main" class="lab">
+<div id="desk">
+  <div class="cc-top">
+    <div class="cc-bar">
+      <h1><img src="mark.svg" width="28" height="28" alt="Subconscious">Command Center</h1>
+      <span hidden id="slice"></span><span hidden id="map"></span><span hidden id="tasks"></span><span hidden id="jobs"></span><span hidden id="workload"></span>
+      <nav id="cc-nav" aria-label="Command Center">
+        <button data-view="operations" id="operations">Operations</button>
+        <button data-view="crm" id="crm">CRM</button>
+        <button data-view="signals" id="signals">Signals</button>
+        <button data-view="outbound" id="outbound">Outbound</button>
+        <button data-view="marketing" id="marketing">Marketing</button>
+        <button data-view="analytics" id="analytics">Analytics</button>
+        <button data-view="wbr" id="wbr" aria-label="WBR, weekly business review">WBR</button>
+      </nav>
+      <a href="/work/subconscious-gtm/" id="cc-story">← Case study</a>
+    </div>
+  </div>
+  <div class="cc-toolbar">
+    <div class="cc-row cc-clock">
+      <strong id="cc-state">Sample data</strong>
+      <select id="week" aria-label="Reporting week, Pacific time"></select>
+      <button type="button" id="cc-next">Next week →</button>
+    </div>
+    <div class="cc-row cc-history">
+      <button id="cc-help" type="button" aria-expanded="false" aria-controls="cc-tour">How to play</button>
+      <button id="undo" type="button" disabled>Undo</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+  </div>
+  <section id="cc-tour" class="cc-panel" hidden>
+    <h2>From a reply to a paying customer</h2>
+    <p>I built this system at Subconscious to sell access to an AI inference API. I’ve recreated a small part of it here. All the companies, tasks and numbers in this workspace are made up. The agent runs are scripted. Nothing is sent, charged or saved.</p>
+    <ol>
+      <li><button data-tour="crm">CRM</button> Check Paper Kite’s LinkedIn message. Does the developer still need a third email?</li>
+      <li><button data-tour="tasks">Daily Tasks</button> Find the task the reply generated. Compare time and token estimates. Hand the prep to an agent.</li>
+      <li><button data-tour="jobs">Agent Jobs</button> Start the run, inspect its output and decide whether to use it. See how much capacity you have left in <button data-tour="workload">Weekly Workload</button>.</li>
+      <li>Offer credits, confirm delivery and compare the trial with the customer’s own workload. Agree on terms. The first paid invoice makes them a customer.</li>
+      <li><button data-tour="analytics">Analytics</button> Open a number to see where it came from. In the <button data-tour="wbr">weekly business review</button> you can rearrange the slides, add a chart or print the report.</li>
+    </ol>
+    <p>Weeks run Monday to Sunday, Pacific time. Next week freezes this report and imports new activity. Undo steps back one change. Reset restores the starting week.</p>
+    <button type="button" id="cc-start" class="primary">Open Paper Kite</button>
+  </section>
+  <div id="cc-guide">
+    <div role="status" id="cc-info" aria-atomic="true"></div>
+    <button type="button" id="cc-shortcut" hidden></button>
+  </div>
+  <div id="cc-page" tabindex="-1"></div>
+  <noscript>This offline workspace requires JavaScript. <a href="/work/subconscious-gtm/">Read the original weekly review and see the screens.</a></noscript>
+  <p class="cc-fine">Interactive reconstruction · Fictional companies and outcomes · Simulated agents · No messages or payments leave this tab. <a href="/work/subconscious-gtm/#flywheel">See the real weekly charts</a></p>
+</div>
+</main>
+<script src="sample.js"></script>
+<script src="core.js"></script>
+<script src="crm.js"></script>
+<script src="analytics.js"></script>
+<script src="operations.js"></script>
+<script src="map.js"></script>
+<script src="workload.js"></script>
+<script src="signals.js"></script>
+<script src="workspace.js"></script>
+<script src="marketing.js"></script>
+<script src="command-center.js"></script>
+</body>
+</html>

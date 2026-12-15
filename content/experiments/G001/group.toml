@@ -1,7 +1,7 @@
 # One experiment group: a causal question, tested under the conditions of the experiments in this folder.
-question = "Do algebraic design docs improve coding agents' quality, token use, or time against no supplied docs and prose docs?"
+question = "Could a coding agent do better work in less time if it could check the design before writing code?"
 hypothesis = "Describing a codebase algebraically instead of semantically reduces inference via proofs which reuse repeated reasoning."
-finding = "Algebraic design docs did not meet the +0.1 quality target in six tested conditions"
+finding = "The design docs didn’t deliver the quality gain I expected"
 # Written by the harness: notebooks/export_findings.py with notebooks/findings/G001.yaml.
 data = "data/experiments/G001.json"
 

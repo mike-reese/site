@@ -7,11 +7,14 @@
 //! `--url` replaces `site.url` from `content/profile.toml`, for local and preview builds.
 //! `--noindex` asks search engines not to index the build.
 
+mod article;
 mod content;
+mod course;
 mod dev;
 mod findings;
 mod markup;
 mod outputs;
+mod presentation;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -106,6 +109,13 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
     let write = |path: &str, text: &str| -> Result<()> {
         let target = out.join(path);
         std::fs::create_dir_all(target.parent().unwrap())?;
+        let rendered;
+        let text = if path.ends_with(".html") {
+            rendered = presentation::page(path, text, root, &env).with_context(|| format!("rendering {path}"))?;
+            &rendered
+        } else {
+            text
+        };
         std::fs::write(&target, text).with_context(|| format!("writing {}", target.display()))
     };
     let person = outputs::person(&site);
@@ -154,7 +164,7 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
                     "title": format!("{} — {}", w.title, site.profile.name), "description": markup::unmark(&w.summary),
                     "canonical": w.url, "markdown_url": w.markdown_url, "og_type": "article",
                     "crumb": "Work", "crumb_url": "/#work", "heading": w.headline, "meta": meta, "role": w.role,
-                    "body": html, "next": next,
+                    "slug": w.slug, "body": html, "next": next,
                     "jsonld": outputs::jsonld(json!({"@type": "CreativeWork", "name": w.title, "headline": w.headline,
                         "description": markup::unmark(&w.summary), "url": w.url, "author": person, "keywords": w.stack.join(", "),
                         "temporalCoverage": w.period})),
@@ -378,6 +388,22 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
         sitemap.push(t.url.clone());
     }
 
+    let method_url = format!("{base}/methodology/");
+    write(
+        "methodology/index.html",
+        &render(
+            "methodology.html",
+            page(json!({
+                "title": "How I tested this site and résumé | Mike Reese",
+                "description": "What hiring managers remembered, how I changed a line on my résumé and how I plan to measure whether the change helped.",
+                "canonical": method_url,
+                "og_type": "article",
+                "jsonld": outputs::jsonld(json!({"@type":"Article","headline":"How I tested this site and résumé","author":person,"url":method_url})),
+            })),
+        )?,
+    )?;
+    sitemap.push(method_url);
+
     write(
         "agents/index.html",
         &render(
@@ -424,6 +450,11 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
             .collect();
         demo_slugs.sort();
         for slug in demo_slugs {
+            let file = out.join("demos").join(&slug).join("index.html");
+            let source = std::fs::read_to_string(&file)?;
+            let demo =
+                presentation::demo(&source, &slug, &env, &common).with_context(|| format!("rendering demo {slug}"))?;
+            std::fs::write(&file, demo)?;
             sitemap.push(format!("{base}/demos/{slug}/"));
         }
         write("sitemap.xml", &outputs::sitemap(&sitemap))?;

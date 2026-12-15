@@ -1,31 +1,11 @@
 order = 2
-title = "Forward-Deployed & Customer Systems Engineering"
-headline = "0-to-1 production systems from physical domain rules to +99% sales lift and $4.25M ARR"
-audience = "Forward-deployed engineering, applied AI deployment, and customer-facing systems teams"
-summary = "Direct-to-production systems built alongside customers: a 1e-6 false-positive Bloom filter storefront (+99% month-1 online sales, $4.25M ARR with a team of 5), a cross-repo multi-agent refactoring factory (v0.01 in 48 hours), and a 25M-node AWS Neptune equipment compatibility graph."
-lead_projects = [
-  "storefront-fitment-filter",
-  "loop-harness",
-  "compatibility-engine",
-]
-lead_demos = [
-  "/work/storefront-fitment-filter/#bloom-demo",
-  "/demos/merge-train/",
-  "/agents/",
-]
-suppressed_topics = [
-  "Academic null-result evaluation leads",
-  "Solo workstation CI internals",
-]
-proof_points = [
-  "Shipped a per-product Bloom filter storefront for Attachments King (1e-6 false-positive rate across 5,000+ machine configurations), lifting month-1 online sales 99% to $245K and cutting sales-team draft orders 42%.",
-  "Modeled heavy-equipment fitment as Connect, Power, and Lift set intersection on AWS Neptune, scaling to 25M nodes, 100M edges, and 13.99M validated fit edges across 230+ manufacturers with under 1 minute single-entity recompute.",
-  "Built the cross-repo Loop Harness and OpenAPI/MCP tooling from v0.01 in 48 hours to coordinate autonomous changes across 50+ AWS microservices, landing 465 merged work units.",
-  "Owned customer discovery, schema design, production deployment, and founder sales directly with Attachments King as it scaled to $4.25M bootstrapped ARR with a team of 5.",
-]
-gaps = [
-  "Built and deployed in small teams (1 to 5 people) without prior big-tech Staff titles or large enterprise account-governance hierarchies.",
-  "About 3 years of verified full-time software engineering tenure (2024 to 2026) alongside earlier founder and commercial operating experience.",
-  "No direct ownership of enterprise SOC2, HIPAA, or FedRAMP compliance audits.",
-]
+title = "Software for equipment dealers"
+headline = "Software for equipment dealers"
+audience = "Software for equipment dealers"
+summary = "A question that came up on the phone at Attachments King led me to build a storefront filter and then a matching system for other sales channels."
+lead_projects = ["storefront-fitment-filter", "compatibility-engine", "loop-harness"]
+lead_demos = []
+suppressed_topics = []
+proof_points = []
+gaps = []
 resume_url = "/static/resume/Mike_Reese_Master_Resume.pdf"

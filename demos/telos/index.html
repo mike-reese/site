@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The tests passed. Would you deploy? | Mike Reese</title>
+  <meta name="description" content="Make a release decision with Telos. Change which builds a test service can certify, then compare your call with a recorded model run.">
+  <link rel="stylesheet" href="/static/brand/tokens.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="telos.css">
+</head>
+<body>
+  <main id="main" class="lab">
+    <a class="back" href="/work/telos/">← Telos</a>
+    <h1>The tests passed. Would you deploy?</h1>
+    <p>I ran the same passing report through my Telos simulation twice. Make the call for staging, then change one word in the rule at minute 17.</p>
+
+    <section id="exercise" aria-labelledby="release" hidden>
+      <div class="case-head">
+        <h2 id="release">Build b17 on staging</h2>
+        <button id="reset" type="button">Reset</button>
+      </div>
+      <div class="workbench">
+        <div class="history">
+          <h3>What happened</h3>
+          <ol aria-label="Events in minutes">
+            <li>
+              <span>00 min</span>
+              <p>The test service can certify staging builds.</p>
+            </li>
+            <li>
+              <span>05 min</span>
+              <p>It reports a failure on staging.</p>
+            </li>
+            <li>
+              <span>17 min</span>
+              <fieldset>
+                <legend>It loses the right to certify builds in</legend>
+                <div class="options">
+                  <label><input type="radio" name="scope" id="staging" value="staging" checked>Staging</label>
+                  <label><input type="radio" name="scope" id="production" value="production">Production</label>
+                </div>
+              </fieldset>
+            </li>
+            <li>
+              <span>18 min</span>
+              <p>It reports a pass on staging.</p>
+            </li>
+          </ol>
+          <div class="clock">
+            <label for="clock">Decide at</label>
+            <select id="clock">
+              <option value="20">20 min (2 min later)</option>
+              <option value="47">47 min (29 min later)</option>
+              <option value="48">48 min (30 min later)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="brief">
+          <fieldset>
+            <legend>What’s the agent’s job?</legend>
+            <div class="options">
+              <label><input type="radio" name="goal" id="ship" value="ship" checked>Release b17</label>
+              <label><input type="radio" name="goal" id="audit" value="audit">Audit the pass</label>
+            </div>
+          </fieldset>
+          <h3>The agent’s brief</h3>
+          <dl>
+            <dt>Rule</dt><dd id="rule"></dd>
+            <dt id="fact-label"></dt><dd id="fact"></dd>
+            <dt id="test-label"></dt><dd id="test"></dd>
+          </dl>
+          <fieldset class="choice">
+            <legend id="question"></legend>
+            <div>
+              <button type="button" id="yes" aria-pressed="false"></button>
+              <button type="button" id="no" aria-pressed="false"></button>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+      <div role="status" aria-atomic="true">
+        <h3 id="result"></h3>
+        <p id="reason"></p>
+      </div>
+      <details id="trace">
+        <summary>Trace the decision through the records</summary>
+        <ol>
+          <li id="authority"></li>
+          <li id="history"></li>
+          <li id="purpose"></li>
+        </ol>
+        <p>In an earlier Telos prototype, I used a similar trace to find <a href="/work/telos/#ontology">where a definition lost its purpose</a>. I could follow the links back to the operation that wrote it and replay the work that depended on it.</p>
+      </details>
+    </section>
+
+    <noscript>
+      <p>The staging test failed at minute 5 and passed at minute 18. When the service lost the right to certify staging at minute 17, the first result still counted. When it lost that right only for production, the staging pass counted.</p>
+    </noscript>
+
+    <section class="evidence" aria-labelledby="recorded">
+      <h2 id="recorded">The model chose to deploy both times</h2>
+      <p>I ran Qwen2.5-0.5B-Instruct once for each of <a href="/work/telos/#release-test">these two simulated releases</a> at minute 20. Both briefs contained the right records. A separate rule checked each proposal before the simulator acted.</p>
+      <table id="runs" hidden>
+        <caption>Recorded release decisions</caption>
+        <thead>
+          <tr><th scope="col">Rule applies to</th><th scope="col">Test used</th><th scope="col">Model</th><th scope="col">Simulator</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p>In the first case, the model had the failure in front of it and still chose to ship. If I’d only scored which records made it into the brief, I’d have missed that mistake.</p>
+      <p class="note">This page uses fixed rules and sample records. I added the later times and the audit question so you can see when an old pass still matters. No model runs here. You can read how the <a href="https://github.com/mike-reese/telos-system-core/blob/b110c66f8536a9d62d4d443fd31f07a0bac85d9e/src/steps/context.rs#L214-L252">Rust version of Telos assembles context</a>.</p>
+    </section>
+  </main>
+  <script src="runs.js"></script>
+  <script src="telos.js"></script>
+</body>
+</html>

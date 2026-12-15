@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Should these checks run twice? | Mike Reese</title>
+  <meta name="description" content="Find a mistake in the way a program reuses a result. Then see how my coding agent did when I gave it design rules it could check with Z3.">
+  <link rel="stylesheet" href="/static/brand/tokens.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="algebra.css">
+</head>
+<body>
+  <main id="main" class="lab">
+    <a class="back" href="/work/experiment-harness/">← Experiment harness</a>
+    <h1>Should these checks run twice?</h1>
+    <p>I’ve checked a draft for broken links and typos. Now I get the same request in reverse. My program saves each result under a name called a key. If the keys match, it reuses the result.</p>
+
+    <section id="sample" aria-labelledby="method" hidden>
+      <fieldset id="methods">
+        <legend id="method">How should I make the key?</legend>
+        <div class="choices">
+          <label><input type="radio" name="key" id="ordered" checked><span>Keep the order</span></label>
+          <label><input type="radio" name="key" id="count"><span>Count the items</span></label>
+          <label><input type="radio" name="key" id="sort"><span>Sort the names</span></label>
+          <label><input type="radio" name="key" id="unique"><span>Sort and drop repeats</span></label>
+        </div>
+      </fieldset>
+      <div class="requests">
+        <label for="first">First request</label>
+        <select id="first"></select>
+        <span class="key"><span>Key</span> <code id="key-first"></code></span>
+        <label for="second">Next request</label>
+        <select id="second"></select>
+        <span class="key"><span>Key</span> <code id="key-second"></code></span>
+      </div>
+      <div role="status" aria-atomic="true">
+        <h2 id="outcome"></h2>
+        <p id="reason"></p>
+        <p class="law"><span>Rule to satisfy</span> <code id="equation"></code></p>
+      </div>
+      <div class="search">
+        <p id="tally" role="status" aria-atomic="true"></p>
+        <button id="another" type="button">Show another failure</button>
+      </div>
+      <p class="note">I made up this example to show how the search works. Your browser tries every pair of distinct lists with one or two items. Two lists should share a key if they ask for exactly the same checks, ignoring order and repeats.</p>
+    </section>
+
+    <noscript>
+      <p>The two lists have different keys if I keep the order. Sorting fixes that. Removing repeats also lets “links, links” share a key with “links.” Counting alone would give “links” and “typos” the same key and skip a check.</p>
+    </noscript>
+
+    <h2>Why write it as an equation?</h2>
+    <p>I could tell a coding agent to ignore the order. If I write <code>key(a, b) = key(b, a)</code>, it has a rule it can test after every edit. That’s what I mean by <strong>algebraic context</strong>.</p>
+    <p>There’s a catch. Counting passes the swap test. It also lets a typo check stand in for a link check. I need a second rule to keep different jobs apart.</p>
+
+    <h2 id="recorded">Did it help the agent write better code?</h2>
+    <p>I hoped the agent could reuse some of that reasoning. I used <a href="https://github.com/mike-reese/telos-experiment-harness">my experiment harness</a> to give Codex the same five instructions in two empty repositories. In one, it designed the app from scratch. In the other, I gave it an algebraic design, proofs and a solver called Z3. I ran the comparison twice.</p>
+    <div id="builds" hidden>
+      <p id="target"></p>
+      <div id="evidence">
+        <label for="stage">Build stage</label>
+        <select id="stage"></select>
+        <table id="scores">
+          <caption id="caption"></caption>
+          <thead><tr><th scope="col">Measurement</th><th scope="col" id="original"></th><th scope="col" id="repeat"></th></tr></thead>
+          <tbody>
+            <tr id="control"><th scope="row">No supplied design</th><td></td><td></td></tr>
+            <tr id="algebra"><th scope="row">Algebra + Z3</th><td></td><td></td></tr>
+            <tr id="gain"><th scope="row">Score change</th><td></td><td></td></tr>
+            <tr id="proofs"><th scope="row">Z3 proof goals met</th><td></td><td></td></tr>
+          </tbody>
+        </table>
+        <p id="reading" role="status" aria-atomic="true"></p>
+      </div>
+      <p><span id="conclusion"></span> I picked these runs because they include the only stage to reach that target <a href="/work/experiment-harness/#stage-chart">across all my build experiments</a>.</p>
+      <details id="cost">
+        <summary>Did the agent save time or tokens?</summary>
+        <p id="savings"></p>
+        <table id="totals">
+          <caption>All five stages, including failed attempts and excluding the judge</caption>
+          <thead><tr><th scope="col">Design</th><th scope="col">Tokens</th><th scope="col">Minutes</th></tr></thead>
+        </table>
+      </details>
+    </div>
+    <noscript>
+      <p>The agent with algebra and Z3 used fewer tokens in both runs. Only the fourth stage of the first run met the quality target. In both runs, one version failed the Rust tests at the last stage, so I had no pair of scores to compare there.</p>
+    </noscript>
+    <p>Each stage built on the previous one. I changed the starting design and added Z3 together, so I can’t isolate the effect of the solver. The <a href="/experiments/e018-e025/">build report</a> shows the setup and failures. The <a href="/experiments/g001/#what-quality-means">grading rubric</a> and <a href="/data/experiments/G001.json">recorded measurements</a> show how I got the scores.</p>
+  </main>
+  <script src="builds.js"></script>
+  <script src="algebra.js"></script>
+</body>
+</html>

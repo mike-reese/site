@@ -1,0 +1,14 @@
+<div class="learning-start{% if not course.demo.image %} ml-class{% endif %}">
+  <div>
+    <p>{{ course.intro }}</p>
+    <div class="actions">
+      <a class="button" href="{{ course.demo.url }}">{{ course.demo.label }} ↗</a>
+      <a class="button secondary" href="#syllabus">All {{ total }} topics ↓</a>
+    </div>
+    <p class="meta">{{ course.demo.caption }}</p>
+    <a class="course-nav" href="{{ course.other.url }}">{{ course.other.title }} →</a>
+  </div>
+  {% if course.demo.image %}
+  <a class="trace-shot" href="{{ course.demo.url }}"><img src="{{ course.demo.image.src }}" alt="{{ course.demo.image.alt }}"></a>
+  {% endif %}
+</div>

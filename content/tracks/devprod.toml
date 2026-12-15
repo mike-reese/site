@@ -1,32 +1,11 @@
 order = 3
-title = "DevProd, Local CI & Formal Verification"
-headline = "Bubblewrap-sandboxed Rust CI, cryptographic deploy receipts, and TLA+ state machines"
-audience = "Developer productivity, build and CI infrastructure, and reliability engineering teams"
-summary = "Bubblewrap-sandboxed Rust local CI with O(log B) speculative merge-train bisection, Ed25519 root-signed deploy receipts, 79 TLA+ models (including 11 LocalCi invariants catching 17 of 17 injected mutations), agent hooks, and local inference devtools."
-lead_projects = [
-  "local-ci",
-  "telos",
-  "experiment-harness",
-]
-lead_demos = [
-  "/demos/merge-train/",
-  "/demos/inference/",
-  "/demos/eval-lab/",
-]
-suppressed_topics = [
-  "Sales outreach throughput metrics",
-  "Content marketing and social publishing pipelines",
-]
-proof_points = [
-  "Replaced GitHub Actions with bubblewrap-sandboxed Rust local CI with O(log B) speculative merge-train bisection, canonical cache keys, and Ed25519 root-signed deploy receipts.",
-  "Verified 11 LocalCi.tla safety invariants in everystate that catch 17 of 17 injected fault mutations, reproducible in one command via the local-ci-proof Docker container.",
-  "Built Telos and coding-agent hooks (Claude Code and Codex) enforcing derived-truth context reads (lifting adoption from 0.0 to 0.71) alongside isolated Docker candidate checks.",
-  "Built an Inference Devtools Command Center (157 commits, 108 tests) to inspect TensorRT-LLM request clocks, KV-cache allocation, and roofline bounds on a local RTX 5060 Ti.",
-  "Authored 79 TLA+ formal models and 518 Rust binding tests across CI, merge-train, and workflow state machines.",
-]
-gaps = [
-  "Operated local CI and merge-train infrastructure for high-velocity small teams and agent fleets rather than a 1,000-engineer monorepo.",
-  "No prior production ownership of Bazel or Buck2 multi-datacenter remote build farms.",
-  "About 3 years of verified full-time SWE tenure (2024 to 2026).",
-]
+title = "Testing changes before release"
+headline = "Testing changes before release"
+audience = "Testing changes before release"
+summary = "When several agents finished work at once, I needed to check their combined changes and keep track of the exact files that passed."
+lead_projects = ["local-ci", "gas-city", "loop-harness"]
+lead_demos = ["/demos/merge-train/"]
+suppressed_topics = []
+proof_points = []
+gaps = []
 resume_url = "/static/resume/Mike_Reese_Master_Resume.pdf"
