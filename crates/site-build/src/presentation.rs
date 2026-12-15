@@ -79,6 +79,18 @@ fn equipment(doc: &Document, path: &str, root: &Path, env: &Environment<'_>) -> 
 pub(super) fn demo(text: &str, slug: &str, env: &Environment<'_>, common: &serde_json::Value) -> Result<String> {
     let doc = Document::from(text);
     let head = doc.select("head");
+    let base = common["base"].as_str().context("missing site URL")?;
+    let description = head
+        .select("meta[name='description']")
+        .attr("content")
+        .context("missing demo description")?;
+    head.append_html(env.get_template("social.html")?.render(context! {
+        title => head.select("title").text().to_string(),
+        description => description.to_string(),
+        canonical => format!("{base}/demos/{slug}/"),
+        og_type => "website",
+        ..minijinja::Value::from_serialize(common)
+    })?);
     if common["noindex"] == true {
         head.append_html(r#"<meta name="robots" content="noindex">"#);
     }

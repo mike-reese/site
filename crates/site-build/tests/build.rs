@@ -128,6 +128,39 @@ fn llms_txt_follows_the_format_and_documents_every_tool() {
 }
 
 #[test]
+fn shared_pages_advertise_a_fetchable_large_card() {
+    let dir = tempfile::tempdir().unwrap();
+    let out = dir.path().join("dist");
+    let base = "https://preview.example";
+    let result = run_with(&repo(), &out, &["--url", base, "--release"]);
+    assert!(result.status.success(), "{}", String::from_utf8_lossy(&result.stderr));
+    for path in ["", "work/telos/", "demos/fitment/", "demos/ccv/"] {
+        let doc = page(&out, &format!("{path}index.html"));
+        let meta = |key: &str| {
+            let tag = doc.select(&format!("head meta[property='{key}'], head meta[name='{key}']"));
+            assert_eq!(tag.length(), 1, "{path} {key}");
+            tag.attr("content").unwrap().to_string()
+        };
+        assert_eq!(meta("og:url"), format!("{base}/{path}"));
+        assert_eq!(meta("twitter:card"), "summary_large_image");
+        assert_eq!(meta("twitter:title"), meta("og:title"));
+        assert_eq!(meta("twitter:description"), meta("description"));
+        assert_eq!(meta("twitter:image"), meta("og:image"));
+        assert_eq!(meta("twitter:image:alt"), meta("og:image:alt"));
+        assert_eq!(meta("og:image:type"), "image/png");
+        let url = meta("og:image");
+        let file = out.join(url.strip_prefix(&format!("{base}/")).unwrap());
+        let image = std::fs::read(&file).unwrap_or_else(|e| panic!("{url}: {e}"));
+        assert!(image.starts_with(b"\x89PNG\r\n\x1a\n") && image.len() < 5_000_000);
+        let width = u32::from_be_bytes(image[16..20].try_into().unwrap());
+        let height = u32::from_be_bytes(image[20..24].try_into().unwrap());
+        assert_eq!(meta("og:image:width"), width.to_string());
+        assert_eq!(meta("og:image:height"), height.to_string());
+        assert!(width >= 1200 && height >= 627);
+    }
+}
+
+#[test]
 fn resume_and_structured_data_are_valid() {
     let (_dir, out) = built();
     let resume: Value = serde_json::from_str(&read(&out, "resume.json")).unwrap();

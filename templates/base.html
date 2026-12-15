@@ -11,10 +11,7 @@
 {% if noindex %}<meta name="robots" content="noindex">{% endif %}
 {% if markdown_url %}<link rel="alternate" type="text/markdown" href="{{ markdown_url }}">{% endif %}
 <link rel="alternate" type="application/json" title="Résumé" href="{{ files.resume_json }}">
-<meta property="og:title" content="{{ title }}">
-<meta property="og:description" content="{{ description }}">
-<meta property="og:url" content="{{ canonical }}">
-<meta property="og:type" content="{{ og_type }}">
+{% include "social.html" %}
 <link rel="stylesheet" href="/static/fonts/faces.css">
 <link rel="stylesheet" href="/static/brand/tokens.css">
 <link rel="stylesheet" href="/static/style.css">
