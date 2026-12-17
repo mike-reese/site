@@ -19,25 +19,32 @@ html, body {
   text-rendering: geometricPrecision;
 }
 main {
+  position: relative;
   width: 320px;
   height: 132px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 11px;
+  padding: 15px 0 0 10px;
+  overflow: hidden;
+}
+.study {
+  position: absolute;
+  right: 2px;
+  top: -7px;
+  width: 124px;
+  height: auto;
+  filter: contrast(1.12) saturate(1.10);
+  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
 }
 .mark {
-  width: 72px;
-  height: 72px;
-  margin-left: -4px;
-  flex: none;
+  width: 50px;
+  height: 50px;
+  margin-left: -3px;
   display: block;
 }
-.wordmark {
-  margin: 0;
-  padding-top: 4px;
-  font: 600 45.5px/1 var(--mr-font-display);
-  letter-spacing: -.036em;
+h1 {
+  margin: 11px 0 0 -1px;
+  font: 600 40.5px/1 var(--mr-font-display);
+  letter-spacing: -.04em;
   color: var(--mr-ink);
   white-space: nowrap;
 }
@@ -45,8 +52,9 @@ main {
 </head>
 <body>
 <main>
+  <img class="study" src="../static/img/studies/michelangelo-ideal-head-scarlet.png" alt="">
   <img class="mark" src="../static/brand/marks/sheared-didone-light.svg" alt="">
-  <span class="wordmark">Mike Reese</span>
+  <h1>Mike Reese</h1>
 </main>
 </body>
 </html>
