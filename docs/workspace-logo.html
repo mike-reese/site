@@ -22,28 +22,31 @@ main {
   position: relative;
   width: 320px;
   height: 132px;
-  padding: 15px 0 0 10px;
+  padding: 15px 0 0 15px;
   overflow: hidden;
+  background: var(--mr-surface-hi);
+  border-radius: 18px;
+  isolation: isolate;
 }
 .study {
   position: absolute;
-  right: 2px;
+  z-index: -1;
+  right: 0;
   top: -7px;
   width: 124px;
   height: auto;
-  filter: contrast(1.12) saturate(1.10);
-  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 86%, transparent 100%);
+  mix-blend-mode: multiply;
+  filter: contrast(1.10) saturate(1.08);
 }
 .mark {
-  width: 50px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
   margin-left: -3px;
   display: block;
 }
 h1 {
-  margin: 11px 0 0 -1px;
-  font: 600 40.5px/1 var(--mr-font-display);
+  margin: 12px 0 0 -1px;
+  font: 600 39.5px/1 var(--mr-font-display);
   letter-spacing: -.04em;
   color: var(--mr-ink);
   white-space: nowrap;
