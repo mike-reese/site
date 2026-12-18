@@ -1,0 +1,35 @@
+{
+  "name": "mikereese-site-traffic",
+  "dataset": "http_requests",
+  "enabled": false,
+  "output_options": {
+    "output_type": "ndjson",
+    "timestamp_format": "rfc3339ns",
+    "sample_rate": 1,
+    "field_names": [
+      "RayID",
+      "EdgeStartTimestamp",
+      "ClientRequestHost",
+      "ClientRequestMethod",
+      "EdgeResponseStatus",
+      "ClientRequestPath",
+      "EdgeResponseContentType"
+    ]
+  },
+  "filter": {
+    "where": {
+      "and": [
+        {"key": "ClientRequestHost", "operator": "in", "value": ["mikereese.dev", "www.mikereese.dev"]},
+        {"key": "ClientRequestMethod", "operator": "eq", "value": "GET"},
+        {"key": "EdgeResponseStatus", "operator": "eq", "value": 200},
+        {
+          "or": [
+            {"key": "EdgeResponseContentType", "operator": "in", "value": ["text/html", "application/pdf"]},
+            {"key": "EdgeResponseContentType", "operator": "startsWith", "value": "text/html;"},
+            {"key": "EdgeResponseContentType", "operator": "startsWith", "value": "application/pdf;"}
+          ]
+        }
+      ]
+    }
+  }
+}
