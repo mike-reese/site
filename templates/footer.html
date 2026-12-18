@@ -1,5 +1,11 @@
 <footer class="colophon">
   <div><a href="/">Mike Reese</a><a href="mailto:{{ profile.email | u }}">{{ profile.email | u }}</a></div>
   <div class="profiles">{% for link in profile.links %}<a href="{{ link.url }}" rel="me">{{ link.label }}{% if link.label == "X" %} @{{ link.url | replace("https://x.com/", "") }}{% endif %}</a>{% endfor %}</div>
-  <div><a href="/agents/">Project data</a><a href="/methodology/">Methodology</a>{% if markdown_url and title != profile.name %}<a href="{{ markdown_url }}">Markdown</a>{% endif %}<a href="#top">Back to top ↑</a></div>
+  <div><a href="/agents/">Project data</a><a href="/methodology/">Methodology</a>{% if markdown_url and title != profile.name %}<a href="{{ markdown_url }}">Markdown</a>{% endif %}<button type="button" id="analytics-preferences" aria-controls="analytics-consent" hidden>Analytics preferences</button><a href="#top">Back to top ↑</a></div>
 </footer>
+<section id="analytics-consent" aria-label="Optional analytics" role="region" hidden>
+  <p>May I count résumé and email clicks by source in this tab for 30 minutes?</p>
+  <button type="button" id="analytics-accept">Accept</button>
+  <button type="button" id="analytics-decline">Decline</button>
+</section>
+<script type="module" src="/static/observe.js"></script>

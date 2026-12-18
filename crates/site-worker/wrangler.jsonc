@@ -9,7 +9,7 @@
   "assets": {
     "directory": "../../dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/mcp", "/__lifeos/observe"],
+    "run_worker_first": ["/mcp", "/__lifeos/observe", "/__lifeos/release"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },

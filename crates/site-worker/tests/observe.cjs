@@ -33,6 +33,57 @@ test("the local Worker isolates observations from assets, MCP and contacts", asy
   const mf = new Miniflare(options({ OBSERVE_NAMESPACE: namespace.toString("hex") }));
   t.after(() => mf.dispose());
   const origin = "https://mikereese.dev";
+  const send = async (path, method, headers, body) => {
+    const req = request(new URL(path, await mf.ready), { method, headers });
+    const received = once(req, "response");
+    req.end(body);
+    const [response] = await received;
+    assert.equal(response.headers["access-control-allow-origin"], undefined);
+    assert.equal(response.headers["cache-control"], "no-store");
+    return response;
+  };
+  const sameOrigin = { "Sec-Fetch-Site": "same-origin" };
+  const checkRelease = async (status, { base = origin, method = "GET", headers = sameOrigin, query = "" } = {}) => {
+    const path = "/__lifeos/release" + query;
+    const response = await send(path, method, {
+      Host: new URL(base).host,
+      "MF-Original-URL": base + path,
+      ...headers,
+    });
+    assert.equal(response.statusCode, status);
+    assert.equal(response.headers["set-cookie"], undefined);
+    const body = await text(response);
+    if (status === 200) {
+      assert.match(response.headers["content-type"], /^application\/json/);
+      assert.deepEqual(JSON.parse(body), {
+        release: release.digest,
+        pdf: "/static/resume/Mike_Reese_Master_Resume.pdf",
+      });
+    } else {
+      if (status === 405) assert.equal(response.headers.allow, "GET");
+      assert.equal(body, "");
+    }
+  };
+  await checkRelease(200);
+  await checkRelease(200, { headers: { ...sameOrigin, Origin: origin } });
+  await checkRelease(200, { base: "https://www.mikereese.dev" });
+  await checkRelease(200, { base: "http://localhost:8787" });
+  await checkRelease(403, { base: "https://other.example" });
+  await checkRelease(403, { query: "?extra=1" });
+  for (const headers of [
+    {},
+    { "Sec-Fetch-Site": "cross-site" },
+    { "Sec-Fetch-Site": "same-site" },
+    { ...sameOrigin, Origin: "https://other.example" },
+    { ...sameOrigin, Host: "www.mikereese.dev" },
+    { ...sameOrigin, Cookie: "id=x" },
+    { ...sameOrigin, Authorization: "Bearer x" },
+  ]) {
+    await checkRelease(403, { headers });
+  }
+  for (const method of ["POST", "HEAD", "OPTIONS"]) {
+    await checkRelease(405, { method });
+  }
   const endpoint = "/__lifeos/observe";
   const headers = {
     Host: "mikereese.dev",
@@ -52,12 +103,8 @@ test("the local Worker isolates observations from assets, MCP and contacts", asy
     channel: "search",
   };
   const observe = async (body = event, overrides = {}, method = "POST") => {
-    const req = request(new URL(endpoint, await mf.ready), { method, headers: { ...headers, ...overrides } });
-    const received = once(req, "response");
-    req.end(method === "POST" ? JSON.stringify(body) : undefined);
-    const [response] = await received;
-    assert.equal(response.headers["access-control-allow-origin"], undefined);
-    assert.equal(response.headers["cache-control"], "no-store");
+    const payload = method === "POST" ? JSON.stringify(body) : undefined;
+    const response = await send(endpoint, method, { ...headers, ...overrides }, payload);
     assert.equal(await text(response), "");
     return response.statusCode;
   };
@@ -118,6 +165,7 @@ test("the local Worker isolates observations from assets, MCP and contacts", asy
   assert.equal(await db.prepare("SELECT COUNT(*) AS n FROM contact_requests").first("n"), 0);
   for (const bindings of [{}, { OBSERVE_NAMESPACE: "ff".repeat(31) }]) {
     await mf.setOptions(options(bindings));
+    await checkRelease(200);
     assert.equal(await observe(), 503);
   }
 });

@@ -24,6 +24,7 @@ async fn scheduled(_event: ScheduledEvent, env: Env, _ctx: ScheduleContext) {
 async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
     match req.path().as_str() {
         site_core::observe::ENDPOINT => return observe::handle(req, &env).await,
+        "/__lifeos/release" => return observe::release(&req),
         "/mcp" => {}
         _ => return env.assets("ASSETS")?.fetch_request(req).await,
     }

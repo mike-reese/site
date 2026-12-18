@@ -1,16 +1,52 @@
 use futures_util::{Stream, StreamExt};
 use sha2::{Digest, Sha256};
-use site_core::observe::{MAX_BYTES, Release};
+use site_core::observe::{MAX_BYTES, PDF, Release};
 use worker::{Env, Error, Method, Request, Response, Result, Url, js_sys};
+
+fn compiled_release() -> Result<Release> {
+    serde_json::from_str(option_env!("SITE_RELEASE").ok_or(Error::BadEncoding)?).map_err(Into::into)
+}
+
+fn site_origin(origin: &str) -> bool {
+    matches!(origin, "https://mikereese.dev" | "https://www.mikereese.dev")
+}
+
+fn respond(mut response: Response, allowed: &str) -> Result<Response> {
+    response.headers_mut().set("Cache-Control", "no-store")?;
+    if response.status_code() == 405 {
+        response.headers_mut().set("Allow", allowed)?;
+    }
+    Ok(response)
+}
+
+pub fn release(req: &Request) -> Result<Response> {
+    if req.method() != Method::Get {
+        return respond(Response::empty()?.with_status(405), "GET");
+    }
+    let url = req.url()?;
+    let origin = url.origin().ascii_serialization();
+    let local = matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"));
+    let headers = req.headers();
+    let response = if !(site_origin(&origin) || local)
+        || url.query().is_some()
+        || headers.get("Host")?.as_deref() != Some(url.authority())
+        || headers.get("Sec-Fetch-Site")?.as_deref() != Some("same-origin")
+        || headers.get("Origin")?.is_some_and(|value| value != origin)
+        || headers.get("Cookie")?.is_some()
+        || headers.get("Authorization")?.is_some()
+    {
+        Response::empty()?.with_status(403)
+    } else if let Ok(release) = compiled_release() {
+        Response::from_json(&serde_json::json!({ "release": release.digest, "pdf": PDF }))?
+    } else {
+        Response::empty()?.with_status(503)
+    };
+    respond(response, "GET")
+}
 
 pub async fn handle(req: Request, env: &Env) -> Result<Response> {
     let status = post(req, env).await.unwrap_or(503);
-    let mut response = Response::empty()?.with_status(status);
-    response.headers_mut().set("Cache-Control", "no-store")?;
-    if status == 405 {
-        response.headers_mut().set("Allow", "POST")?;
-    }
-    Ok(response)
+    respond(Response::empty()?.with_status(status), "POST")
 }
 
 fn rejection(method: Method, url: &Url, header: impl Fn(&str) -> Result<Option<String>>) -> Result<Option<u16>> {
@@ -18,7 +54,7 @@ fn rejection(method: Method, url: &Url, header: impl Fn(&str) -> Result<Option<S
         return Ok(Some(405));
     }
     let origin = url.origin().ascii_serialization();
-    if !matches!(origin.as_str(), "https://mikereese.dev" | "https://www.mikereese.dev")
+    if !site_origin(&origin)
         || url.query().is_some()
         || header("Host")?.as_deref() != url.host_str()
         || header("Origin")?.as_deref() != Some(&origin)
@@ -61,7 +97,7 @@ async fn post(mut req: Request, env: &Env) -> Result<u16> {
     {
         return Ok(429);
     }
-    let release: Release = serde_json::from_str(option_env!("SITE_RELEASE").ok_or(Error::BadEncoding)?)?;
+    let release = compiled_release()?;
     let Ok(body) = req.stream() else {
         return Ok(400);
     };
