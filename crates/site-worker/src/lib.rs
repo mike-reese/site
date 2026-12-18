@@ -1,6 +1,3 @@
-//! The Cloudflare Worker. Static files are served straight from the assets binding; only
-//! `/mcp` reaches this code. The protocol itself lives in `site_core::mcp`.
-
 use std::rc::Rc;
 
 use sha2::{Digest, Sha256};
@@ -11,6 +8,7 @@ use worker::wasm_bindgen::JsValue;
 use worker::*;
 
 mod contact_delivery;
+mod observe;
 
 /// Contact requests allowed per sender address in any 24 hours.
 const DAILY_CONTACT_LIMIT: u32 = 5;
@@ -24,8 +22,10 @@ async fn scheduled(_event: ScheduledEvent, env: Env, _ctx: ScheduleContext) {
 
 #[event(fetch)]
 async fn fetch(req: Request, env: Env, _ctx: Context) -> Result<Response> {
-    if req.path() != "/mcp" {
-        return env.assets("ASSETS")?.fetch_request(req).await;
+    match req.path().as_str() {
+        site_core::observe::ENDPOINT => return observe::handle(req, &env).await,
+        "/mcp" => {}
+        _ => return env.assets("ASSETS")?.fetch_request(req).await,
     }
     // The server is public and holds no credentials, so any origin may call it.
     let response = match req.method() {

@@ -5,6 +5,8 @@ use std::process::Command;
 
 use dom_query::Document;
 use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use site_core::observe::Release;
 use site_core::{Site, server_spec};
 
 fn repo() -> PathBuf {
@@ -42,6 +44,40 @@ fn read(out: &Path, path: &str) -> String {
 }
 
 const RESUME: &str = "/static/resume/Mike_Reese_Master_Resume.pdf";
+
+#[test]
+fn release_covers_the_sitemap_pdf_and_entire_deployed_tree() {
+    let (dir, out) = built();
+    let manifest = read(dir.path(), ".wrangler/dist.release.json");
+    let release: Release = serde_json::from_str(&manifest).unwrap();
+    let sitemap = read(&out, "sitemap.xml");
+    let pages = sitemap
+        .lines()
+        .filter_map(|line| {
+            line.trim()
+                .strip_prefix("<url><loc>https://mikereese.dev")?
+                .strip_suffix("</loc></url>")
+                .map(str::to_owned)
+        })
+        .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(release.pages, pages);
+    let pdf = std::fs::read(out.join(&RESUME[1..])).unwrap();
+    assert_eq!(release.pdf_sha256, format!("{:x}", Sha256::digest(pdf)));
+
+    let mut files = walk(&out);
+    files.sort_by_key(|file| file.to_string_lossy().into_owned());
+    let mut digest = Sha256::new();
+    for file in files {
+        let name = format!("/{}", file.strip_prefix(&out).unwrap().display());
+        let bytes = std::fs::read(&file).unwrap();
+        for part in [name.as_bytes(), &bytes] {
+            digest.update((part.len() as u64).to_be_bytes());
+            digest.update(part);
+        }
+    }
+    assert_eq!(release.digest, format!("{:x}", digest.finalize()));
+    assert_eq!(manifest, serde_json::to_string_pretty(&release).unwrap() + "\n");
+}
 
 fn page(out: &Path, path: &str) -> Document {
     Document::from(read(out, path).as_str())

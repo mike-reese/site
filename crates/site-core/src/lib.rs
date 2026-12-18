@@ -7,6 +7,7 @@ pub mod contact;
 pub mod ed25519;
 pub mod mcp;
 pub mod model;
+pub mod observe;
 pub mod proof;
 pub mod schema;
 pub mod search;

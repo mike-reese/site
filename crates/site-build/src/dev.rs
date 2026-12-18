@@ -59,6 +59,10 @@ pub fn run(root: &Path, port: u16) -> Result<()> {
             "--assets",
         ])
         .arg(out.canonicalize()?)
+        .env(
+            "SITE_RELEASE_FILE",
+            crate::release::manifest_path(&out)?.canonicalize()?,
+        )
         .current_dir(&worker)
         .spawn()
         .context("starting wrangler dev")?;

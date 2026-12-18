@@ -15,6 +15,7 @@ mod findings;
 mod markup;
 mod outputs;
 mod presentation;
+mod release;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -430,7 +431,6 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
 
     write("resume.json", &(serde_json::to_string_pretty(&site.resume)? + "\n"))?;
     write("data/site.json", &serde_json::to_string(&site)?)?;
-    write("sitemap.xml", &outputs::sitemap(&sitemap))?;
     write("robots.txt", &outputs::robots(&site, options.noindex))?;
     copy_dir(&root.join("static"), &out.join("static"))?;
     std::fs::copy(root.join("static/favicon.ico"), out.join("favicon.ico"))?;
@@ -464,8 +464,9 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
             std::fs::write(&file, demo)?;
             sitemap.push(format!("{base}/demos/{slug}/"));
         }
-        write("sitemap.xml", &outputs::sitemap(&sitemap))?;
     }
+    write("sitemap.xml", &outputs::sitemap(&sitemap))?;
+    let manifest = release::write(out, &base, &sitemap)?;
 
     let drafts = if content.drafts.is_empty() {
         String::from("no drafts")
@@ -473,9 +474,10 @@ pub fn build(root: &Path, out: &Path, options: &Options) -> Result<String> {
         format!("{} draft values to confirm before --release", content.drafts.len())
     };
     Ok(format!(
-        "built {} pages into {} ({drafts})",
+        "built {} pages into {} ({drafts}), release manifest {}",
         sitemap.len(),
-        out.display()
+        out.display(),
+        manifest.display()
     ))
 }
 

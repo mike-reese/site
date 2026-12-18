@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
 members = ["crates/site-core", "crates/site-build", "crates/site-worker", "crates/mcp-check", "crates/merge-train-wasm"]
-default-members = ["crates/site-core", "crates/site-build"]
+default-members = ["crates/site-core", "crates/site-build", "crates/site-worker"]
 
 [workspace.package]
 edition = "2024"

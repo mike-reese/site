@@ -13,3 +13,9 @@ serde.workspace = true
 serde_json.workspace = true
 worker = { version = "0.8", features = ["d1"] }
 sha2 = "0.10"
+futures-util = "0.3"
+hex = "0.4"
+
+[dev-dependencies]
+futures-executor = "0.3"
+rusqlite = "0.32"

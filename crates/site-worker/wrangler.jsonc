@@ -1,17 +1,21 @@
 {
-  // One Worker serves the static site from ../../dist and answers /mcp itself.
   "name": "mike-reese-site",
   "main": "build/worker/shim.mjs",
   "compatibility_date": "2026-09-01",
-  // Rebuild the Worker when its code, the shared core or the tool definitions change.
-  "build": { "command": "worker-build --release", "watch_dir": ["src", "../site-core/src", "../../mcp"] },
+  "build": {
+    "command": "SITE_RELEASE=$(cat \"${SITE_RELEASE_FILE:-../../.wrangler/dist.release.json}\") && export SITE_RELEASE && worker-build --release",
+    "watch_dir": ["src", "../site-core/src", "../../mcp", "../../.wrangler"]
+  },
   "assets": {
     "directory": "../../dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/mcp"],
+    "run_worker_first": ["/mcp", "/__lifeos/observe"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },
+  "ratelimits": [
+    { "name": "OBSERVE_LIMIT", "namespace_id": "975", "simple": { "limit": 60, "period": 60 } }
+  ],
   "d1_databases": [
     {
       "binding": "DB",
@@ -41,5 +45,8 @@
     "send_email": [{ "name": "EMAIL", "destination_address": "mike.reese1212@gmail.com" }],
     "vars": { "CONTACT_TO": "mike.reese1212@gmail.com" }
   },
-  "observability": { "enabled": true }
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false }
+  }
 }
